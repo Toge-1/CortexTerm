@@ -57,6 +57,31 @@ class MemoryStore:
                 CREATE INDEX IF NOT EXISTS memory_project ON memories(project, status);
                 CREATE INDEX IF NOT EXISTS turns_project ON turns(project, recorded_at);
             """)
+            db.execute("BEGIN IMMEDIATE")  # Serialize the additive migration across app instances.
+            if "content_hash" not in {r[1] for r in db.execute("PRAGMA table_info(vectors)")}:
+                db.execute("ALTER TABLE vectors ADD COLUMN content_hash TEXT NOT NULL DEFAULT ''")
+
+    def cached_vectors(self, model: str, hashes: dict[str, str]) -> dict[str, list]:
+        result = {}
+        ids = list(hashes)
+        with self.connect() as db:
+            for offset in range(0, len(ids), 400):
+                batch = ids[offset:offset + 400]
+                for row in db.execute(
+                    f"SELECT id,vector,content_hash FROM vectors WHERE model=? AND id IN ({','.join('?' for _ in batch)})",
+                    [model, *batch],
+                ):
+                    if row["content_hash"] == hashes[row["id"]]:
+                        try:
+                            result[row["id"]] = json.loads(row["vector"])
+                        except (ValueError, TypeError):
+                            pass  # A derived cache can be rebuilt from authoritative text.
+        return result
+
+    def cache_vectors(self, model: str, rows: list[tuple[str, str, list]]) -> None:
+        with self.connect() as db:
+            db.executemany("INSERT OR REPLACE INTO vectors(id,model,vector,content_hash) VALUES(?,?,?,?)",
+                [(identity, model, json.dumps(vector, allow_nan=False), digest) for identity, digest, vector in rows])
 
     @contextmanager
     def connect(self):

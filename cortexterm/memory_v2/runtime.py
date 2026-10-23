@@ -7,6 +7,7 @@ from cortexterm.config import CORTEXTERM_DIR
 from cortexterm.memory import MemoryManager
 from .model import MemoryModel
 from .service import MemoryService
+from .embeddings import LocalEmbedder
 
 
 def create_memory_manager(cwd: str, runtime: dict | None) -> MemoryManager:
@@ -22,6 +23,8 @@ def create_memory_manager(cwd: str, runtime: dict | None) -> MemoryManager:
         service = MemoryService(
             Path(cwd), CORTEXTERM_DIR / "memory-v2" / "memory.sqlite3",
             model=model,
+            embedder=LocalEmbedder(CORTEXTERM_DIR / "models"),
+            semantic_min_similarity=float(settings.get("semanticMinSimilarity", 0.8)),
             auto_recall=False,
             max_tokens=max(100, min(8000, int(settings.get("maxTokens", 2400)))),
         )

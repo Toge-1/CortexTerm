@@ -12,6 +12,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0.0"]
+semantic = ["sentence-transformers>=3.3,<6"]
 
 [project.scripts]
 cortexterm = "cortexterm.main:main"

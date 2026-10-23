@@ -1,4 +1,4 @@
-"""One lexical ranking, bounded excerpts, and explicit recording-time filters."""
+"""Lexical retrieval, reciprocal rank fusion, and explicit recording-time filters."""
 
 from __future__ import annotations
 
@@ -51,8 +51,21 @@ def bm25(query: str, documents: list[str]) -> list[tuple[int, float]]:
 
 
 def search_text(record: dict) -> str:
-    """Each record contributes exactly one document to BM25."""
+    """Both retrieval channels use the same document for each record."""
     return record["statement"] + " " + " ".join(record["keywords"] + record["entities"])
+
+
+def reciprocal_rank_fusion(*rankings: list[tuple[int, float]], k: int = 60):
+    """One vote per document per channel; inputs index the SAME candidate array."""
+    scores = {}
+    for ranking in rankings:
+        seen = set()
+        for rank, (identity, _) in enumerate(ranking, 1):
+            if identity in seen:
+                continue
+            seen.add(identity)
+            scores[identity] = scores.get(identity, 0.0) + 1.0 / (k + rank)
+    return sorted(scores.items(), key=lambda row: (-row[1], row[0]))
 
 
 def excerpt(text: str, query: str, limit: int = 1200) -> str:

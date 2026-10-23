@@ -6,7 +6,7 @@
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge)](LICENSE)
-[![Runtime Dependencies: 0](https://img.shields.io/badge/runtime_dependencies-0-f97316?style=for-the-badge)](pyproject.toml)
+[![Core Dependencies: 0](https://img.shields.io/badge/core_dependencies-0-f97316?style=for-the-badge)](pyproject.toml)
 [![Tests: 357 passed](https://img.shields.io/badge/tests-357%20passed-22c55e?style=for-the-badge)](tests/)
 
 **🇨🇳 中文 | 🇺🇸 [English](README.en.md)**
@@ -41,6 +41,15 @@ cortexterm
 ```bash
 python -m pip install -e .
 ```
+
+启用本地语义检索，在仓库目录执行一次：
+
+```bash
+python -m pip install -e ".[semantic]"
+python -m cortexterm.memory_v2 setup-semantic
+```
+
+它使用 `intfloat/multilingual-e5-small` 在 CPU 上生成向量，与 BM25 双路召回后按 RRF 排序；数据和向量仍存 SQLite，不需另开数据库服务。模型下载后查询离线运行，不消耗聊天 API token。**基础包零第三方运行依赖；语义检索额外依赖 sentence-transformers / PyTorch。** 未安装模型时明确回退 BM25。缓存、耗时及检索边界见 [语义检索说明](docs/memory-semantic-retrieval.md)。
 
 安装完成后的正常入口就是 `cortexterm`。只有 Python 的 Scripts/bin 目录没有加入 `PATH`、系统提示找不到该命令时，才使用备用方式：
 
@@ -91,7 +100,7 @@ cortexterm
 - **终端交互界面**：备用屏幕 TUI、面板渲染、滚动和工具卡片折叠。
 - **Agent 工具循环**：模型可以连续调用工具、读取结果并继续推理，直到给出最终回复。
 - **上下文管理**：默认采用 Pi 式结构化摘要，保留最近 token、完整工具调用关系和旧消息归档；支持压缩失败重试、超预算暂停，以及按需搜索和读取压缩前的原文。也可切回原删除式策略。详见 [压缩机制](docs/context-compaction.md)。
-- **长期记忆**：启动即使用统一记忆系统：跨会话历史留档、后台提取带出处的经验、按需搜索和时间分页浏览。话题检索统一计算一次 BM25，旧经验更新保留来源与替代关系；后台整理共用有上限的模型调用预算。无需选择记忆模式。详见 [功能说明](docs/memory-v2.md) 与 [实验边界](docs/memory-v2-evaluation.md)。
+- **长期记忆**：跨会话历史留档、后台提取带出处的经验、按需搜索和时间分页浏览。话题检索支持 BM25 + 本地语义双路召回、按记录 ID 融合排名；旧经验更新保留来源与替代关系。后台整理共用有上限的模型调用预算。无需选择记忆模式。详见 [功能说明](docs/memory-v2.md) 与 [实验边界](docs/memory-v2-evaluation.md)。
 - **会话持久化**：保存与恢复对话，支持自动保存；通过跨进程占用锁防止多个实例同时恢复、覆盖同一会话。详见 [会话占用保护](docs/session-ownership.md)。
 - **权限控制**：工具执行前进行允许、拒绝或询问判断。
 - **MCP 集成**：通过配置接入外部 MCP Server，将其能力注册为可调用工具。
@@ -239,7 +248,7 @@ cortexterm
 | Python 包文件数 | 89 |
 | 包代码行数 | 约 17,000 |
 | 固定内置工具 | 31 |
-| 运行时第三方依赖 | 0 |
+| 运行时第三方依赖 | 基础包：0；可选语义检索：sentence-transformers / PyTorch |
 | 本地测试结果 | 217 通过，3 跳过 |
 
 ---

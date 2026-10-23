@@ -17,7 +17,8 @@ from datetime import datetime
 from pathlib import Path
 
 from cortexterm.context_manager import estimate_tokens
-from .retrieval import bm25, excerpt, parse_time_range, search_text, tokenize, token_spans
+from .retrieval import bm25, excerpt, parse_time_range, search_text, tokenize, token_spans, reciprocal_rank_fusion
+from .embeddings import unit_vector
 from .store import MemoryStore, make_record, stable_id
 
 LOG = logging.getLogger(__name__)
@@ -114,7 +115,7 @@ class RecordedMessages(list):
 class MemoryService:
     def __init__(self, project_root: Path, db_path: Path, *, model=None,
                  mode: str = "hybrid", graph: bool = False, max_tokens: int = 2400,
-                 embedder=None, auto_recall: bool = False):
+                 embedder=None, auto_recall: bool = False, semantic_min_similarity: float = 0.8):
         if mode not in {"raw", "hybrid", "off"}:
             raise ValueError("Unsupported memory mode")
         self.root = Path(project_root).resolve()
@@ -126,8 +127,13 @@ class MemoryService:
         self.graph = graph
         self.max_tokens = max_tokens
         self.embedder = embedder
-        if graph or embedder is not None:
-            LOG.warning("Memory retrieval now uses one BM25 ranking; graph/embedder options are ignored")
+        if not math.isfinite(semantic_min_similarity) or not 0 <= semantic_min_similarity <= 1:
+            raise ValueError("semantic_min_similarity must be between 0 and 1")
+        self.semantic_min_similarity = semantic_min_similarity
+        self._semantic_warning = False
+        self._vector_lock = threading.Lock()
+        if graph:
+            LOG.warning("Graph expansion is not used by memory retrieval")
         self.auto_recall = auto_recall
         self.last_trace: dict = {}
         self._wake = threading.Event()
@@ -278,7 +284,8 @@ class MemoryService:
                           and self._covers_scope(r, candidate)]
             groups = {}
             for name, rows in (("replaceable", writable), ("read_only", references)):
-                ranked = bm25(search_text(candidate), [search_text(r) for r in rows])[:8]
+                ranked, _ = self._rank(search_text(candidate), rows, limit=8)
+                ranked = ranked[:8]
                 selected = [rows[i] for i, _ in ranked]
                 groups[name] = [r["id"] for r in selected]
                 offered.update((r["id"], r) for r in selected)
@@ -477,7 +484,7 @@ class MemoryService:
             records = [r for r in records if r["origin"] in {"explicit", "legacy"}]
         candidates = sorted(records + raw, key=lambda r: r["id"])
         documents = [search_text(r) for r in candidates]
-        ranked = bm25(query, documents)
+        ranked, ranking_trace = self._rank(query, candidates, limit=limit)
         terms = set(tokenize(query))
         hits = []
         for index, score in ranked:
@@ -495,19 +502,88 @@ class MemoryService:
                                    if term in terms and a >= prefix}
             hits.append(hit)
         results = self._collapse_overlaps(hits)[:limit]
-        trace = {"mode": mode, "strategy": "bm25", "channels": {"bm25": [r["id"] for r in results]},
+        trace = {"mode": mode, **ranking_trace,
                  "time_window": window, "eligible_records": len(records), "candidate_count": len(candidates),
                  "matched_count": len(ranked), "seconds": round(time.monotonic() - started, 4)}
-        if self.graph or self.embedder is not None:
-            trace["ignored_options"] = [name for name, active in
-                                        (("graph", self.graph), ("embedder", self.embedder is not None)) if active]
+        if self.graph:
+            trace["ignored_options"] = ["graph"]
         self.last_trace = trace
         return {"results": results, "trace": trace, "next_cursor": None}
+
+    def _vectors(self, candidates):
+        """Index only the already-authorized candidate set, outside SQLite transactions."""
+        key = self.embedder.model_key
+        documents = [search_text(row) for row in candidates]
+        hashes = {r["id"]: hashlib.sha256(t.encode("utf-8")).hexdigest()
+                  for r, t in zip(candidates, documents)}
+        with self._vector_lock:
+            cache = self.store.cached_vectors(key, hashes)
+            for identity in list(cache):
+                try:
+                    cache[identity] = unit_vector(cache[identity])
+                except (ValueError, TypeError, OverflowError):
+                    del cache[identity]
+            missing = [(r, t) for r, t in zip(candidates, documents) if r["id"] not in cache]
+            for offset in range(0, len(missing), 32):
+                batch = missing[offset:offset + 32]
+                vectors = self.embedder.embed_documents([t for _, t in batch])
+                if len(vectors) != len(batch):
+                    raise ValueError("Embedding batch length mismatch")
+                rows = [(r["id"], hashes[r["id"]], unit_vector(v)) for (r, _), v in zip(batch, vectors)]
+                if len({len(v) for _, _, v in rows}) > 1:
+                    raise ValueError("Embedding dimensions differ")
+                self.store.cache_vectors(key, rows)
+                cache.update((identity, vector) for identity, _, vector in rows)
+        return [cache[r["id"]] for r in candidates], len(missing), key
+
+    def _rank(self, query, candidates, *, limit):
+        lexical = bm25(query, [search_text(r) for r in candidates])
+        trace = {"strategy": "bm25", "channels": {"bm25": [candidates[i]["id"] for i, _ in lexical]}}
+        if self.embedder is None or not candidates:
+            return lexical, trace
+        try:
+            vectors, indexed, key = self._vectors(candidates)
+            query_vector = unit_vector(self.embedder.embed_query(query))
+            if any(len(v) != len(query_vector) for v in vectors):
+                raise ValueError("Cached/query embedding dimensions differ; use a new model key")
+            semantic = [(i, sum(a * b for a, b in zip(query_vector, v))) for i, v in enumerate(vectors)]
+            semantic = sorted((row for row in semantic if row[1] >= self.semantic_min_similarity),
+                              key=lambda row: (-row[1], row[0]))
+            # Two views of the same pool; same record index/ID can receive both votes.
+            pool = max(20, 3 * limit)
+            lexical, semantic = lexical[:pool], semantic[:pool]
+            trace.update(strategy="bm25+semantic+rrf", channels={
+                "bm25": [candidates[i]["id"] for i, _ in lexical],
+                "semantic": [candidates[i]["id"] for i, _ in semantic]},
+                semantic={"status": "ready", "model": key, "new_vectors": indexed,
+                          "min_similarity": self.semantic_min_similarity}, rrf_k=60, candidate_limit=pool)
+            return reciprocal_rank_fusion(lexical, semantic), trace
+        except Exception as error:
+            # Failed model setup/inference must not disable lexical recall or time browsing.
+            trace["semantic"] = {"status": "unavailable", "reason": str(error)}
+            if not self._semantic_warning:
+                LOG.warning("Semantic memory unavailable (%s); using BM25", type(error).__name__)
+                self._semantic_warning = True
+            return lexical, trace
+
+    def index_vectors(self):
+        """Optional explicit warmup; ordinary topic searches also fill missing vectors."""
+        if self.embedder is None:
+            raise RuntimeError("No embedding model configured")
+        now = time.time()
+        candidates = [r for r in self.store.records(self.project, self.workspace)
+                      if r["recorded_at"] <= now and self._fresh(r)]
+        candidates += [r for t in self.store.turns(self.project, self.workspace)
+                       if t["recorded_at"] <= now for r in self._turn_chunks(t)]
+        if not candidates:
+            return {"candidates": 0, "new_vectors": 0}
+        _, count, key = self._vectors(candidates)
+        return {"candidates": len(candidates), "new_vectors": count, "model": key}
 
     @staticmethod
     def _collapse_overlaps(hits: list[dict]) -> list[dict]:
         groups: list[dict] = []
-        for hit in hits:  # Highest scoring representative keeps its BM25 score; never sum scores.
+        for hit in hits:  # Highest scoring representative keeps its ranking score; never sum scores.
             matches = hit.get("_matches", set())
             overlaps = [r for r in groups if matches and r.get("event_id") == hit.get("event_id")
                         and matches.intersection(r.get("_matches", set()))]

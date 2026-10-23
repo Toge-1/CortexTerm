@@ -4,10 +4,11 @@ import argparse
 import json
 from pathlib import Path
 
-from cortexterm.config import CORTEXTERM_DIR, load_runtime_config
+from cortexterm.config import CORTEXTERM_DIR, load_runtime_config, load_effective_settings
 from .model import MemoryModel
 from .service import MemoryService
 from .retrieval import parse_time_range
+from .embeddings import LocalEmbedder, download_model
 
 
 def main():
@@ -16,7 +17,9 @@ def main():
     parser.add_argument("--db", type=Path, default=CORTEXTERM_DIR / "memory-v2" / "memory.sqlite3")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("status", help="Show local queue and visible record counts; no model calls")
-    search = commands.add_parser("search", help="Search topics with BM25 or page through chronological history")
+    commands.add_parser("setup-semantic", help="Download the local multilingual E5 embedding model (explicit network access)")
+    commands.add_parser("index", help="Build/reuse local vectors for visible memories and history")
+    search = commands.add_parser("search", help="Search topics with BM25 + local semantic retrieval, or browse chronological history")
     search.add_argument("query", nargs="?", default="")
     search.add_argument("--start-time", help="Inclusive ISO 8601 recording time with timezone; requires --end-time")
     search.add_argument("--end-time", help="Exclusive ISO 8601 recording time with timezone; requires --start-time")
@@ -28,6 +31,9 @@ def main():
     process.add_argument("--max-calls", type=int, default=5)
     process.add_argument("--retry-failed", action="store_true")
     args = parser.parse_args()
+    if args.command == "setup-semantic":
+        print(json.dumps({"model": download_model(CORTEXTERM_DIR / "models")}))
+        return
     if args.command == "search":
         try:
             window = parse_time_range(args.start_time, args.end_time)
@@ -39,7 +45,10 @@ def main():
                 raise ValueError("--limit must be between 1 and 100")
         except ValueError as error:
             parser.error(str(error))
-    service = MemoryService(args.project, args.db)
+    settings = load_effective_settings(args.project).get("memory", {})
+    settings = settings if isinstance(settings, dict) else {}
+    service = MemoryService(args.project, args.db, embedder=LocalEmbedder(CORTEXTERM_DIR / "models"),
+                            semantic_min_similarity=float(settings.get("semanticMinSimilarity", 0.8)))
     if args.command == "status":
         result = service.store.stats(service.project, service.workspace)
     elif args.command == "search":
@@ -48,6 +57,8 @@ def main():
                                 cursor=args.cursor, limit=args.limit)
     elif args.command == "read":
         result = service.read(args.id)
+    elif args.command == "index":
+        result = service.index_vectors()
     else:
         if not 1 <= args.max_calls <= 100:
             parser.error("--max-calls must be between 1 and 100")

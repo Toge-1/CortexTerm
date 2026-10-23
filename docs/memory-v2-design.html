@@ -56,6 +56,7 @@ details{border:1px solid var(--line);border-radius:9px;padding:13px 17px;margin:
 <main>
 <header class="hero">
 <div class="eyebrow">IMPLEMENTATION GUIDE · 2026-10-21</div>
+<div class="callout"><strong>检索更新（2026-10-23）：</strong>当前已加入 BM25 + 本地 E5 语义双路检索，RRF 按同一记录 ID 融合两路排名。本文保留 10 月 21 日的图解；其中“只做 BM25 / 不用 embedding”的描述已经过时。最新流程、缓存与安装方式请看 <a href="memory-semantic-retrieval.md">双路检索说明</a>。</div>
 <h1>记忆系统，<br>从“保存”讲到“用起来”。</h1>
 <p class="lead">每个功能都回答五个问题：<strong>解决什么问题、什么时候触发、谁来执行、数据怎么变化、哪些情况还做不到。</strong></p>
 <div class="meta"><span class="tag">CortexTerm / Memory V2</span><span class="tag">单次 BM25 · 候选先提取</span><span class="tag">5 张流程图 + 完整示例</span><span class="tag">不依赖网络或图表库</span></div>

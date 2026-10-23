@@ -6,7 +6,7 @@
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge)](LICENSE)
-[![Runtime Dependencies: 0](https://img.shields.io/badge/runtime_dependencies-0-f97316?style=for-the-badge)](pyproject.toml)
+[![Core Dependencies: 0](https://img.shields.io/badge/core_dependencies-0-f97316?style=for-the-badge)](pyproject.toml)
 [![Tests: 228 passed](https://img.shields.io/badge/tests-228%20passed-22c55e?style=for-the-badge)](tests/)
 
 **🇨🇳 [中文](README.md) | 🇺🇸 English**
@@ -41,6 +41,15 @@ For source development, install in editable mode instead:
 ```bash
 python -m pip install -e .
 ```
+
+For local semantic memory retrieval, run once from the checkout:
+
+```bash
+python -m pip install -e ".[semantic]"
+python -m cortexterm.memory_v2 setup-semantic
+```
+
+This adds CPU embeddings from `intfloat/multilingual-e5-small`, fused with BM25 using RRF. SQLite stores vectors; no vector database server is required. Searches run offline after setup, with an explicit BM25 fallback if the encoder is unavailable. The base package has no third-party runtime dependencies; this optional feature uses sentence-transformers / PyTorch. See [retrieval details](docs/memory-semantic-retrieval.md).
 
 After installation, the normal entry point is `cortexterm`. Use the module form only if the Python Scripts/bin directory is missing from `PATH` and the shell cannot find that command:
 
@@ -106,7 +115,8 @@ These 31 tools come from the default registry. Tools supplied by configured MCP 
 | Category | Tool | Purpose |
 |----------|------|---------|
 | Interaction and memory | `ask_user` | Ask the user a question during execution |
-| Interaction and memory | `remember` | Write long-term memory |
+| Interaction and memory | Background extraction | Extract scoped experiences after a turn, deduplicate and supersede older records |
+| Interaction and memory | `memory_search` / `memory_read` | Retrieve experiences and history, or read source evidence by ID |
 | Conversation archive | `history_search` | Search compacted original messages in the current session and return IDs/snippets |
 | Conversation archive | `history_read` | Read archived text in bounded chunks with links to associated tool calls/results |
 | Files | `list_files` | List directory contents |
@@ -231,7 +241,7 @@ cortexterm
 | Python package files | 89 |
 | Package lines of code | approximately 17,000 |
 | Fixed built-in tools | 31 |
-| Third-party runtime dependencies | 0 |
+| Third-party runtime dependencies | Core: 0; optional semantic retrieval: sentence-transformers / PyTorch |
 | Local test result | 217 passed, 3 skipped |
 
 ---
