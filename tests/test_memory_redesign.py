@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from datetime import datetime, timezone
 
 import pytest
@@ -230,7 +231,7 @@ def test_readonly_cannot_be_overridden_and_failure_keeps_evidence(memory, scope,
     assert memory.process_one()
     assert memory.read(old["id"])["status"] == "active"
     assert len(memory.store.records(memory.project, memory.workspace)) == 1
-    assert memory.store.stats(memory.project, memory.workspace)["jobs"] == {"failed": 1}
+    assert memory.store.stats(memory.project, memory.workspace)["jobs"] == {"running": 1}
     assert memory.read("new") is not None
 
 
@@ -291,14 +292,19 @@ def test_budget_between_stages_checkpoints_and_resumes_without_reextracting(memo
     assert restarted.store.stats(restarted.project, restarted.workspace)["jobs"] == {"done": 1}
 
 
-def test_comparison_failure_then_retry_uses_checkpoint(memory):
+def test_comparison_failure_then_retry_uses_checkpoint(memory, monkeypatch):
+    now = [time.time()]
+    monkeypatch.setattr("cortexterm.memory_v2.store.time.time", lambda: now[0])
     fact(memory, "pytest interpreter", identity="old")
     turn(memory, "retry", "help", "Use python -m pytest")
-    memory.model = ScriptedExtractor("Use python -m pytest", lambda *a: {"decisions": []})
+    def timeout(*args):
+        raise TimeoutError("comparison timed out")
+    memory.model = ScriptedExtractor("Use python -m pytest", timeout)
     memory.process_one()
-    assert memory.store.stats(memory.project, memory.workspace)["jobs"] == {"failed": 1}
+    assert memory.store.stats(memory.project, memory.workspace)["jobs"] == {"running": 1}
     assert memory.store.candidates("retry") is not None
-    memory.store.retry_failed(memory.project, memory.workspace)
+    assert not memory.process_one()
+    now[0] += 181
     memory.model = ScriptedExtractor("unused")
     memory.process_one()
     assert memory.model.calls == ["consolidate"]
@@ -315,7 +321,7 @@ def test_noop_cannot_silently_drop_candidate_when_reference_changed_during_api_c
 
     memory.model = ScriptedExtractor("Use python -m pytest", decide)
     memory.process_one()
-    assert memory.store.stats(memory.project, memory.workspace)["jobs"] == {"failed": 1}
+    assert memory.store.stats(memory.project, memory.workspace)["jobs"] == {"running": 1}
     assert memory.store.candidates("race") is not None
     assert memory.read("old")["status"] == "superseded"
 

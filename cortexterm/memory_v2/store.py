@@ -110,7 +110,8 @@ class MemoryStore:
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             db.execute(
-                "UPDATE turns SET state='failed',lease_until=0,error='Extraction lease expired after three attempts' "
+                "UPDATE turns SET state='failed',lease_until=0,"
+                "error=CASE WHEN error='' THEN 'Extraction lease expired after three attempts' ELSE error END "
                 "WHERE project=? AND workspace=? AND state='running' AND attempts>=3 AND lease_until<?",
                 (project, workspace, time.time()),
             )
@@ -122,7 +123,7 @@ class MemoryStore:
             if row is None:
                 return None
             db.execute(
-                "UPDATE turns SET state='running', attempts=attempts+1, lease_until=? WHERE id=?",
+                "UPDATE turns SET state='running', attempts=attempts+1, lease_until=?, error='' WHERE id=?",
                 (time.time() + lease_seconds, row["id"]),
             )
             result = dict(row)
@@ -130,13 +131,14 @@ class MemoryStore:
             result["events"] = json.loads(result["events"])
             return result
 
-    def fail(self, turn_id: str, error: str, *, attempt: int | None = None) -> None:
+    def fail(self, turn_id: str, error: str, *, attempt: int | None = None) -> bool:
+        """Record this attempt's failure; claim() retries after the existing lease expires."""
         with self.connect() as db:
-            db.execute(
-                "UPDATE turns SET state='failed',lease_until=0,error=? WHERE id=? "
+            return db.execute(
+                "UPDATE turns SET error=? WHERE id=? "
                 "AND state='running' AND (? IS NULL OR attempts=?)",
                 (error[:300], turn_id, attempt, attempt),
-            )
+            ).rowcount == 1
 
     def candidates(self, turn_id: str) -> dict | None:
         with self.connect() as db:

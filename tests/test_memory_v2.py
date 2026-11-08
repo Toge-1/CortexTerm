@@ -149,7 +149,7 @@ def test_unknown_source_id_does_not_publish(memory):
     memory.model = BadExtractor()
     assert memory.process_one()
     assert not memory.store.records(memory.project, memory.workspace)
-    assert memory.store.stats(memory.project, memory.workspace)["jobs"] == {"failed": 1}
+    assert memory.store.stats(memory.project, memory.workspace)["jobs"] == {"running": 1}
 
 
 def test_valid_extraction_and_idempotence(memory):
@@ -234,8 +234,9 @@ def test_expired_worker_cannot_publish_or_fail_new_owner(memory):
     new = memory.store.claim(memory.project, memory.workspace)
     with pytest.raises(ValueError, match="reclaimed"):
         memory.store.apply([], completed_turn="leased", claim_attempt=old["attempts"])
-    memory.store.fail("leased", "old worker failed", attempt=old["attempts"])
+    assert not memory.store.fail("leased", "old worker failed", attempt=old["attempts"])
     assert memory.store.stats(memory.project, memory.workspace)["jobs"] == {"running": 1}
+    assert memory.store.turns(memory.project, memory.workspace)[0]["error"] == ""
     memory.store.apply([], completed_turn="leased", claim_attempt=new["attempts"])
     assert memory.store.stats(memory.project, memory.workspace)["jobs"] == {"done": 1}
 
@@ -268,11 +269,16 @@ def test_explicit_replacement_cannot_cross_scope(memory):
     assert memory.read(old)["status"] == "active"
 
 
-def test_start_resumes_existing_pending_turn(memory):
+@pytest.mark.parametrize("state", ["pending", "failed"])
+def test_start_resumes_existing_pending_turn(memory, state):
     class Extractor:
         def extract(self, turn, existing):
             return {"memories": []}
     memory.capture(TurnRecorder("already persisted before restart"))
+    if state == "failed":
+        # Previous versions stopped after one exception; startup must recover those jobs too.
+        with memory.store.connect() as db:
+            db.execute("UPDATE turns SET state='failed', attempts=1, error='TimeoutError'")
     resumed = MemoryService(memory.root, memory.store.path, model=Extractor())
     resumed.start()
     deadline = time.monotonic() + 3
@@ -280,6 +286,61 @@ def test_start_resumes_existing_pending_turn(memory):
         time.sleep(.01)
     resumed.close()
     assert resumed.store.stats(resumed.project, resumed.workspace)["jobs"] == {"done": 1}
+
+
+def test_worker_retries_timeout_after_lease_without_user_action(memory, monkeypatch):
+    class FlakyExtractor:
+        calls = 0
+
+        def extract(self, turn, existing):
+            self.calls += 1
+            if self.calls == 1:
+                raise TimeoutError("temporary timeout")
+            return {"memories": []}
+
+    memory.capture(TurnRecorder("retry automatically", turn_id="automatic"))
+    claim = memory.store.claim
+    monkeypatch.setattr(memory.store, "claim", lambda p, w: claim(p, w, lease_seconds=.01))
+    memory.model = FlakyExtractor()
+    memory.start()
+    try:
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline:
+            if memory.store.stats(memory.project, memory.workspace)["jobs"] == {"done": 1}:
+                break
+            time.sleep(.01)
+        assert memory.store.stats(memory.project, memory.workspace)["jobs"] == {"done": 1}
+        assert memory.model.calls == 2
+        assert memory.store.turns(memory.project, memory.workspace)[0]["error"] == ""
+    finally:
+        memory.close()
+
+
+def test_timeout_waits_for_lease_and_stops_after_three_attempts(memory, monkeypatch):
+    class FailingExtractor:
+        calls = 0
+
+        def extract(self, turn, existing):
+            self.calls += 1
+            raise TimeoutError("provider is unavailable")
+
+    now = [time.time()]
+    monkeypatch.setattr("cortexterm.memory_v2.store.time.time", lambda: now[0])
+    memory.capture(TurnRecorder("keep this evidence", turn_id="bounded"))
+    memory.model = FailingExtractor()
+    for attempt in range(1, 4):
+        assert memory.process_one()
+        row = memory.store.turns(memory.project, memory.workspace)[0]
+        assert row["state"] == "running" and row["attempts"] == attempt
+        assert row["lease_until"] == now[0] + 180
+        assert not memory.process_one()  # No immediate retry before the existing lease expires.
+        now[0] += 181
+    assert not memory.process_one()
+    assert memory.model.calls == 3
+    row = memory.store.turns(memory.project, memory.workspace)[0]
+    assert row["state"] == "failed" and row["error"] == "TimeoutError: provider is unavailable"
+    assert memory.read("bounded")["evidence"][0]["quote"] == "keep this evidence"
+    assert memory.store.retry_failed(memory.project, memory.workspace) == 0
 
 
 def test_model_budget_leaves_unprocessed_history_pending(memory):

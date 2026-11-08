@@ -174,4 +174,5 @@ def test_duplicate_and_failure_feedback_do_not_claim_new_memory_was_saved(memory
     memory.model = Extractor(scope="invalid")
     memory.process_one()
     status = memory.store.recent_outcomes(memory.project, memory.workspace, "")[0]
-    assert status["state"] == "failed" and status["outcomes"] == []
+    assert status["state"] == "running" and status["error"] and status["outcomes"] == []
+    assert "retry is automatic" in memory.feedback()

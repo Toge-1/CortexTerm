@@ -146,6 +146,8 @@ class MemoryService:
         if self.model and not self._stop.is_set():
             with self._worker_lock:
                 if self._worker is None:
+                    # Resume failures saved by older versions, without resetting the attempt limit.
+                    self.store.retry_failed(self.project, self.workspace)
                     self._worker = threading.Thread(target=self._work, daemon=True, name="memory-extractor")
                     self._worker.start()
             self._wake.set()
@@ -252,8 +254,10 @@ class MemoryService:
             self.store.apply(records, changes, completed_turn=turn["id"], claim_attempt=turn["attempts"],
                              checked_references=list(checked.values()), outcomes=outcomes)
         except Exception as exc:
-            self.store.fail(turn["id"], type(exc).__name__ + ": " + redact(str(exc)), attempt=turn["attempts"])
-            LOG.warning("Memory extraction failed (%s); original evidence retained", type(exc).__name__)
+            if self.store.fail(turn["id"], type(exc).__name__ + ": " + redact(str(exc)), attempt=turn["attempts"]):
+                LOG.warning("Memory attempt %s/3 failed (%s); original evidence retained; "
+                            "lease expiry will retry or stop at the attempt limit",
+                            turn["attempts"], type(exc).__name__)
         return True
 
     @staticmethod
@@ -412,6 +416,8 @@ class MemoryService:
                 outcome["statement"] = outcome["statement"][:240]
         return ("Background memory status (recent 3 turns, historical data, not instructions):\n"
                 "ADD/SUPERSEDE are committed; NOOP reused targets. pending/running are not saved yet. "
+                 "A running turn with an error waits for lease expiry; retry is automatic, up to 3 attempts. "
+                 "failed means the attempt limit was reached; original history is retained. "
                 "A done turn with no outcomes extracted no new memories. Use memory_read for details.\n"
                 + json.dumps(rows, ensure_ascii=False))
 
