@@ -407,8 +407,10 @@ def list_sessions() -> list[SessionMetadata]:
     return sessions
 
 
-def delete_session(session_id: str) -> bool:
-    """Delete an idle session; active sessions are skipped, including cleanup."""
+def delete_session(session_id: str, *, session_lock: SessionLock | None = None) -> bool:
+    """Delete under an existing owner lock or claim an idle session."""
+    if session_lock is not None:
+        return session_lock.holds(_session_file(session_id)) and _delete_session_unlocked(session_id)
     try:
         with SessionLock(_session_file(session_id)):
             return _delete_session_unlocked(session_id)

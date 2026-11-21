@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 const smoke = process.argv.includes('--smoke');
 let win, backend, latest, closing = false, reallyClose = false, serial = 0;
 const pending = new Map();
-const methods = new Set(['snapshot', 'open_workspace', 'send', 'approve', 'cancel', 'refresh_config', 'changes', 'diff']);
+const methods = new Set(['snapshot', 'open_workspace', 'delete_session', 'send', 'approve', 'cancel', 'refresh_config', 'changes', 'diff']);
 
 function rpc(method, params = {}) {
   return new Promise((resolve, reject) => {

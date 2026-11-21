@@ -27,6 +27,7 @@ def main():
         controller.services["error"] = str(exc)
         write({"event": "fatal", "data": str(exc)})
     methods = {"snapshot": controller.snapshot, "open_workspace": controller.open_workspace,
+               "delete_session": controller.remove_session,
                "send": controller.send, "approve": controller.approve, "cancel": controller.cancel,
                "refresh_config": controller.refresh_config, "changes": controller.changes, "diff": controller.diff}
     try:

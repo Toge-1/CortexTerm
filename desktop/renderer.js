@@ -45,8 +45,52 @@ function renderSessions() {
     .sort((a, b) => b.updated_at - a.updated_at);
   $('session-count').textContent = sessions.length || '';
   const filtered = sessions.filter(s => (s.first_message + s.last_message).toLowerCase().includes(query));
-  $('sessions').innerHTML = filtered.map(s => `<button class="session ${s.session_id === state.sessionId ? 'active' : ''}" data-session="${escapeHTML(s.session_id)}" title="${escapeHTML(s.first_message)}"><strong>${escapeHTML(s.first_message || '未命名会话')}</strong><small>${new Date(s.updated_at * 1000).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })} · ${s.message_count} 条消息</small></button>`).join('') || `<div class="sidebar-empty">${query ? '没有匹配的会话' : '你的任务与对话会保存在这里'}</div>`;
+  $('sessions').innerHTML = filtered.map(s => {
+    const id = escapeHTML(s.session_id);
+    const title = escapeHTML(s.first_message || '未命名会话');
+    const current = s.session_id === state.sessionId;
+    const running = current && state.busy;
+    const date = new Date(s.updated_at * 1000).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' });
+    return `<div class="session-row ${current ? 'active' : ''}">
+      <button class="session" data-session="${id}" title="${title}">
+        <strong>${title}</strong><small>${date} · ${s.message_count} 条消息</small>
+      </button>
+      <button class="session-delete" data-delete-session="${id}" aria-label="删除会话：${title}"
+        title="${running ? '任务完成或停止后可删除' : '删除会话'}" ${running ? 'disabled' : ''}>删除</button>
+    </div>`;
+  }).join('') || `<div class="sidebar-empty">${query ? '没有匹配的会话' : '你的任务与对话会保存在这里'}</div>`;
 }
+
+function confirmDeleteSession(id) {
+  const session = state.sessions.find(item => item.session_id === id);
+  if (!session) return;
+  const dialog = $('delete-session-dialog');
+  dialog.dataset.sessionId = id;
+  $('delete-session-title').textContent = session.first_message || '未命名会话';
+  $('delete-error').hidden = true;
+  dialog.showModal();
+  $('cancel-delete').focus();
+}
+
+$('cancel-delete').onclick = () => $('delete-session-dialog').close();
+$('confirm-delete').onclick = async () => {
+  const dialog = $('delete-session-dialog');
+  const id = dialog.dataset.sessionId;
+  $('confirm-delete').disabled = $('cancel-delete').disabled = true;
+  try {
+    await call('delete_session', { session_id: id });
+    dialog.close();
+    toast('会话已删除');
+  } catch (error) {
+    $('delete-error').textContent = error.message.replace(/^Error invoking remote method '[^']+': Error: /, '');
+    $('delete-error').hidden = false;
+  } finally {
+    $('confirm-delete').disabled = $('cancel-delete').disabled = false;
+  }
+};
+$('delete-session-dialog').oncancel = event => {
+  if ($('confirm-delete').disabled) event.preventDefault();
+};
 function toolSummary(entry) {
   const input = entry.input || {};
   return input.command || input.path || input.query || input.pattern || '';
@@ -126,7 +170,7 @@ function render(next) {
   $('save-status').textContent = state.savedAt ? '已保存到本机' : '';
   $('global-error').hidden = !state.configError;
   $('global-error').textContent = state.configError ? `模型尚未就绪：${state.configError} 请在“设置与连接”中编辑并重新加载配置。` : '';
-  const key = JSON.stringify([state.workspace, state.sessionId, state.sessions]);
+  const key = JSON.stringify([state.workspace, state.sessionId, state.busy, state.sessions]);
   if (key !== sidebarKey) { sidebarKey = key; renderProjects(); renderSessions(); }
   renderTimeline(); renderApproval(); updateComposer();
   if (lastBusy && !state.busy) refreshChanges();
@@ -191,7 +235,12 @@ $('choose-project').onclick = () => chooseProject().catch(showError);
 $('workspace-name').onclick = () => window.cortex.native('open-project').catch(showError);
 $('session-search').oninput = renderSessions;
 $('projects').onclick = e => { const b = e.target.closest('[data-workspace]'); if (b) openWorkspace(b.dataset.workspace); };
-$('sessions').onclick = e => { const b = e.target.closest('[data-session]'); if (b) openWorkspace(state.workspace, b.dataset.session); };
+$('sessions').onclick = event => {
+  const remove = event.target.closest('[data-delete-session]');
+  if (remove) return confirmDeleteSession(remove.dataset.deleteSession);
+  const open = event.target.closest('[data-session]');
+  if (open) openWorkspace(state.workspace, open.dataset.session);
+};
 document.querySelectorAll('[data-prompt]').forEach(b => b.onclick = () => { $('prompt').value = b.dataset.prompt; $('prompt').dispatchEvent(new Event('input')); $('prompt').focus(); });
 document.querySelectorAll('[data-window]').forEach(b => b.onclick = () => window.cortex.native(b.dataset.window));
 $('changes-button').onclick = () => { $('changes-panel').hidden = !$('changes-panel').hidden; if (!$('changes-panel').hidden) refreshChanges(); };
@@ -208,6 +257,7 @@ $('reload-settings').onclick = async () => {
 };
 document.addEventListener('click', event => { const a = event.target.closest('a[href]'); if (a) { event.preventDefault(); window.cortex.native('external-link', a.href).catch(showError); } });
 document.addEventListener('keydown', event => {
+  if ($('delete-session-dialog').open) return;
   if (!event.ctrlKey && !event.metaKey) return;
   if (event.key.toLowerCase() === 'n') { event.preventDefault(); if (!state?.busy) $('new-session').click(); }
   if (event.key.toLowerCase() === 'o') { event.preventDefault(); if (!state?.busy) $('choose-project').click(); }

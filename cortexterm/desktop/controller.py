@@ -1,6 +1,7 @@
 """Thread-safe desktop sessions and approval handoff, independent of Electron."""
 from __future__ import annotations
 
+from contextlib import ExitStack
 from copy import deepcopy
 from dataclasses import asdict, fields
 from pathlib import Path
@@ -17,7 +18,8 @@ from cortexterm.context_manager import ContextManager
 from cortexterm.memory_v2.runtime import create_memory_manager
 from cortexterm.permissions import PermissionManager
 from cortexterm.prompt import build_system_prompt
-from cortexterm.session import acquire_session_lock, create_new_session, list_sessions, load_session, save_session
+from cortexterm.session import acquire_session_lock, create_new_session, delete_session, list_sessions, load_session, save_session
+from cortexterm.session_lock import SessionInUseError
 from cortexterm.tools import create_default_tool_registry
 from cortexterm.tui.types import TranscriptEntry
 
@@ -127,21 +129,56 @@ class DesktopController:
             self.dispose_services()
         with self.lock:
             self.cwd, self.services = cwd, services
-            self.session, self.session_lock = new_session, new_lock
-            self.permissions = PermissionManager(cwd, prompt=self.permission_prompt)
-            self.approval = None
-            self.cancel_event.clear()
-            self.status = "就绪"
-            self.last_save = new_session.updated_at if session_id else 0
-            if not self.session.messages:
-                self.session.messages = [{"role": "system", "content": ""}]
-            if not self.session.transcript_entries:
-                self.session.transcript_entries = self.restore_entries(self.session.messages)
-            for entry in self.session.transcript_entries:
-                if entry.get("status") == "running":
-                    entry.update(status="error", body=entry.get("body", "") + "\n上一进程已结束，未自动重新执行。")
+            self.activate_session(new_session, new_lock, new_session.updated_at if session_id else 0,
+                                  PermissionManager(cwd, prompt=self.permission_prompt))
         self.publish()
         return self.snapshot()
+
+    def activate_session(self, session, owner, saved_at, permissions):
+        self.permissions = permissions
+        self.session, self.session_lock = session, owner
+        self.approval = None
+        self.cancel_event.clear()
+        self.status = "就绪"
+        self.last_save = saved_at
+        if not session.messages:
+            session.messages = [{"role": "system", "content": ""}]
+        if not session.transcript_entries:
+            session.transcript_entries = self.restore_entries(session.messages)
+        for entry in session.transcript_entries:
+            if entry.get("status") == "running":
+                entry.update(status="error", body=entry.get("body", "") + "\n上一进程已结束，未自动重新执行。")
+
+    def remove_session(self, session_id):
+        if not isinstance(session_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", session_id):
+            raise ValueError("无效的会话 ID。")
+        with self.lock, ExitStack() as cleanup:
+            current = self.session is not None and self.session.session_id == session_id
+            if not any(s["session_id"] == session_id and Path(s["workspace"]) == Path(self.cwd)
+                       for s in self.sessions):
+                raise ValueError("在当前工作目录中找不到这条会话。")
+            if current:
+                self.require_idle()
+                owner = self.session_lock
+                replacement = create_new_session(self.cwd)
+                permissions = PermissionManager(self.cwd, prompt=self.permission_prompt)
+                replacement_lock = acquire_session_lock(replacement.session_id)
+                cleanup.callback(replacement_lock.release)
+            else:
+                try:
+                    owner = acquire_session_lock(session_id)
+                except SessionInUseError as exc:
+                    raise ValueError("会话正在另一个窗口或终端中使用，关闭该会话后才能删除。") from exc
+                cleanup.callback(owner.release)
+            if not delete_session(session_id, session_lock=owner):
+                raise OSError("删除失败。请检查会话文件是否存在，以及是否有写入权限。")
+            if current:
+                self.activate_session(replacement, replacement_lock, 0, permissions)
+                cleanup.pop_all()  # Ownership passes to the new active session.
+                owner.release()
+            self.sessions = [asdict(item) for item in list_sessions()]
+        self.publish()
+        return {"deleted": session_id}
 
     @staticmethod
     def restore_entries(messages):

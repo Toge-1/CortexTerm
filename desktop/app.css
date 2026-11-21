@@ -22,3 +22,24 @@
 .workspace-button kbd {
   margin-left: auto;
 }
+
+.session-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 3px;
+  padding-right: 5px;
+  border-radius: 7px;
+}
+.session-row.active { background: #e4e7df; }
+.session-row:hover { background: #e8e9e3; }
+.session-row .session { flex: 1; min-width: 0; margin: 0; }
+.session-delete { flex-shrink: 0; padding: 6px; border-radius: 5px; color: #646960; font-size: 11px; }
+.session-delete:hover:enabled { background: #f5e6e0; color: #963e2e; }
+#delete-session-dialog { max-width: min(420px, 90vw); }
+#delete-heading { font-size: 19px; margin: 0 0 12px; }
+#delete-session-title { overflow-wrap: anywhere; }
+#delete-description, #delete-error { font-size: 13px; line-height: 1.7; }
+#delete-error { color: #963e2e; }
+.delete-dialog-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+.delete-confirm { color: white; background: #994531; padding: 8px 14px; border-radius: 7px; font-size: 12px; }

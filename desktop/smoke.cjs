@@ -75,8 +75,18 @@ module.exports = async ({ win, rpc, finishClose, root }) => {
   } finally {
     dialog.showOpenDialog = originalPicker;
   }
+  await rpc('open_workspace', { workspace: originalWorkspace, session_id: id });
+  const deleteButton = `document.querySelector('[data-delete-session="${id}"]')`;
+  await until(() => js(`Boolean(${deleteButton})`), 'visible delete action');
+  await js(`${deleteButton}.click(); document.getElementById('cancel-delete').click()`);
+  assert.equal((await rpc('snapshot')).sessionId, id);
+  await js(`${deleteButton}.click(); document.getElementById('confirm-delete').click()`);
+  await until(async () => (await rpc('snapshot')).sessionId !== id, 'deleted current session');
+  await until(() => js(`!document.getElementById('delete-session-dialog').open && !${deleteButton}`), 'sidebar refreshed after deletion');
+  assert(!(await rpc('snapshot')).sessions.some(s => s.session_id === id));
   assert.equal(errors.length, 0, errors.join('\n'));
   console.log(JSON.stringify({ ok: true, checks: ['boot', 'real file approval before write', 'busy draft preserved',
-    'command approval', 'real unittest success', 'Git diff', 'session save and restore', 'workspace picker', 'renderer without errors'], screenshots: out }));
+    'command approval', 'real unittest success', 'Git diff', 'session save and restore',
+    'workspace picker', 'cancel and confirm session deletion', 'renderer without errors'], screenshots: out }));
   await finishClose();
 };

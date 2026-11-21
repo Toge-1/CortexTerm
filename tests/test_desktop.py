@@ -135,3 +135,45 @@ def test_unconfigured_desktop_does_not_silently_mock(desktop):
     controller.services['model'] = None
     with pytest.raises(ValueError, match='配置'):
         controller.send('hello')
+
+
+def test_delete_inactive_session_requires_exclusive_ownership(desktop):
+    from cortexterm.session import acquire_session_lock, list_sessions
+
+    controller, _, _, workspace = desktop
+    deleted = controller.session.session_id
+    controller.append('user', '要删除的会话')
+    controller.save()
+    controller.open_workspace(str(workspace))
+    active = controller.session.session_id
+    owner = acquire_session_lock(deleted)
+    try:
+        with pytest.raises(ValueError, match='另一个窗口'):
+            controller.remove_session(deleted)
+        assert load_session(deleted)
+    finally:
+        owner.release()
+    controller.remove_session(deleted)
+    assert controller.session.session_id == active
+    assert load_session(deleted) is None
+    assert deleted not in {s.session_id for s in list_sessions()}
+
+
+def test_delete_active_session_waits_for_turn_and_stays_deleted_after_close(desktop):
+    from cortexterm.session import list_sessions
+
+    controller, pending, _, workspace = desktop
+    controller.send('创建文件')
+    assert pending.wait(3)
+    old = controller.session.session_id
+    with pytest.raises(ValueError, match='运行'):
+        controller.remove_session(old)
+    controller.approve(controller.snapshot()['approval']['id'], 'allow_turn')
+    controller.worker.join(3)
+    controller.remove_session(old)
+    assert controller.session.session_id != old
+    assert controller.snapshot()['entries'] == []
+    controller.close()
+    assert load_session(old) is None
+    assert not list_sessions()
+    assert (workspace / 'hello.txt').read_text() == 'hello desktop'

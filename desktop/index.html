@@ -54,5 +54,15 @@
   </main>
 </div>
 <dialog id="settings"><div class="dialog-heading"><div><p class="eyebrow">WORKSPACE SETTINGS</p><h2>设置与连接</h2></div><button id="close-settings" class="icon-button" aria-label="关闭设置"><span data-icon="close"></span></button></div><div id="settings-content"></div><div class="dialog-footer"><button id="edit-settings" class="quiet-button">编辑配置文件</button><button id="reload-settings" class="primary-button">重新加载配置</button></div></dialog>
+<dialog id="delete-session-dialog" aria-labelledby="delete-heading" aria-describedby="delete-description">
+  <h2 id="delete-heading">删除会话？</h2>
+  <p id="delete-session-title"></p>
+  <p id="delete-description">删除后无法从会话列表恢复这段对话。项目文件，以及记忆库中的历史片段和经验，都会保留。</p>
+  <p id="delete-error" role="alert" hidden></p>
+  <div class="delete-dialog-actions">
+    <button id="cancel-delete" class="quiet-button" autofocus>取消</button>
+    <button id="confirm-delete" class="delete-confirm">删除会话</button>
+  </div>
+</dialog>
 <div id="toast" class="toast" role="status" hidden></div>
 </body></html>
