@@ -45,8 +45,38 @@ module.exports = async ({ win, rpc, finishClose, root }) => {
   await js(`document.querySelector('[data-session="${id}"]').click();`);
   await until(async () => (await rpc('snapshot')).sessionId === id, 'restored session');
   assert((await rpc('snapshot')).entries.some(e => e.kind === 'assistant' && e.body.includes('2 项测试')));
+  // Drive the real picker button and bridge, substituting only the native OS dialog response.
+  const { dialog } = require('electron');
+  const originalPicker = dialog.showOpenDialog;
+  const originalWorkspace = result.workspace;
+  const otherWorkspace = path.join(out, 'second-workspace');
+  fs.mkdirSync(otherWorkspace, { recursive: true });
+  try {
+    for (const folder of [null, originalWorkspace, otherWorkspace]) {
+      let pickerOptions;
+      dialog.showOpenDialog = async (_owner, options) => {
+        pickerOptions = options;
+        return { canceled: !folder, filePaths: folder ? [folder] : [] };
+      };
+      await js("document.getElementById('choose-project').click()");
+      await until(() => pickerOptions, 'folder picker opened');
+      assert.deepEqual(pickerOptions.properties, ['openDirectory']);
+      assert.equal(pickerOptions.defaultPath, originalWorkspace);
+      if (folder === otherWorkspace) {
+        await until(async () => (await js("document.getElementById('current-workspace').textContent")) === folder, 'switched directory');
+        const switched = await rpc('snapshot');
+        assert.equal(switched.workspace, folder);
+        assert.notEqual(switched.sessionId, id);
+        assert.equal(switched.entries.length, 0);
+      } else {
+        assert.equal((await rpc('snapshot')).sessionId, id);
+      }
+    }
+  } finally {
+    dialog.showOpenDialog = originalPicker;
+  }
   assert.equal(errors.length, 0, errors.join('\n'));
   console.log(JSON.stringify({ ok: true, checks: ['boot', 'real file approval before write', 'busy draft preserved',
-    'command approval', 'real unittest success', 'Git diff', 'session save and restore', 'renderer without errors'], screenshots: out }));
+    'command approval', 'real unittest success', 'Git diff', 'session save and restore', 'workspace picker', 'renderer without errors'], screenshots: out }));
   await finishClose();
 };

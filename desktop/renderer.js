@@ -34,7 +34,8 @@ function diffHTML(text) {
   return String(text).split('\n').map(line => `<span class="diff-line ${line.startsWith('+') && !line.startsWith('+++') ? 'diff-add' : line.startsWith('-') && !line.startsWith('---') ? 'diff-remove' : line.startsWith('@@') ? 'diff-hunk' : ''}">${escapeHTML(line) || ' '}</span>`).join('');
 }
 function renderProjects() {
-  const paths = [...new Set([state?.workspace, ...projects].filter(Boolean))];
+  const paths = projects.filter(p => normalize(p) !== normalize(state?.workspace));
+  $('recent-label').hidden = paths.length === 0;
   $('projects').innerHTML = paths.map(p => `<button class="project ${normalize(p) === normalize(state?.workspace) ? 'active' : ''}" data-workspace="${escapeHTML(p)}" title="${escapeHTML(p)}">${icon('folder')}<span>${escapeHTML(basename(p))}</span></button>`).join('');
 }
 function renderSessions() {
@@ -118,7 +119,8 @@ function render(next) {
   $('workspace-name').textContent = basename(state.workspace);
   $('workspace-name').title = state.workspace;
   $('session-title').textContent = state.title;
-  $('workspace-caption').textContent = state.workspace;
+  $('current-workspace').textContent = state.workspace;
+  $('current-workspace').title = state.workspace;
   $('model-name').textContent = state.model;
   $('activity-text').textContent = state.status;
   $('save-status').textContent = state.savedAt ? '已保存到本机' : '';
@@ -139,7 +141,11 @@ async function openWorkspace(workspace, session_id = null) {
     await refreshChanges(); $('prompt').focus();
   } catch (error) { showError(error); $('activity-text').textContent = state?.status || '就绪'; }
 }
-async function chooseProject() { const folder = await window.cortex.native('choose-project'); if (folder) await openWorkspace(folder); }
+async function chooseProject() {
+  if (state?.busy) return;
+  const folder = await window.cortex.native('choose-project');
+  if (folder && normalize(folder) !== normalize(state?.workspace)) await openWorkspace(folder);
+}
 async function refreshChanges() {
   if (!state?.workspace) return;
   try {

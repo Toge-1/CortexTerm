@@ -11,7 +11,12 @@
 <div class="app-shell">
   <aside class="sidebar">
     <button id="new-session" class="new-session"><span data-icon="plus"></span>新会话<kbd>Ctrl N</kbd></button>
-    <div class="sidebar-section"><span>工作区</span><button id="choose-project" class="icon-button" title="打开项目 · Ctrl+O" aria-label="打开项目"><span data-icon="folderPlus"></span></button></div>
+    <div class="sidebar-section"><span>当前工作目录</span></div>
+    <div class="workspace-picker">
+      <div id="current-workspace" class="workspace-path"></div>
+      <button id="choose-project" class="quiet-button workspace-button" title="选择工作目录 (Ctrl+O)"><span data-icon="folderPlus"></span>选择工作目录<kbd>Ctrl O</kbd></button>
+    </div>
+    <div id="recent-label" class="sidebar-section" hidden>最近工作目录</div>
     <div id="projects" class="projects"></div>
     <div class="sidebar-section history-heading"><span>会话</span><span id="session-count" class="muted"></span></div>
     <label class="search"><span data-icon="search"></span><input id="session-search" placeholder="搜索会话" aria-label="搜索会话"></label>
@@ -34,7 +39,6 @@
               <button data-prompt="先查看项目现有测试和运行说明，运行相关测试定位失败原因。修改文件或执行命令前等待审批。"><span data-icon="check"></span><strong>定位并修复问题</strong><span>复现问题，修改后运行测试</span><b>↗</b></button>
               <button data-prompt="检查当前 Git 变更，指出潜在 bug、行为变化和缺少的测试。先给出审查结论，不修改文件。"><span data-icon="diff"></span><strong>审查当前变更</strong><span>看看修改是否遗漏了什么</span><b>↗</b></button>
             </div>
-            <div id="workspace-caption" class="workspace-caption"></div>
           </div>
           <div id="timeline" class="timeline"></div>
         </div>

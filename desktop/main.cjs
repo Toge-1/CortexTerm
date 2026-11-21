@@ -105,7 +105,10 @@ else app.whenReady().then(async () => {
     validateSender(event);
     if (action === 'projects') return readProjects();
     if (action === 'choose-project') {
-      const result = await dialog.showOpenDialog(win, { title: '打开项目文件夹', properties: ['openDirectory'] });
+      const result = await dialog.showOpenDialog(win, {
+        title: '选择工作目录', buttonLabel: '选择此目录',
+        defaultPath: latest?.workspace, properties: ['openDirectory'],
+      });
       return result.canceled ? null : result.filePaths[0];
     }
     if (action === 'settings-file') {
