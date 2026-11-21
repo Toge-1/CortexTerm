@@ -169,7 +169,18 @@ def main() -> None:
         choices=["DEBUG", "INFO", "WARNING", "ERROR"],
         help="Set logging level (default: WARNING)",
     )
+    parser.add_argument("--desktop", action="store_true", help="Open the graphical desktop application")
     args = parser.parse_args()
+
+    if args.desktop:
+        from cortexterm.desktop.launcher import main as desktop_main
+        original_argv = sys.argv
+        try:
+            sys.argv = [sys.argv[0]]
+            desktop_main()
+        finally:
+            sys.argv = original_argv
+        return
 
     # Initialize logging
     from cortexterm.logging_config import setup_logging

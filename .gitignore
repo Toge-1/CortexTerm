@@ -35,6 +35,8 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.bak
+node_modules/
+desktop/.smoke/
 
 # Eval generated scratch files
 evals/.cache/

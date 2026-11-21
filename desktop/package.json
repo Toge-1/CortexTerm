@@ -1,0 +1,10 @@
+{
+  "name": "cortexterm-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CortexTerm desktop workspace",
+  "main": "main.cjs",
+  "scripts": {"start": "electron .", "smoke": "electron . --smoke"},
+  "devDependencies": {"electron": "45.4.1"},
+  "dependencies": {"marked": "^18.2.1", "dompurify": "^3.4.18"}
+}

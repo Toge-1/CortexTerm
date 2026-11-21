@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>CortexTerm</title><link rel="stylesheet" href="app.css">
+  <script defer src="marked.js"></script><script defer src="purify.js"></script><script defer src="renderer.js"></script>
+</head>
+<body>
+<div class="titlebar"><div class="brand"><span class="brand-mark">C<span>·</span></span>CortexTerm <span class="brand-label">DESKTOP</span></div><div class="window-controls"><button data-window="minimize" aria-label="最小化">−</button><button data-window="maximize" aria-label="最大化">□</button><button data-window="close" aria-label="关闭">×</button></div></div>
+<div class="app-shell">
+  <aside class="sidebar">
+    <button id="new-session" class="new-session"><span data-icon="plus"></span>新会话<kbd>Ctrl N</kbd></button>
+    <div class="sidebar-section"><span>工作区</span><button id="choose-project" class="icon-button" title="打开项目 · Ctrl+O" aria-label="打开项目"><span data-icon="folderPlus"></span></button></div>
+    <div id="projects" class="projects"></div>
+    <div class="sidebar-section history-heading"><span>会话</span><span id="session-count" class="muted"></span></div>
+    <label class="search"><span data-icon="search"></span><input id="session-search" placeholder="搜索会话" aria-label="搜索会话"></label>
+    <div id="sessions" class="sessions"></div>
+    <div class="sidebar-bottom"><button id="settings-button"><span data-icon="settings"></span>设置与连接<span class="small-dot"></span></button><div class="local-label"><span data-icon="shield"></span>在你的电脑上运行</div></div>
+  </aside>
+  <main class="main">
+    <header class="toolbar"><div class="breadcrumb"><span data-icon="folder"></span><button id="workspace-name" title="在文件管理器中打开">正在连接…</button><span class="slash">/</span><span id="session-title">新会话</span></div><div class="toolbar-actions"><span id="branch" class="branch"></span><button id="changes-button" class="quiet-button"><span data-icon="panel"></span>变更<span id="change-count" class="count">0</span></button></div></header>
+    <div id="global-error" class="global-error" hidden></div>
+    <div class="content-layout">
+      <section class="conversation">
+        <div id="messages" class="messages">
+          <div id="welcome" class="welcome">
+            <div class="welcome-emblem"><span data-icon="terminal"></span></div>
+            <p class="eyebrow">YOUR LOCAL CODING WORKSPACE</p>
+            <h1>想在这个项目里做些什么？</h1>
+            <p class="welcome-description">从一个问题开始，把理解代码、修改和验证交给 CortexTerm。</p>
+            <div class="suggestions">
+              <button data-prompt="先阅读项目的说明与入口代码，介绍项目结构和主要执行流程，暂时不要修改文件。"><span data-icon="compass"></span><strong>理解这个项目</strong><span>梳理结构与主要执行流程</span><b>↗</b></button>
+              <button data-prompt="先查看项目现有测试和运行说明，运行相关测试定位失败原因。修改文件或执行命令前等待审批。"><span data-icon="check"></span><strong>定位并修复问题</strong><span>复现问题，修改后运行测试</span><b>↗</b></button>
+              <button data-prompt="检查当前 Git 变更，指出潜在 bug、行为变化和缺少的测试。先给出审查结论，不修改文件。"><span data-icon="diff"></span><strong>审查当前变更</strong><span>看看修改是否遗漏了什么</span><b>↗</b></button>
+            </div>
+            <div id="workspace-caption" class="workspace-caption"></div>
+          </div>
+          <div id="timeline" class="timeline"></div>
+        </div>
+        <div class="composer-area">
+          <div id="approval" class="approval" hidden></div>
+          <div id="activity" class="activity" aria-live="polite"><span class="status-dot"></span><span id="activity-text">正在连接执行核心</span><span id="save-status"></span></div>
+          <form id="composer" class="composer"><textarea id="prompt" rows="2" placeholder="描述任务，或继续追问…" aria-label="输入任务"></textarea><div class="composer-bottom"><span class="model-label"><span data-icon="spark"></span><span id="model-name">正在读取配置</span></span><div class="compose-actions"><span class="compose-hint">Enter 发送 · Shift Enter 换行</span><button id="stop" class="stop-button" type="button" title="停止本轮" hidden><span class="stop-square"></span></button><button id="send" class="send-button" type="submit" title="发送任务" disabled><span data-icon="arrowUp"></span></button></div></div></form>
+          <div class="composer-note">文件修改与受控命令需经你审批<span>内容保存在本机</span></div>
+        </div>
+      </section>
+      <aside id="changes-panel" class="changes-panel" hidden><header><div><strong>工作区变更</strong><span id="changes-subtitle">当前 Git 工作区</span></div><button id="refresh-changes" class="icon-button" title="刷新变更"><span data-icon="refresh"></span></button><button id="close-changes" class="icon-button" title="收起变更"><span data-icon="close"></span></button></header><div id="changed-files" class="changed-files"></div><div id="diff-title" class="diff-title"></div><div id="diff-content" class="diff-content"><div class="panel-empty">选择文件查看差异</div></div></aside>
+    </div>
+  </main>
+</div>
+<dialog id="settings"><div class="dialog-heading"><div><p class="eyebrow">WORKSPACE SETTINGS</p><h2>设置与连接</h2></div><button id="close-settings" class="icon-button" aria-label="关闭设置"><span data-icon="close"></span></button></div><div id="settings-content"></div><div class="dialog-footer"><button id="edit-settings" class="quiet-button">编辑配置文件</button><button id="reload-settings" class="primary-button">重新加载配置</button></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</body></html>

@@ -154,6 +154,8 @@ def _run_agent_turn_impl(
     context_manager: ContextManager | None = None,
     memory_service=None,
     memory_recorder=None,
+    cancel_event=None,
+    on_checkpoint: Callable[[list[ChatMessage]], None] | None = None,
 ) -> list[ChatMessage]:
     from cortexterm.memory_v2.service import RecordedMessages
     current_messages = RecordedMessages(messages, memory_recorder) if memory_recorder else list(messages)
@@ -162,6 +164,23 @@ def _run_agent_turn_impl(
     recoverable_thinking_retry_count = 0
     tool_error_count = 0
     step = 0
+
+    def cancelled() -> bool:
+        if cancel_event is None or not cancel_event.is_set():
+            return False
+        # A stopped batch must still have a result for every announced call.
+        answered = {m.get("toolUseId") for m in current_messages if m.get("role") == "tool_result"}
+        for message in list(current_messages):
+            if message.get("role") == "assistant_tool_call" and message.get("toolUseId") not in answered:
+                current_messages.append({"role": "tool_result", "toolUseId": message["toolUseId"],
+                                         "toolName": message["toolName"], "isError": True,
+                                         "content": "Cancelled by user before execution."})
+                answered.add(message["toolUseId"])
+        text = "本轮已停止。已完成的操作与结果保留。"
+        current_messages.append({"role": "assistant", "content": text})
+        if on_assistant_message:
+            on_assistant_message(text)
+        return True
     def _compact_if_needed() -> str | None:
         """Return a pause reason when the estimated request budget is unsafe."""
         nonlocal current_messages
@@ -247,6 +266,10 @@ def _run_agent_turn_impl(
         return None
 
     while max_steps is None or step < max_steps:
+        if cancelled():
+            return current_messages
+        if on_checkpoint:
+            on_checkpoint(_without_runtime_time_context(current_messages))
         # Observe committed background work without blocking for extraction.
         # Refresh before compaction so this bounded status is included in the budget.
         _refresh_runtime_memory_context(current_messages, memory_service, memory_recorder)
@@ -272,6 +295,8 @@ def _run_agent_turn_impl(
             # Compaction may have taken time. The timestamp has fixed length, so
             # refreshing it here does not change the already-checked budget.
             _refresh_runtime_time_context(current_messages)
+            if cancelled():
+                return current_messages
             next_step = model.next(current_messages)
         except KeyboardInterrupt:
             raise  # Let Ctrl-C propagate
@@ -299,6 +324,8 @@ def _run_agent_turn_impl(
             current_messages.append({"role": "assistant", "content": fallback})
             return current_messages
 
+        if cancelled():
+            return current_messages
         if next_step.type == "assistant":
             is_empty = _is_empty_assistant_response(next_step.content)
             if not is_empty and _should_treat_assistant_as_progress(
@@ -425,6 +452,8 @@ def _run_agent_turn_impl(
 
         await_user_messages: list[str] = []
         for call in next_step.calls:
+            if cancelled():
+                return current_messages
             if on_tool_start:
                 on_tool_start(call["toolName"], call["input"])
             result = tools.execute(
