@@ -1,0 +1,172 @@
+{
+  "task": "edit_once_scope",
+  "arm": "before",
+  "model": "deepseek-v4-pro",
+  "tools": [
+    {
+      "name": "grep_files",
+      "input": {
+        "pattern": "def ensure_edit"
+      },
+      "ok": true,
+      "output_chars": 101,
+      "output": "cortexterm/permissions.py:322:    def ensure_edit(self, target_path: str, diff_preview: str) -> None:"
+    },
+    {
+      "name": "grep_files",
+      "input": {
+        "pattern": "allow_once"
+      },
+      "ok": true,
+      "output_chars": 586,
+      "output": "cortexterm/permissions.py:13:    \"allow_once\",\ncortexterm/permissions.py:247:                    {\"key\": \"y\", \"label\": \"allow once\", \"decision\": \"allow_once\"},\ncortexterm/permissions.py:255:        if decision == \"allow_once\":\ncortexterm/permissions.py:300:                    {\"key\": \"y\", \"label\": \"allow once\", \"decision\": \"allow_once\"},\ncortexterm/permissions.py:308:        if decision == \"allow_once\":\ncortexterm/permissions.py:345:                    {\"key\": \"1\", \"label\": \"apply once\", \"decision\": \"allow_once\"},\ncortexterm/permissions.py:356:        if decision == \"allow_once\":"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/permissions.py",
+        "offset": 1,
+        "limit": 420
+      },
+      "ok": true,
+      "output_chars": 544,
+      "output": "FILE: cortexterm/permissions.py\nOFFSET: 1\nEND: 421\nTOTAL_CHARS: 16445\nTRUNCATED: yes - call read_file again with offset 421\nrom __future__ import annotations\n\nimport json\nimport os\nimport sys\nfrom pathlib import Path\nfrom typing import Any, Callable, Literal\n\nfrom cortexterm.config import CORTEXTERM_PERMISSIONS_PATH\n\n# 权限决策类型 — 对齐 TS 版 PermissionDecision\nPermissionDecision = Literal[\n    \"allow_once\",\n    \"allow_always\",\n    \"allow_turn\",\n    \"allow_all_turn\",\n    \"deny_once\",\n    \"deny_always\",\n    \"deny_with_feedback\",\n]\n\nPromptHandler "
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/permissions.py",
+        "offset": 1,
+        "limit": 120
+      },
+      "ok": true,
+      "output_chars": 244,
+      "output": "FILE: cortexterm/permissions.py\nOFFSET: 1\nEND: 121\nTOTAL_CHARS: 16445\nTRUNCATED: yes - call read_file again with offset 121\nrom __future__ import annotations\n\nimport json\nimport os\nimport sys\nfrom pathlib import Path\nfrom typing import Any, Cal"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/permissions.py",
+        "offset": 220,
+        "limit": 160
+      },
+      "ok": true,
+      "output_chars": 286,
+      "output": "FILE: cortexterm/permissions.py\nOFFSET: 220\nEND: 380\nTOTAL_CHARS: 16445\nTRUNCATED: yes - call read_file again with offset 380\nssionDecision\nPermissionDecision = Literal[\n    \"allow_once\",\n    \"allow_always\",\n    \"allow_turn\",\n    \"allow_all_turn\",\n    \"deny_once\",\n    \"deny_always\",\n  "
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/permissions.py",
+        "offset": 100,
+        "limit": 80
+      },
+      "ok": true,
+      "output_chars": 206,
+      "output": "FILE: cortexterm/permissions.py\nOFFSET: 100\nEND: 180\nTOTAL_CHARS: 16445\nTRUNCATED: yes - call read_file again with offset 180\nyping import Any, Callable, Literal\n\nfrom cortexterm.config import CORTEXTERM_PE"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/permissions.py",
+        "offset": 1,
+        "limit": 50
+      },
+      "ok": true,
+      "output_chars": 172,
+      "output": "FILE: cortexterm/permissions.py\nOFFSET: 1\nEND: 51\nTOTAL_CHARS: 16445\nTRUNCATED: yes - call read_file again with offset 51\nrom __future__ import annotations\n\nimport json\nimp"
+    },
+    {
+      "name": "grep_files",
+      "input": {
+        "pattern": "def ensure_edit",
+        "path": "cortexterm/permissions.py"
+      },
+      "ok": true,
+      "output_chars": 101,
+      "output": "cortexterm/permissions.py:322:    def ensure_edit(self, target_path: str, diff_preview: str) -> None:"
+    },
+    {
+      "name": "grep_files",
+      "input": {
+        "pattern": "def _persist|def _load|def _prompt|def _handle|permissions",
+        "path": "cortexterm/permissions.py"
+      },
+      "ok": true,
+      "output_chars": 266,
+      "output": "cortexterm/permissions.py:95:            return f\"chmod 777 opens permissions to all users ({signature})\"\ncortexterm/permissions.py:130:        warnings.warn(f\"Corrupted permissions file, resetting: {e}\")\ncortexterm/permissions.py:210:    def _persist(self) -> None:"
+    }
+  ],
+  "usage": [
+    {
+      "seconds": 4.692928399999801,
+      "usage": {
+        "input_tokens": 178,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 384,
+        "output_tokens": 103,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 4.367592399998102,
+      "usage": {
+        "input_tokens": 229,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 640,
+        "output_tokens": 81,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 6.27313470000081,
+      "usage": {
+        "input_tokens": 226,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 896,
+        "output_tokens": 174,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 5.24663110000256,
+      "usage": {
+        "input_tokens": 198,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 1280,
+        "output_tokens": 99,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 6.719694999999774,
+      "usage": {
+        "input_tokens": 119,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 1536,
+        "output_tokens": 245,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 11.256667800000287,
+      "usage": {
+        "input_tokens": 174,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 1792,
+        "output_tokens": 467,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    }
+  ],
+  "answer": "",
+  "correct": false,
+  "error": "model round budget exhausted",
+  "wall_seconds": 38.56859500000428
+}

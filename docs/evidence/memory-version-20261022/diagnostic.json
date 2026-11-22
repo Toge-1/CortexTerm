@@ -1,0 +1,14 @@
+[
+  {
+    "query_id": "leased_workspace:original_task",
+    "old_raw_channel_rank": 1,
+    "old_fused_rank": 32,
+    "target": "leased_workspace-history-0#chunk:1:0"
+  },
+  {
+    "query_id": "leased_workspace:paraphrase",
+    "old_raw_channel_rank": 2,
+    "old_fused_rank": 33,
+    "target": "leased_workspace-history-0#chunk:1:0"
+  }
+]

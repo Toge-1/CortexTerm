@@ -1,0 +1,75 @@
+{
+  "task": "autosave_failure",
+  "arm": "after",
+  "model": "deepseek-v4-pro",
+  "tools": [
+    {
+      "name": "grep_files",
+      "input": {
+        "pattern": "def save_if_needed"
+      },
+      "ok": true,
+      "output_chars": 63,
+      "output": "cortexterm/session.py:460:    def save_if_needed(self) -> bool:"
+    },
+    {
+      "name": "grep_files",
+      "input": {
+        "pattern": "save_session",
+        "path": "cortexterm/session.py"
+      },
+      "ok": true,
+      "output_chars": 487,
+      "output": "cortexterm/session.py:249:    _save_session_index(index)\ncortexterm/session.py:253:def _save_session_index(index: dict[str, SessionMetadata]) -> bool:\ncortexterm/session.py:290:def save_session(session: SessionData) -> bool:\ncortexterm/session.py:329:        return _save_session_index(index)\ncortexterm/session.py:391:        _save_session_index(index)\ncortexterm/session.py:463:            if save_session(self.session):\ncortexterm/session.py:472:        if save_session(self.session):"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/session.py",
+        "start_line": 420,
+        "end_line": 500
+      },
+      "ok": true,
+      "output_chars": 3219,
+      "output": "FILE: cortexterm/session.py\nLINES: 420-500\nTOTAL_LINES: 524\nOFFSET: 15053\nEND: 17768\nTRUNCATED: no\n\n420:         session_id=session_id,\n421:         created_at=now,\n422:         updated_at=now,\n423:         workspace=workspace,\n424:     )\n425: \n426: \n427: def get_latest_session(workspace: str | None = None) -> SessionData | None:\n428:     \"\"\"Get the most recent session, optionally filtered by workspace.\"\"\"\n429:     sessions = list_sessions()\n430:     for meta in sessions:\n431:         if workspace is None or meta.workspace == workspace:\n432:             return load_session(meta.session_id)\n433:     return None\n434: \n435: \n436: # ---------------------------------------------------------------------------\n437: # Autosave manager\n438: # ---------------------------------------------------------------------------\n439: \n440: class AutosaveManager:\n441:     \"\"\"Manages automatic session saving with rate limiting.\"\"\"\n442: \n443:     def __init__(self, session: SessionData, interval: int = AUTOSAVE_INTERVAL_SECONDS):\n444:         self.session = session\n445:         self.interval = interval\n446:         self._last_save_time = time.time()  # Initialize to current time\n447:         self._dirty = False\n448: \n449:     def mark_dirty(self) -> None:\n450:         \"\"\"Mark session as needing save.\"\"\"\n451:         self._dirty = True\n452: \n453:     def should_save(self) -> bool:\n454:         \"\"\"Check if autosave should trigger.\"\"\"\n455:         if not self._dirty:\n456:             return False\n457:         elapsed = time.time() - self._last_save_time\n458:         return elapsed >= self.interval\n459: \n460:     def save_if_needed(self) -> bool:\n461:         \"\"\"Save if dirty and interval elapsed. Returns True if saved.\"\"\"\n462:         if self.should_save():\n463:             if save_session(self.session):\n464:                 self._last_save_time = time.time()\n465:                 self._dirty = False\n466:                 return True\n467:             return False\n468:         return False\n469: \n470:     def force_save(self) -> bool:\n471:         \"\"\"Force immediate save regardless of interval.\"\"\"\n472:         if save_session(self.session):\n473:             self._last_save_time = time.time()\n474:             self._dirty = False\n475:             return True\n476:         return False\n477: \n478: \n479: # ---------------------------------------------------------------------------\n480: # Session formatting for display\n481: # ---------------------------------------------------------------------------\n482: \n483: def format_session_list(sessions: list[SessionMetadata]) -> str:\n484:     \"\"\"Format sessions as a human-readable list.\"\"\"\n485:     if not sessions:\n486:         return \"No saved sessions found.\"\n487: \n488:     lines = [\"Saved sessions:\", \"\"]\n489:     for i, meta in enumerate(sessions, 1):\n490:         created = time.strftime(\n491:             \"%Y-%m-%d %H:%M\",\n492:             time.localtime(meta.created_at),\n493:         )\n494:         workspace = meta.workspace or \"unknown\"\n495:         first_msg = meta.first_message or \"(empty)\"\n496:         count = meta.message_count\n497: \n498:         lines.append(\n499:             f\"  {i}. [{meta.session_id[:8]}] {created} - {workspace}\"\n500:         )"
+    }
+  ],
+  "usage": [
+    {
+      "seconds": 5.342345099998056,
+      "usage": {
+        "input_tokens": 121,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 512,
+        "output_tokens": 125,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 5.824387199994817,
+      "usage": {
+        "input_tokens": 284,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 640,
+        "output_tokens": 83,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 4.721348799997941,
+      "usage": {
+        "input_tokens": 904,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 896,
+        "output_tokens": 53,
+        "service_tier": "standard"
+      },
+      "stop_reason": "end_turn"
+    }
+  ],
+  "answer": "{\"clears_dirty\":false,\"advances_time\":false}",
+  "correct": true,
+  "wall_seconds": 15.92639390000113
+}

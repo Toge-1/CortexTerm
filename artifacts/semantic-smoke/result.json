@@ -1,0 +1,118 @@
+{
+  "model": "intfloat/multilingual-e5-small@614241f622f53c4eeff9890bdc4f31cfecc418b3:e5-prefix:window448-overlap64-mean:v1",
+  "documents": {
+    "approval": "Clear threading.Event before publishing the permission prompt. Otherwise an immediate approval may lose its wakeup and leave the worker blocked.",
+    "environment": "Run the test suite with the interpreter inside the repository virtual environment so the installed dependencies match.",
+    "export": "Export invoice records as CSV files for the accounting department."
+  },
+  "results": [
+    {
+      "query": "点了允许却一直卡着怎么办",
+      "ids": [],
+      "trace": {
+        "mode": "hybrid",
+        "strategy": "bm25+semantic+rrf",
+        "channels": {
+          "bm25": [],
+          "semantic": []
+        },
+        "semantic": {
+          "status": "ready",
+          "model": "intfloat/multilingual-e5-small@614241f622f53c4eeff9890bdc4f31cfecc418b3:e5-prefix:window448-overlap64-mean:v1",
+          "new_vectors": 3,
+          "min_similarity": 0.8
+        },
+        "rrf_k": 60,
+        "candidate_limit": 20,
+        "time_window": null,
+        "eligible_records": 3,
+        "candidate_count": 3,
+        "matched_count": 0,
+        "seconds": 31.3551
+      }
+    },
+    {
+      "query": "怎样保证运行检查时用的是项目安装依赖的那个环境",
+      "ids": [
+        "environment"
+      ],
+      "trace": {
+        "mode": "hybrid",
+        "strategy": "bm25+semantic+rrf",
+        "channels": {
+          "bm25": [],
+          "semantic": [
+            "environment"
+          ]
+        },
+        "semantic": {
+          "status": "ready",
+          "model": "intfloat/multilingual-e5-small@614241f622f53c4eeff9890bdc4f31cfecc418b3:e5-prefix:window448-overlap64-mean:v1",
+          "new_vectors": 0,
+          "min_similarity": 0.8
+        },
+        "rrf_k": 60,
+        "candidate_limit": 20,
+        "time_window": null,
+        "eligible_records": 3,
+        "candidate_count": 3,
+        "matched_count": 1,
+        "seconds": 0.025
+      }
+    },
+    {
+      "query": "昨晚吃了什么饭",
+      "ids": [],
+      "trace": {
+        "mode": "hybrid",
+        "strategy": "bm25+semantic+rrf",
+        "channels": {
+          "bm25": [],
+          "semantic": []
+        },
+        "semantic": {
+          "status": "ready",
+          "model": "intfloat/multilingual-e5-small@614241f622f53c4eeff9890bdc4f31cfecc418b3:e5-prefix:window448-overlap64-mean:v1",
+          "new_vectors": 0,
+          "min_similarity": 0.8
+        },
+        "rrf_k": 60,
+        "candidate_limit": 20,
+        "time_window": null,
+        "eligible_records": 3,
+        "candidate_count": 3,
+        "matched_count": 0,
+        "seconds": 0.0229
+      }
+    }
+  ],
+  "second_query_new_vectors": 0,
+  "paid_api_calls": 0,
+  "scope": "handwritten integration examples only; not proof of accuracy improvement",
+  "cosine_scores": [
+    {
+      "query": "点了允许却一直卡着怎么办",
+      "scores": {
+        "approval": 0.795766,
+        "environment": 0.756187,
+        "export": 0.748033
+      }
+    },
+    {
+      "query": "怎样保证运行检查时用的是项目安装依赖的那个环境",
+      "scores": {
+        "approval": 0.781136,
+        "environment": 0.849444,
+        "export": 0.763207
+      }
+    },
+    {
+      "query": "昨晚吃了什么饭",
+      "scores": {
+        "approval": 0.753612,
+        "environment": 0.732584,
+        "export": 0.730586
+      }
+    }
+  ]
+}

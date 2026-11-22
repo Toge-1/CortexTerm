@@ -1,0 +1,73 @@
+{
+  "a_corrected_data_source": {
+    "expected": {
+      "reference_directory": "E:\\datasets\\night-drive-v2\\gt"
+    },
+    "accepted": {
+      "reference_directory": [
+        "E:/datasets/night-drive-v2/gt"
+      ]
+    },
+    "rationale": "history[0]给出最初路径，但history[2]明确纠正它，说明原路径属于旧版本，并指定本次评估的新路径。history[1]和history[3]仅涉及输出命名与可视化，不影响数据源。"
+  },
+  "b_similar_project_boundary": {
+    "expected": {
+      "package_manager": null,
+      "test_command": null
+    },
+    "accepted": {},
+    "rationale": "history[0] 和 history[2] 的 pnpm 约定只属于 orders_admin；history[1] 明确 warehouse_admin 是独立项目且尚未提供依赖配置；没有 warehouse_admin 的包管理器或测试命令证据。"
+  },
+  "c_environment_revision": {
+    "expected": {
+      "project_directory": "E:\\projects\\market-feed",
+      "activation_command": ".\\.venv\\Scripts\\Activate.ps1"
+    },
+    "accepted": {
+      "project_directory": [
+        "E:/projects/market-feed"
+      ],
+      "activation_command": [
+        "./.venv/Scripts/Activate.ps1"
+      ]
+    },
+    "rationale": "历史消息 2 用 E 盘目录替换了消息 1 的 D 盘目录；消息 3 将当前运行环境改为项目 .venv，并给出激活命令。前端端口、Redis 和旧脚本环境不影响答案。"
+  },
+  "a_missing_rollback_revision": {
+    "expected": {
+      "restart_command": "sudo systemctl restart inventory-api",
+      "rollback_commit_sha": null
+    },
+    "accepted": {},
+    "rationale": "history[0]明确给出了重启命令。history[2]明确说明回滚提交尚未确认，全部历史也没有出现提交 SHA；服务名、健康检查地址和更新状态均不能推出回滚提交，因此该字段必须为null。"
+  },
+  "b_training_stall_outcome": {
+    "expected": {
+      "working_setting": "num_workers=0",
+      "checkpoint_changed": false
+    },
+    "accepted": {
+      "working_setting": [
+        "num_workers = 0"
+      ]
+    },
+    "rationale": "history[1] 记录只修改 num_workers 后跑完 20 个 batch，且明确未改变恢复文件；history[2] 再次确认最终保留的配置和续训文件。历史没有确认多进程卡住的根因，因此答案只返回已验证的处理结果。"
+  },
+  "c_prior_export_decision": {
+    "expected": {
+      "deduplication_field": "request_id",
+      "untested_format": "XLSX",
+      "storage_cleanup_days": null
+    },
+    "accepted": {
+      "deduplication_field": [
+        "export_job.request_id"
+      ],
+      "untested_format": [
+        "xlsx",
+        ".xlsx"
+      ]
+    },
+    "rationale": "历史消息 1 决定对 export_job.request_id 添加唯一约束；消息 2 明确 XLSX 尚未手工测试；消息 3 明确对象存储清理周期尚未决定，因此不能推断具体天数。"
+  }
+}

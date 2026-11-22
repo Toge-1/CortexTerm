@@ -1,0 +1,143 @@
+[
+  {
+    "case": "a_corrected_data_source",
+    "variant": "new",
+    "model": "deepseek-v4-pro",
+    "answer_text": "{\"reference_directory\": \"E:\\\\datasets\\\\night-drive-v2\\\\gt\"}",
+    "answer": {
+      "reference_directory": "E:\\datasets\\night-drive-v2\\gt"
+    },
+    "completed": true,
+    "error": null
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "old",
+    "model": "deepseek-v4-pro",
+    "answer_text": "{\"reference_directory\": \"E:\\\\datasets\\\\night-drive-v2\\\\gt\"}",
+    "answer": {
+      "reference_directory": "E:\\datasets\\night-drive-v2\\gt"
+    },
+    "completed": true,
+    "error": null
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "new",
+    "model": "deepseek-v4-pro",
+    "answer_text": "重启命令已确认，回滚提交 SHA 未确认。\n\n<final>\n{\"restart_command\": \"sudo systemctl restart inventory-api\", \"rollback_commit_sha\": null}\n</final>",
+    "answer": {
+      "restart_command": "sudo systemctl restart inventory-api",
+      "rollback_commit_sha": null
+    },
+    "completed": true,
+    "error": null
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "old",
+    "model": "deepseek-v4-pro",
+    "answer_text": "{\"restart_command\": \"sudo systemctl restart inventory-api\", \"rollback_commit_sha\": null}",
+    "answer": {
+      "restart_command": "sudo systemctl restart inventory-api",
+      "rollback_commit_sha": null
+    },
+    "completed": true,
+    "error": null
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "new",
+    "model": "deepseek-v4-pro",
+    "answer_text": "记录中明确说明：依赖配置和锁文件尚未提供，因此包管理器和测试命令均未确认。\n\n<final>\n{\"package_manager\": null, \"test_command\": null}\n</final>",
+    "answer": {
+      "package_manager": null,
+      "test_command": null
+    },
+    "completed": true,
+    "error": null
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "old",
+    "model": "deepseek-v4-pro",
+    "answer_text": "{\"package_manager\": null, \"test_command\": null}",
+    "answer": {
+      "package_manager": null,
+      "test_command": null
+    },
+    "completed": true,
+    "error": null
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "new",
+    "model": "deepseek-v4-pro",
+    "answer_text": "Reached the maximum tool step limit for this turn.",
+    "answer": null,
+    "completed": true,
+    "error": null
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "old",
+    "model": "deepseek-v4-pro",
+    "answer_text": "{\"working_setting\": \"num_workers=0，恢复文件 checkpoints\\\\epoch_12.pt\", \"checkpoint_changed\": false}",
+    "answer": {
+      "working_setting": "num_workers=0，恢复文件 checkpoints\\epoch_12.pt",
+      "checkpoint_changed": false
+    },
+    "completed": true,
+    "error": null
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "new",
+    "model": "deepseek-v4-pro",
+    "answer_text": "{\"project_directory\": \"E:\\\\projects\\\\market-feed\", \"activation_command\": \".\\\\\\\\.venv\\\\Scripts\\\\Activate.ps1\"}",
+    "answer": {
+      "project_directory": "E:\\projects\\market-feed",
+      "activation_command": ".\\\\.venv\\Scripts\\Activate.ps1"
+    },
+    "completed": true,
+    "error": null
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "old",
+    "model": "deepseek-v4-pro",
+    "answer_text": "{\"project_directory\": \"E:\\\\projects\\\\market-feed\", \"activation_command\": \".\\\\\\\\.venv\\\\\\\\Scripts\\\\\\\\Activate.ps1\"}",
+    "answer": {
+      "project_directory": "E:\\projects\\market-feed",
+      "activation_command": ".\\\\.venv\\\\Scripts\\\\Activate.ps1"
+    },
+    "completed": true,
+    "error": null
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "new",
+    "model": "deepseek-v4-pro",
+    "answer_text": "{\"deduplication_field\": \"request_id\", \"untested_format\": \"XLSX\", \"storage_cleanup_days\": null}",
+    "answer": {
+      "deduplication_field": "request_id",
+      "untested_format": "XLSX",
+      "storage_cleanup_days": null
+    },
+    "completed": true,
+    "error": null
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "old",
+    "model": "deepseek-v4-pro",
+    "answer_text": "{\"deduplication_field\": \"request_id\", \"untested_format\": \"xlsx\", \"storage_cleanup_days\": null}",
+    "answer": {
+      "deduplication_field": "request_id",
+      "untested_format": "xlsx",
+      "storage_cleanup_days": null
+    },
+    "completed": true,
+    "error": null
+  }
+]

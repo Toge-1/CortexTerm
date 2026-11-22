@@ -1,0 +1,61 @@
+{
+  "title": "CortexTerm 记忆系统｜设计与执行流程",
+  "sections": 15,
+  "diagrams": 5,
+  "duplicateIds": [],
+  "brokenAnchors": [],
+  "externalAssets": [],
+  "links": [
+    "memory-v2-evaluation.md",
+    "evidence/memory-v2-20261020/README.md",
+    "../cortexterm/main.py",
+    "../cortexterm/memory_v2/runtime.py",
+    "../cortexterm/tui/agent_turn.py",
+    "../cortexterm/agent_loop.py",
+    "../cortexterm/memory_v2/service.py",
+    "../cortexterm/memory_v2/store.py",
+    "../cortexterm/memory_v2/model.py",
+    "../cortexterm/tools/memory_tools.py",
+    "../cortexterm/memory_v2/retrieval.py",
+    "../cortexterm/memory.py",
+    "../cortexterm/tools/remember.py",
+    "../cortexterm/memory_v2/__main__.py",
+    "../tests/test_memory_v2.py"
+  ],
+  "viewportWidth": 1440,
+  "scrollWidth": 1425,
+  "textCharacters": 18374,
+  "brokenLocalLinks": [],
+  "modeButtons": [
+    {
+      "mode": "legacy",
+      "pressed": 1,
+      "text": "cortexterm --memory legacy\n\n使用原 MemoryManager，不启动 V2 历史捕获或后台提取。旧记忆按原逻辑进入上下文。\n\n这也是没有指定 memory.mode 时的默认行为。"
+    },
+    {
+      "mode": "raw",
+      "pressed": 1,
+      "text": "cortexterm --memory raw\n\n每轮公开历史入库；memory_search 搜原文和显式记忆；没有后台提取请求；模型需要时调用记忆工具。\n\n提问时不会自动塞历史。模型不调用记忆工具，就看不到数据库中的旧记录。"
+    },
+    {
+      "mode": "hybrid",
+      "pressed": 1,
+      "text": "cortexterm --memory hybrid --memory-extract\n\n保存原文；开启后台模型提取；搜索时使用原文、经验正文和关键词实体三路排名。\n\n会额外调用 API。经验提取和经验使用相互独立：整理出来后，默认仍需主模型调用记忆工具才读到。"
+    },
+    {
+      "mode": "recall",
+      "pressed": 1,
+      "text": "hybrid + autoExtract: true + autoRecall: true\n\n在上一配置基础上，每次用户提交问题，首次主模型请求前还会自动检索并向 system prompt 加入有预算的片段。\n\n这是实验策略，默认关闭。自动检索不额外调提取模型；后台提取仍会单独产生 API 请求。"
+    }
+  ],
+  "mobile": {
+    "viewportWidth": 390,
+    "scrollWidth": 375
+  },
+  "mobileOverflowElements": [],
+  "print": {
+    "sidebar": "none",
+    "sections": 15
+  },
+  "javascriptErrors": []
+}

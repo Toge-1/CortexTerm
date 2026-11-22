@@ -1,0 +1,154 @@
+{
+  "task": "autosave_failure",
+  "arm": "before",
+  "model": "deepseek-v4-pro",
+  "tools": [
+    {
+      "name": "grep_files",
+      "input": {
+        "pattern": "save_if_needed",
+        "path": "cortexterm/session.py"
+      },
+      "ok": true,
+      "output_chars": 63,
+      "output": "cortexterm/session.py:460:    def save_if_needed(self) -> bool:"
+    },
+    {
+      "name": "grep_files",
+      "input": {
+        "pattern": "class AutosaveManager",
+        "path": "cortexterm/session.py"
+      },
+      "ok": true,
+      "output_chars": 48,
+      "output": "cortexterm/session.py:440:class AutosaveManager:"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/session.py",
+        "offset": 400,
+        "limit": 120
+      },
+      "ok": true,
+      "output_chars": 242,
+      "output": "FILE: cortexterm/session.py\nOFFSET: 400\nEND: 520\nTOTAL_CHARS: 18510\nTRUNCATED: yes - call read_file again with offset 520\nort CORTEXTERM_DIR\n\n\n# ---------------------------------------------------------------------------\n# Configuration\n# ---"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/session.py",
+        "offset": 430,
+        "limit": 100
+      },
+      "ok": true,
+      "output_chars": 222,
+      "output": "FILE: cortexterm/session.py\nOFFSET: 430\nEND: 530\nTOTAL_CHARS: 18510\nTRUNCATED: yes - call read_file again with offset 530\n--------------------------------------------------------------------\n# Configuration\n# -------------"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/session.py",
+        "offset": 1,
+        "limit": 60
+      },
+      "ok": true,
+      "output_chars": 178,
+      "output": "FILE: cortexterm/session.py\nOFFSET: 1\nEND: 61\nTOTAL_CHARS: 18510\nTRUNCATED: yes - call read_file again with offset 61\n\"\"Session persistence and resume module.\n\nProvides session d"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/session.py",
+        "offset": 440,
+        "limit": 60
+      },
+      "ok": true,
+      "output_chars": 182,
+      "output": "FILE: cortexterm/session.py\nOFFSET: 440\nEND: 500\nTOTAL_CHARS: 18510\nTRUNCATED: yes - call read_file again with offset 500\n----------------------------------------------------------\n#"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/session.py",
+        "offset": 1,
+        "limit": 20000
+      },
+      "ok": true,
+      "output_chars": 18591,
+      "output": "FILE: cortexterm/session.py\nOFFSET: 1\nEND: 18510\nTOTAL_CHARS: 18510\nTRUNCATED: no\n\"\"Session persistence and resume module.\n\nProvides session data structures, autosave mechanism, and resume capabilities\nto allow CortexTerm to save and restore conversation state across restarts.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nimport os\nimport time\nimport uuid\nfrom dataclasses import dataclass, field\nfrom pathlib import Path\nfrom typing import Any\n\nfrom cortexterm.config import CORTEXTERM_DIR\n\n\n# ---------------------------------------------------------------------------\n# Configuration\n# ---------------------------------------------------------------------------\n\nSESSIONS_DIR = CORTEXTERM_DIR / \"sessions\"\nAUTOSAVE_INTERVAL_SECONDS = 30  # Minimum seconds between autosaves\n\n\n# ---------------------------------------------------------------------------\n# Data structures\n# ---------------------------------------------------------------------------\n\n@dataclass\nclass SessionMetadata:\n    \"\"\"Lightweight metadata for session listing.\"\"\"\n    session_id: str\n    created_at: float  # Unix timestamp\n    updated_at: float  # Unix timestamp\n    first_message: str = \"\"  # Truncated first user message\n    last_message: str = \"\"   # Truncated last message\n    message_count: int = 0\n    workspace: str = \"\"      # Working directory when session started\n\n\n@dataclass\nclass SessionData:\n    \"\"\"Complete session state that can be persisted and restored.\"\"\"\n    session_id: str\n    created_at: float\n    updated_at: float\n    workspace: str\n    messages: list[dict[str, Any]] = field(default_factory=list)\n    transcript_entries: list[dict[str, Any]] = field(default_factory=list)\n    history: list[str] = field(default_factory=list)\n    permissions_summary: dict[str, Any] = field(default_factory=dict)\n    skills: list[dict[str, Any]] = field(default_factory=list)\n    mcp_servers: list[dict[str, Any]] = field(default_factory=list)\n    metadata: SessionMetadata = field(default=None)\n\n    def __post_init__(self):\n        if self.metadata is None:\n            self.metadata = SessionMetadata(\n                session_id=self.session_id,\n                created_at=self.created_at,\n                updated_at=self.updated_at,\n                message_count=len(self.messages),\n                workspace=self.workspace,\n            )\n\n    def update_metadata(self) -> None:\n        \"\"\"Refresh metadata from current state.\"\"\"\n        self.updated_at = time.time()\n        self.metadata.updated_at = self.updated_at\n        self.metadata.message_count = _meaningful_message_count(self.messages)\n        self.metadata.first_message = _first_session_message(self.messages, self.transcript_entries)\n        self.metadata.last_message = _last_session_message(self.messages, self.transcript_entries)\n\n    def has_meaningful_content(self) -> bool:\n        \"\"\"Return True when this session contains actual user-visible work.\"\"\"\n        return _session_has_meaningful_content(self.messages, self.transcript_entries)\n\n\n# ---------------------------------------------------------------------------\n# Session file operations\n# ---------------------------------------------------------------------------\n\ndef _session_file(session_id: str) -> Path:\n    \"\"\"Return path to a session JSON file.\"\"\"\n    return SESSIONS_DIR / f\"{session_id}.json\"\n\n\ndef _session_index_file() -> Path:\n    \"\"\"Return path to the session index file.\"\"\"\n    return CORTEXTERM_DIR / \"sessions_index.json\"\n\n\ndef _content_to_text(content: Any) -> str:\n    \"\"\"Convert model/transcript content into a short plain-text string.\"\"\"\n    if content is None:\n        return \"\"\n    if isinstance(content, str):\n        return content.strip()\n    if isinstance(content, list):\n        parts: list[str] = []\n        for item in content:\n            if isinstance(item, dict):\n                text = item.get(\"text\") or item.get(\"content\")\n                if text:\n                    parts.append(str(text))\n            elif item is not None:\n                parts.append(str(item))\n        return \"\\n\".join(part.strip() for part in parts if part and part.strip()).strip()\n    if isinstance(content, dict):\n        text = content.get(\"text\") or content.get(\"content\")\n        return str(text).strip() if text else \"\"\n    return str(content).strip()\n\n\ndef _truncate_summary(text: str, limit: int = 100) -> str:\n    text = \" \".join(text.split())\n    return text[:limit]\n\n\ndef _message_text(message: dict[str, Any]) -> str:\n    return _content_to_text(message.get(\"content\"))\n\n\ndef _transcript_text(entry: dict[str, Any]) -> str:\n    return _content_to_text(entry.get(\"body\"))\n\n\ndef _is_meaningful_message(message: Any) -> bool:\n    if not isinstance(message, dict):\n        return False\n    role = message.get(\"role\")\n    if role == \"system\":\n        return False\n    return bool(_message_text(message))\n\n\ndef _is_meaningful_transcript_entry(entry: Any) -> bool:\n    if not isinstance(entry, dict):\n        return False\n    return bool(_transcript_text(entry))\n\n\ndef _meaningful_message_count(messages: list[dict[str, Any]]) -> int:\n    return sum(1 for message in messages if _is_meaningful_message(message))\n\n\ndef _session_has_meaningful_content(\n    messages: list[dict[str, Any]],\n    transcript_entries: list[dict[str, Any]],\n) -> bool:\n    return any(_is_meaningful_message(message) for message in messages) or any(\n        _is_meaningful_transcript_entry(entry) for entry in transcript_entries\n    )\n\n\ndef _first_session_message(\n    messages: list[dict[str, Any]],\n    transcript_entries: list[dict[str, Any]],\n) -> str:\n    for entry in transcript_entries:\n        if isinstance(entry, dict) and entry.get(\"kind\") == \"user\":\n            text = _transcript_text(entry)\n            if text:\n                return _truncate_summary(text)\n    for message in messages:\n        if isinstance(message, dict) and message.get(\"role\") == \"user\":\n            text = _message_text(message)\n            if text:\n                return _truncate_summary(text)\n    for entry in transcript_entries:\n        text = _transcript_text(entry)\n        if text:\n            return _truncate_summary(text)\n    for message in messages:\n        if _is_meaningful_message(message):\n            return _truncate_summary(_message_text(message))\n    return \"\"\n\n\ndef _last_session_message(\n    messages: list[dict[str, Any]],\n    transcript_entries: list[dict[str, Any]],\n) -> str:\n    for entry in reversed(transcript_entries):\n        text = _transcript_text(entry)\n        if text:\n            return _truncate_summary(text)\n    for message in reversed(messages):\n        if _is_meaningful_message(message):\n            return _truncate_summary(_message_text(message))\n    return \"\"\n\n\ndef _metadata_from_session_file(session_path: Path) -> SessionMetadata | None:\n    \"\"\"Extract lightweight metadata from a full session JSON file.\"\"\"\n    try:\n        if session_path.stat().st_size == 0:\n            return None\n        data = json.loads(session_path.read_text(encoding=\"utf-8\"))\n        metadata = data.get(\"metadata\")\n        session_id = str(data.get(\"session_id\") or session_path.stem)\n        created_at = float(data.get(\"created_at\") or session_path.stat().st_mtime)\n        updated_at = float(data.get(\"updated_at\") or session_path.stat().st_mtime)\n        messages = data.get(\"messages\", []) if isinstance(data.get(\"messages\", []), list) else []\n        transcript_entries = (\n            data.get(\"transcript_entries\", [])\n            if isinstance(data.get(\"transcript_entries\", []), list)\n            else []\n        )\n        if not _session_has_meaningful_content(messages, transcript_entries):\n            return None\n        if isinstance(metadata, dict):\n            repaired = SessionMetadata(**metadata)\n            repaired.first_message = _first_session_message(messages, transcript_entries)\n            repaired.last_message = _last_session_message(messages, transcript_entries)\n            repaired.message_count = _meaningful_message_count(messages)\n            repaired.workspace = str(data.get(\"workspace\", repaired.workspace))\n            repaired.updated_at = updated_at\n            repaired.created_at = created_at\n            return repaired\n        return SessionMetadata(\n            session_id=session_id,\n            created_at=created_at,\n            updated_at=updated_at,\n            first_message=_first_session_message(messages, transcript_entries),\n            last_message=_last_session_message(messages, transcript_entries),\n            message_count=_meaningful_message_count(messages),\n            workspace=str(data.get(\"workspace\", \"\")),\n        )\n    except (OSError, json.JSONDecodeError, TypeError, KeyError, ValueError):\n        return None\n\n\ndef _load_session_index() -> dict[str, SessionMetadata]:\n    \"\"\"Load and repair the lightweight metadata index for all valid sessions.\"\"\"\n    index: dict[str, SessionMetadata] = {}\n    try:\n        for session_path in SESSIONS_DIR.glob(\"*.json\"):\n            metadata = _metadata_from_session_file(session_path)\n            if metadata is None:\n                continue\n            index[metadata.session_id] = metadata\n    except OSError:\n        pass\n\n    _save_session_index(index)\n    return index\n\n\ndef _save_session_index(index: dict[str, SessionMetadata]) -> bool:\n    \"\"\"Save the session index.\"\"\"\n    try:\n        CORTEXTERM_DIR.mkdir(parents=True, exist_ok=True)\n        SESSIONS_DIR.mkdir(parents=True, exist_ok=True)\n        serializable = {\n            sid: {\n                \"session_id\": meta.session_id,\n                \"created_at\": meta.created_at,\n                \"updated_at\": meta.updated_at,\n                \"first_message\": meta.first_message,\n                \"last_message\": meta.last_message,\n                \"message_count\": meta.message_count,\n                \"workspace\": meta.workspace,\n            }\n            for sid, meta in index.items()\n        }\n        _atomic_write_text(\n            _session_index_file(),\n            json.dumps(serializable, indent=2, ensure_ascii=False) + \"\\n\",\n        )\n        return True\n    except OSError:\n        return False\n\n\ndef _atomic_write_text(path: Path, content: str) -> None:\n    \"\"\"Write a file via temp file + atomic replace to avoid 0-byte sessions.\"\"\"\n    path.parent.mkdir(parents=True, exist_ok=True)\n    tmp = path.with_name(f\".{path.name}.{uuid.uuid4().hex}.tmp\")\n    with tmp.open(\"w\", encoding=\"utf-8\") as handle:\n        handle.write(content)\n        handle.flush()\n        os.fsync(handle.fileno())\n    tmp.replace(path)\n\n\ndef save_session(session: SessionData) -> bool:\n    \"\"\"Persist a complete session to disk.\"\"\"\n    try:\n        if not session.has_meaningful_content():\n            return False\n        session.update_metadata()\n        SESSIONS_DIR.mkdir(parents=True, exist_ok=True)\n\n        # Save full session data\n        session_path = _session_file(session.session_id)\n        serializable = {\n            \"session_id\": session.session_id,\n            \"created_at\": session.created_at,\n            \"updated_at\": session.updated_at,\n            \"workspace\": session.workspace,\n            \"messages\": session.messages,\n            \"transcript_entries\": session.transcript_entries,\n            \"history\": session.history,\n            \"permissions_summary\": session.permissions_summary,\n            \"skills\": session.skills,\n            \"mcp_servers\": session.mcp_servers,\n            \"metadata\": {\n                \"session_id\": session.metadata.session_id,\n                \"created_at\": session.metadata.created_at,\n                \"updated_at\": session.metadata.updated_at,\n                \"first_message\": session.metadata.first_message,\n                \"last_message\": session.metadata.last_message,\n                \"message_count\": session.metadata.message_count,\n                \"workspace\": session.metadata.workspace,\n            },\n        }\n        _atomic_write_text(\n            session_path,\n            json.dumps(serializable, indent=2, ensure_ascii=False) + \"\\n\",\n        )\n\n        # Update index\n        index = _load_session_index()\n        index[session.session_id] = session.metadata\n        return _save_session_index(index)\n    except OSError:\n        return False\n\n\ndef load_session(session_id: str) -> SessionData | None:\n    \"\"\"Load a session from disk. Returns None if not found.\"\"\"\n    session_path = _session_file(session_id)\n    if not session_path.exists():\n        return None\n\n    try:\n        if session_path.stat().st_size == 0:\n            return None\n        raw = session_path.read_text(encoding=\"utf-8\")\n        data = json.loads(raw)\n        messages = data.get(\"messages\", [])\n        transcript_entries = data.get(\"transcript_entries\", [])\n        if not isinstance(messages, list):\n            messages = []\n        if not isinstance(transcript_entries, list):\n            transcript_entries = []\n        if not _session_has_meaningful_content(messages, transcript_entries):\n            return None\n        metadata = SessionMetadata(**data.get(\"metadata\", {}))\n        session = SessionData(\n            session_id=data[\"session_id\"],\n            created_at=data[\"created_at\"],\n            updated_at=data[\"updated_at\"],\n            workspace=data[\"workspace\"],\n            messages=messages,\n            transcript_entries=transcript_entries,\n            history=data.get(\"history\", []),\n            permissions_summary=data.get(\"permissions_summary\", {}),\n            skills=data.get(\"skills\", []),\n            mcp_servers=data.get(\"mcp_servers\", []),\n            metadata=metadata,\n        )\n        session.update_metadata()\n        return session\n    except (OSError, json.JSONDecodeError, KeyError, TypeError):\n        return None\n\n\ndef list_sessions() -> list[SessionMetadata]:\n    \"\"\"List all available sessions, newest first.\"\"\"\n    index = _load_session_index()\n    sessions = list(index.values())\n    sessions.sort(key=lambda s: s.updated_at, reverse=True)\n    return sessions\n\n\ndef delete_session(session_id: str) -> bool:\n    \"\"\"Delete a session from disk. Returns True if deleted.\"\"\"\n    session_path = _session_file(session_id)\n    if not session_path.exists():\n        return False\n\n    try:\n        session_path.unlink()\n        index = _load_session_index()\n        index.pop(session_id, None)\n        _save_session_index(index)\n        return True\n    except OSError:\n        return False\n\n\ndef cleanup_old_sessions(max_sessions: int = 50) -> int:\n    \"\"\"Remove oldest sessions beyond max_sessions limit. Returns count deleted.\"\"\"\n    sessions = list_sessions()\n    if len(sessions) <= max_sessions:\n        return 0\n\n    to_delete = sessions[max_sessions:]\n    deleted = 0\n    for meta in to_delete:\n        if delete_session(meta.session_id):\n            deleted += 1\n    return deleted\n\n\n# ---------------------------------------------------------------------------\n# Session creation helpers\n# ---------------------------------------------------------------------------\n\ndef create_new_session(workspace: str) -> SessionData:\n    \"\"\"Create a new empty session.\"\"\"\n    now = time.time()\n    session_id = uuid.uuid4().hex[:12]\n    return SessionData(\n        session_id=session_id,\n        created_at=now,\n        updated_at=now,\n        workspace=workspace,\n    )\n\n\ndef get_latest_session(workspace: str | None = None) -> SessionData | None:\n    \"\"\"Get the most recent session, optionally filtered by workspace.\"\"\"\n    sessions = list_sessions()\n    for meta in sessions:\n        if workspace is None or meta.workspace == workspace:\n            return load_session(meta.session_id)\n    return None\n\n\n# ---------------------------------------------------------------------------\n# Autosave manager\n# ---------------------------------------------------------------------------\n\nclass AutosaveManager:\n    \"\"\"Manages automatic session saving with rate limiting.\"\"\"\n\n    def __init__(self, session: SessionData, interval: int = AUTOSAVE_INTERVAL_SECONDS):\n        self.session = session\n        self.interval = interval\n        self._last_save_time = time.time()  # Initialize to current time\n        self._dirty = False\n\n    def mark_dirty(self) -> None:\n        \"\"\"Mark session as needing save.\"\"\"\n        self._dirty = True\n\n    def should_save(self) -> bool:\n        \"\"\"Check if autosave should trigger.\"\"\"\n        if not self._dirty:\n            return False\n        elapsed = time.time() - self._last_save_time\n        return elapsed >= self.interval\n\n    def save_if_needed(self) -> bool:\n        \"\"\"Save if dirty and interval elapsed. Returns True if saved.\"\"\"\n        if self.should_save():\n            if save_session(self.session):\n                self._last_save_time = time.time()\n                self._dirty = False\n                return True\n            return False\n        return False\n\n    def force_save(self) -> bool:\n        \"\"\"Force immediate save regardless of interval.\"\"\"\n        if save_session(self.session):\n            self._last_save_time = time.time()\n            self._dirty = False\n            return True\n        return False\n\n\n# ---------------------------------------------------------------------------\n# Session formatting for display\n# ---------------------------------------------------------------------------\n\ndef format_session_list(sessions: list[SessionMetadata]) -> str:\n    \"\"\"Format sessions as a human-readable list.\"\"\"\n    if not sessions:\n        return \"No saved sessions found.\"\n\n    lines = [\"Saved sessions:\", \"\"]\n    for i, meta in enumerate(sessions, 1):\n        created = time.strftime(\n            \"%Y-%m-%d %H:%M\",\n            time.localtime(meta.created_at),\n        )\n        workspace = meta.workspace or \"unknown\"\n        first_msg = meta.first_message or \"(empty)\"\n        count = meta.message_count\n\n        lines.append(\n            f\"  {i}. [{meta.session_id[:8]}] {created} - {workspace}\"\n        )\n        lines.append(f\"     Messages: {count} | First: {first_msg}\")\n        lines.append(\"\")\n\n    lines.append(f\"Total: {len(sessions)} session(s)\")\n    return \"\\n\".join(lines)\n\n\ndef format_session_resume(session: SessionData) -> str:\n    \"\"\"Format session info for resume confirmation.\"\"\"\n    created = time.strftime(\n        \"%Y-%m-%d %H:%M:%S\",\n        time.localtime(session.created_at),\n    )\n    updated = time.strftime(\n        \"%Y-%m-%d %H:%M:%S\",\n        time.localtime(session.updated_at),\n    )\n    return (\n        f\"Resuming session {session.session_id[:8]}\\n\"\n        f\"  Created: {created}\\n\"\n        f\"  Updated: {updated}\\n\"\n        f\"  Messages: {len(session.messages)}\\n\"\n        f\"  Workspace: {session.workspace}\"\n    )\n"
+    }
+  ],
+  "usage": [
+    {
+      "seconds": 5.623737099995196,
+      "usage": {
+        "input_tokens": 556,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 194,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 4.468444799997087,
+      "usage": {
+        "input_tokens": 163,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 640,
+        "output_tokens": 81,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 4.834556899993913,
+      "usage": {
+        "input_tokens": 188,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 768,
+        "output_tokens": 134,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 5.050386900002195,
+      "usage": {
+        "input_tokens": 129,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 1024,
+        "output_tokens": 171,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 5.981948600005126,
+      "usage": {
+        "input_tokens": 109,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 1280,
+        "output_tokens": 195,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 6.922716799999762,
+      "usage": {
+        "input_tokens": 107,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 1536,
+        "output_tokens": 235,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    }
+  ],
+  "answer": "",
+  "correct": false,
+  "error": "model round budget exhausted",
+  "wall_seconds": 32.88849029999983
+}

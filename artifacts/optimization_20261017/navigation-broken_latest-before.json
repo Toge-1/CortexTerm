@@ -1,0 +1,143 @@
+{
+  "task": "broken_latest",
+  "arm": "before",
+  "model": "deepseek-v4-pro",
+  "tools": [
+    {
+      "name": "grep_files",
+      "input": {
+        "pattern": "def get_latest_session",
+        "path": "cortexterm/session.py"
+      },
+      "ok": true,
+      "output_chars": 101,
+      "output": "cortexterm/session.py:427:def get_latest_session(workspace: str | None = None) -> SessionData | None:"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/session.py",
+        "offset": 380,
+        "limit": 90
+      },
+      "ok": true,
+      "output_chars": 212,
+      "output": "FILE: cortexterm/session.py\nOFFSET: 380\nEND: 470\nTOTAL_CHARS: 18510\nTRUNCATED: yes - call read_file again with offset 470\nortexterm.config import CORTEXTERM_DIR\n\n\n# -----------------------------------------------"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/session.py",
+        "offset": 420,
+        "limit": 70
+      },
+      "ok": true,
+      "output_chars": 192,
+      "output": "FILE: cortexterm/session.py\nOFFSET: 420\nEND: 490\nTOTAL_CHARS: 18510\nTRUNCATED: yes - call read_file again with offset 490\n\n# -------------------------------------------------------------------"
+    },
+    {
+      "name": "grep_files",
+      "input": {
+        "pattern": "get_latest_session|tries|older|load_session|matching",
+        "path": "cortexterm/session.py"
+      },
+      "ok": true,
+      "output_chars": 2780,
+      "output": "cortexterm/session.py:52:    transcript_entries: list[dict[str, Any]] = field(default_factory=list)\ncortexterm/session.py:74:        self.metadata.first_message = _first_session_message(self.messages, self.transcript_entries)\ncortexterm/session.py:75:        self.metadata.last_message = _last_session_message(self.messages, self.transcript_entries)\ncortexterm/session.py:79:        return _session_has_meaningful_content(self.messages, self.transcript_entries)\ncortexterm/session.py:152:    transcript_entries: list[dict[str, Any]],\ncortexterm/session.py:155:        _is_meaningful_transcript_entry(entry) for entry in transcript_entries\ncortexterm/session.py:161:    transcript_entries: list[dict[str, Any]],\ncortexterm/session.py:163:    for entry in transcript_entries:\ncortexterm/session.py:173:    for entry in transcript_entries:\ncortexterm/session.py:185:    transcript_entries: list[dict[str, Any]],\ncortexterm/session.py:187:    for entry in reversed(transcript_entries):\ncortexterm/session.py:208:        transcript_entries = (\ncortexterm/session.py:209:            data.get(\"transcript_entries\", [])\ncortexterm/session.py:210:            if isinstance(data.get(\"transcript_entries\", []), list)\ncortexterm/session.py:213:        if not _session_has_meaningful_content(messages, transcript_entries):\ncortexterm/session.py:217:            repaired.first_message = _first_session_message(messages, transcript_entries)\ncortexterm/session.py:218:            repaired.last_message = _last_session_message(messages, transcript_entries)\ncortexterm/session.py:228:            first_message=_first_session_message(messages, transcript_entries),\ncortexterm/session.py:229:            last_message=_last_session_message(messages, transcript_entries),\ncortexterm/session.py:237:def _load_session_index() -> dict[str, SessionMetadata]:\ncortexterm/session.py:306:            \"transcript_entries\": session.transcript_entries,\ncortexterm/session.py:327:        index = _load_session_index()\ncortexterm/session.py:334:def load_session(session_id: str) -> SessionData | None:\ncortexterm/session.py:346:        transcript_entries = data.get(\"transcript_entries\", [])\ncortexterm/session.py:349:        if not isinstance(transcript_entries, list):\ncortexterm/session.py:350:            transcript_entries = []\ncortexterm/session.py:351:        if not _session_has_meaningful_content(messages, transcript_entries):\ncortexterm/session.py:360:            transcript_entries=transcript_entries,\ncortexterm/session.py:375:    index = _load_session_index()\ncortexterm/session.py:389:        index = _load_session_index()\ncortexterm/session.py:427:def get_latest_session(workspace: str | None = None) -> SessionData | None:\ncortexterm/session.py:432:            return load_session(meta.session_id)"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/session.py",
+        "offset": 425,
+        "limit": 30
+      },
+      "ok": true,
+      "output_chars": 152,
+      "output": "FILE: cortexterm/session.py\nOFFSET: 425\nEND: 455\nTOTAL_CHARS: 18510\nTRUNCATED: yes - call read_file again with offset 455\n------------------------------"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/session.py",
+        "offset": 430,
+        "limit": 15
+      },
+      "ok": true,
+      "output_chars": 137,
+      "output": "FILE: cortexterm/session.py\nOFFSET: 430\nEND: 445\nTOTAL_CHARS: 18510\nTRUNCATED: yes - call read_file again with offset 445\n---------------"
+    }
+  ],
+  "usage": [
+    {
+      "seconds": 5.82010530000116,
+      "usage": {
+        "input_tokens": 539,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 95,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 4.528586899999937,
+      "usage": {
+        "input_tokens": 163,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 512,
+        "output_tokens": 81,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 4.2978991999989375,
+      "usage": {
+        "input_tokens": 185,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 640,
+        "output_tokens": 93,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 6.712714000001142,
+      "usage": {
+        "input_tokens": 80,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 896,
+        "output_tokens": 208,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 6.200058299997181,
+      "usage": {
+        "input_tokens": 760,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 1152,
+        "output_tokens": 126,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 5.796578399997088,
+      "usage": {
+        "input_tokens": 175,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 1920,
+        "output_tokens": 143,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    }
+  ],
+  "answer": "",
+  "correct": false,
+  "error": "model round budget exhausted",
+  "wall_seconds": 33.36235370000213
+}

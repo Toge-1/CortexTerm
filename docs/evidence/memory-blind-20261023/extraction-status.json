@@ -1,0 +1,81 @@
+[
+  {
+    "case": "a_corrected_data_source",
+    "workspaces": {
+      "E:\\image-quality": {
+        "records": 6,
+        "active": 5,
+        "jobs": {
+          "done": 4
+        }
+      }
+    }
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "workspaces": {
+      "/srv/inventory-api": {
+        "records": 2,
+        "active": 2,
+        "jobs": {
+          "done": 3
+        }
+      }
+    }
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "workspaces": {
+      "orders_admin": {
+        "records": 2,
+        "active": 2,
+        "jobs": {
+          "done": 2
+        }
+      },
+      "warehouse_admin": {
+        "records": 1,
+        "active": 1,
+        "jobs": {
+          "done": 1
+        }
+      }
+    }
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "workspaces": {
+      "rain_restore": {
+        "records": 1,
+        "active": 1,
+        "jobs": {
+          "done": 3
+        }
+      }
+    }
+  },
+  {
+    "case": "c_environment_revision",
+    "workspaces": {
+      "repo_b": {
+        "records": 4,
+        "active": 3,
+        "jobs": {
+          "done": 3
+        }
+      }
+    }
+  },
+  {
+    "case": "c_prior_export_decision",
+    "workspaces": {
+      "repo_c": {
+        "records": 4,
+        "active": 4,
+        "jobs": {
+          "done": 3
+        }
+      }
+    }
+  }
+]

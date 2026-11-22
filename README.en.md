@@ -15,6 +15,14 @@
 
 ---
 
+## Desktop preview
+
+Watch CortexTerm add search to a local task list. Follow the request, review the proposed edit, then try the search box and clear it to restore all six tasks.
+
+[![CortexTerm desktop demo. Open the video.](docs/media/cortexterm-desktop-demo.jpg)](docs/media/cortexterm-desktop-demo.mp4)
+
+[View the 60-second demo](docs/media/cortexterm-desktop-demo.mp4) · [Download the MP4](https://github.com/Toge-1/CortexTerm/raw/refs/heads/main/docs/media/cortexterm-desktop-demo.mp4) · Chinese on-screen captions · [Desktop setup](desktop/README.md#启动)
+
 ## 🚀 Quick Start
 
 Python 3.11 or later is required.

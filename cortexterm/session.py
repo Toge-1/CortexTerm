@@ -56,6 +56,7 @@ class SessionData:
     skills: list[dict[str, Any]] = field(default_factory=list)
     mcp_servers: list[dict[str, Any]] = field(default_factory=list)
     metadata: SessionMetadata = field(default=None)
+    desktop_followups: list[str] = field(default_factory=list)
 
     def __post_init__(self):
         if self.metadata is None:
@@ -334,6 +335,7 @@ def _save_session_snapshot(session: SessionData) -> bool:
             "messages": session.messages,
             "transcript_entries": session.transcript_entries,
             "history": session.history,
+            "desktop_followups": session.desktop_followups,
             "permissions_summary": session.permissions_summary,
             "skills": session.skills,
             "mcp_servers": session.mcp_servers,
@@ -388,6 +390,7 @@ def load_session(session_id: str) -> SessionData | None:
             messages=messages,
             transcript_entries=transcript_entries,
             history=data.get("history", []),
+            desktop_followups=[s for s in (data.get("desktop_followups") or []) if isinstance(s, str)],
             permissions_summary=data.get("permissions_summary", {}),
             skills=data.get("skills", []),
             mcp_servers=data.get("mcp_servers", []),

@@ -1,0 +1,770 @@
+{
+  "questions": 10,
+  "scored_questions": 9,
+  "excluded": {
+    "abstention": 1
+  },
+  "arms": {
+    "bm25": {
+      "message@5": {
+        "n": 9,
+        "recall": 0.6666666666666666,
+        "any_hit": 0.6666666666666666,
+        "all_hit": 0.6666666666666666,
+        "mrr": 0.5222222222222223
+      },
+      "session@5": {
+        "n": 9,
+        "recall": 0.7407407407407407,
+        "any_hit": 0.7777777777777778,
+        "all_hit": 0.6666666666666666,
+        "mrr": 0.6388888888888888
+      },
+      "message@10": {
+        "n": 9,
+        "recall": 0.6666666666666666,
+        "any_hit": 0.6666666666666666,
+        "all_hit": 0.6666666666666666,
+        "mrr": 0.5222222222222223
+      },
+      "session@10": {
+        "n": 9,
+        "recall": 0.7777777777777778,
+        "any_hit": 0.7777777777777778,
+        "all_hit": 0.7777777777777778,
+        "mrr": 0.6388888888888888
+      }
+    },
+    "e5": {
+      "message@5": {
+        "n": 9,
+        "recall": 0.6666666666666666,
+        "any_hit": 0.6666666666666666,
+        "all_hit": 0.6666666666666666,
+        "mrr": 0.537037037037037
+      },
+      "session@5": {
+        "n": 9,
+        "recall": 0.7777777777777778,
+        "any_hit": 0.7777777777777778,
+        "all_hit": 0.7777777777777778,
+        "mrr": 0.7222222222222222
+      },
+      "message@10": {
+        "n": 9,
+        "recall": 0.7777777777777778,
+        "any_hit": 0.7777777777777778,
+        "all_hit": 0.7777777777777778,
+        "mrr": 0.5555555555555556
+      },
+      "session@10": {
+        "n": 9,
+        "recall": 0.8888888888888888,
+        "any_hit": 0.8888888888888888,
+        "all_hit": 0.8888888888888888,
+        "mrr": 0.7361111111111112
+      }
+    },
+    "bm25_e5_rrf": {
+      "message@5": {
+        "n": 9,
+        "recall": 0.7777777777777778,
+        "any_hit": 0.7777777777777778,
+        "all_hit": 0.7777777777777778,
+        "mrr": 0.6111111111111112
+      },
+      "session@5": {
+        "n": 9,
+        "recall": 1.0,
+        "any_hit": 1,
+        "all_hit": 1,
+        "mrr": 0.8888888888888888
+      },
+      "message@10": {
+        "n": 9,
+        "recall": 0.7777777777777778,
+        "any_hit": 0.7777777777777778,
+        "all_hit": 0.7777777777777778,
+        "mrr": 0.6018518518518519
+      },
+      "session@10": {
+        "n": 9,
+        "recall": 1.0,
+        "any_hit": 1,
+        "all_hit": 1,
+        "mrr": 0.8888888888888888
+      }
+    }
+  },
+  "paired": {
+    "e5_minus_bm25": {
+      "message_recall_at_5_delta": 0.0,
+      "bootstrap_95pct_interval": [
+        -0.3333333333333333,
+        0.3333333333333333
+      ],
+      "recall_better": 1,
+      "recall_worse": 1,
+      "recall_tied": 7,
+      "only_challenger_hits": 1,
+      "only_bm25_hits": 1
+    },
+    "bm25_e5_rrf_minus_bm25": {
+      "message_recall_at_5_delta": 0.1111111111111111,
+      "bootstrap_95pct_interval": [
+        0.0,
+        0.3333333333333333
+      ],
+      "recall_better": 1,
+      "recall_worse": 0,
+      "recall_tied": 8,
+      "only_challenger_hits": 1,
+      "only_bm25_hits": 0
+    }
+  },
+  "by_question_type": {
+    "multi-session": {
+      "questions": 2,
+      "scored_questions": 1,
+      "excluded": {
+        "abstention": 1
+      },
+      "arms": {
+        "bm25": {
+          "message@5": {
+            "n": 1,
+            "recall": 0.0,
+            "any_hit": 0,
+            "all_hit": 0,
+            "mrr": 0
+          },
+          "session@5": {
+            "n": 1,
+            "recall": 0.6666666666666666,
+            "any_hit": 1,
+            "all_hit": 0,
+            "mrr": 0.5
+          },
+          "message@10": {
+            "n": 1,
+            "recall": 0.0,
+            "any_hit": 0,
+            "all_hit": 0,
+            "mrr": 0
+          },
+          "session@10": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 0.5
+          }
+        },
+        "e5": {
+          "message@5": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 0.5
+          },
+          "session@5": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "message@10": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 0.5
+          },
+          "session@10": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          }
+        },
+        "bm25_e5_rrf": {
+          "message@5": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 0.25
+          },
+          "session@5": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 0.5
+          },
+          "message@10": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 0.25
+          },
+          "session@10": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 0.5
+          }
+        }
+      },
+      "paired": {
+        "e5_minus_bm25": {
+          "message_recall_at_5_delta": 1.0,
+          "bootstrap_95pct_interval": [
+            1.0,
+            1.0
+          ],
+          "recall_better": 1,
+          "recall_worse": 0,
+          "recall_tied": 0,
+          "only_challenger_hits": 1,
+          "only_bm25_hits": 0
+        },
+        "bm25_e5_rrf_minus_bm25": {
+          "message_recall_at_5_delta": 1.0,
+          "bootstrap_95pct_interval": [
+            1.0,
+            1.0
+          ],
+          "recall_better": 1,
+          "recall_worse": 0,
+          "recall_tied": 0,
+          "only_challenger_hits": 1,
+          "only_bm25_hits": 0
+        }
+      }
+    },
+    "single-session-assistant": {
+      "questions": 3,
+      "scored_questions": 3,
+      "excluded": {},
+      "arms": {
+        "bm25": {
+          "message@5": {
+            "n": 3,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "session@5": {
+            "n": 3,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "message@10": {
+            "n": 3,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "session@10": {
+            "n": 3,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          }
+        },
+        "e5": {
+          "message@5": {
+            "n": 3,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "session@5": {
+            "n": 3,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "message@10": {
+            "n": 3,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "session@10": {
+            "n": 3,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          }
+        },
+        "bm25_e5_rrf": {
+          "message@5": {
+            "n": 3,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "session@5": {
+            "n": 3,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "message@10": {
+            "n": 3,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "session@10": {
+            "n": 3,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          }
+        }
+      },
+      "paired": {
+        "e5_minus_bm25": {
+          "message_recall_at_5_delta": 0.0,
+          "bootstrap_95pct_interval": [
+            0.0,
+            0.0
+          ],
+          "recall_better": 0,
+          "recall_worse": 0,
+          "recall_tied": 3,
+          "only_challenger_hits": 0,
+          "only_bm25_hits": 0
+        },
+        "bm25_e5_rrf_minus_bm25": {
+          "message_recall_at_5_delta": 0.0,
+          "bootstrap_95pct_interval": [
+            0.0,
+            0.0
+          ],
+          "recall_better": 0,
+          "recall_worse": 0,
+          "recall_tied": 3,
+          "only_challenger_hits": 0,
+          "only_bm25_hits": 0
+        }
+      }
+    },
+    "single-session-preference": {
+      "questions": 3,
+      "scored_questions": 3,
+      "excluded": {},
+      "arms": {
+        "bm25": {
+          "message@5": {
+            "n": 3,
+            "recall": 0.3333333333333333,
+            "any_hit": 0.3333333333333333,
+            "all_hit": 0.3333333333333333,
+            "mrr": 0.06666666666666667
+          },
+          "session@5": {
+            "n": 3,
+            "recall": 0.3333333333333333,
+            "any_hit": 0.3333333333333333,
+            "all_hit": 0.3333333333333333,
+            "mrr": 0.08333333333333333
+          },
+          "message@10": {
+            "n": 3,
+            "recall": 0.3333333333333333,
+            "any_hit": 0.3333333333333333,
+            "all_hit": 0.3333333333333333,
+            "mrr": 0.06666666666666667
+          },
+          "session@10": {
+            "n": 3,
+            "recall": 0.3333333333333333,
+            "any_hit": 0.3333333333333333,
+            "all_hit": 0.3333333333333333,
+            "mrr": 0.08333333333333333
+          }
+        },
+        "e5": {
+          "message@5": {
+            "n": 3,
+            "recall": 0.3333333333333333,
+            "any_hit": 0.3333333333333333,
+            "all_hit": 0.3333333333333333,
+            "mrr": 0.1111111111111111
+          },
+          "session@5": {
+            "n": 3,
+            "recall": 0.6666666666666666,
+            "any_hit": 0.6666666666666666,
+            "all_hit": 0.6666666666666666,
+            "mrr": 0.5
+          },
+          "message@10": {
+            "n": 3,
+            "recall": 0.6666666666666666,
+            "any_hit": 0.6666666666666666,
+            "all_hit": 0.6666666666666666,
+            "mrr": 0.16666666666666666
+          },
+          "session@10": {
+            "n": 3,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 0.5416666666666666
+          }
+        },
+        "bm25_e5_rrf": {
+          "message@5": {
+            "n": 3,
+            "recall": 0.3333333333333333,
+            "any_hit": 0.3333333333333333,
+            "all_hit": 0.3333333333333333,
+            "mrr": 0.3333333333333333
+          },
+          "session@5": {
+            "n": 3,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 0.8333333333333334
+          },
+          "message@10": {
+            "n": 3,
+            "recall": 0.3333333333333333,
+            "any_hit": 0.3333333333333333,
+            "all_hit": 0.3333333333333333,
+            "mrr": 0.3333333333333333
+          },
+          "session@10": {
+            "n": 3,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 0.8333333333333334
+          }
+        }
+      },
+      "paired": {
+        "e5_minus_bm25": {
+          "message_recall_at_5_delta": 0.0,
+          "bootstrap_95pct_interval": [
+            0.0,
+            0.0
+          ],
+          "recall_better": 0,
+          "recall_worse": 0,
+          "recall_tied": 3,
+          "only_challenger_hits": 0,
+          "only_bm25_hits": 0
+        },
+        "bm25_e5_rrf_minus_bm25": {
+          "message_recall_at_5_delta": 0.0,
+          "bootstrap_95pct_interval": [
+            0.0,
+            0.0
+          ],
+          "recall_better": 0,
+          "recall_worse": 0,
+          "recall_tied": 3,
+          "only_challenger_hits": 0,
+          "only_bm25_hits": 0
+        }
+      }
+    },
+    "single-session-user": {
+      "questions": 1,
+      "scored_questions": 1,
+      "excluded": {},
+      "arms": {
+        "bm25": {
+          "message@5": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 0.5
+          },
+          "session@5": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "message@10": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 0.5
+          },
+          "session@10": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          }
+        },
+        "e5": {
+          "message@5": {
+            "n": 1,
+            "recall": 0.0,
+            "any_hit": 0,
+            "all_hit": 0,
+            "mrr": 0
+          },
+          "session@5": {
+            "n": 1,
+            "recall": 0.0,
+            "any_hit": 0,
+            "all_hit": 0,
+            "mrr": 0
+          },
+          "message@10": {
+            "n": 1,
+            "recall": 0.0,
+            "any_hit": 0,
+            "all_hit": 0,
+            "mrr": 0
+          },
+          "session@10": {
+            "n": 1,
+            "recall": 0.0,
+            "any_hit": 0,
+            "all_hit": 0,
+            "mrr": 0
+          }
+        },
+        "bm25_e5_rrf": {
+          "message@5": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 0.25
+          },
+          "session@5": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "message@10": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 0.16666666666666666
+          },
+          "session@10": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          }
+        }
+      },
+      "paired": {
+        "e5_minus_bm25": {
+          "message_recall_at_5_delta": -1.0,
+          "bootstrap_95pct_interval": [
+            -1.0,
+            -1.0
+          ],
+          "recall_better": 0,
+          "recall_worse": 1,
+          "recall_tied": 0,
+          "only_challenger_hits": 0,
+          "only_bm25_hits": 1
+        },
+        "bm25_e5_rrf_minus_bm25": {
+          "message_recall_at_5_delta": 0.0,
+          "bootstrap_95pct_interval": [
+            0.0,
+            0.0
+          ],
+          "recall_better": 0,
+          "recall_worse": 0,
+          "recall_tied": 1,
+          "only_challenger_hits": 0,
+          "only_bm25_hits": 0
+        }
+      }
+    },
+    "temporal-reasoning": {
+      "questions": 1,
+      "scored_questions": 1,
+      "excluded": {},
+      "arms": {
+        "bm25": {
+          "message@5": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "session@5": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "message@10": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "session@10": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          }
+        },
+        "e5": {
+          "message@5": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "session@5": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "message@10": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "session@10": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          }
+        },
+        "bm25_e5_rrf": {
+          "message@5": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "session@5": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "message@10": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          },
+          "session@10": {
+            "n": 1,
+            "recall": 1.0,
+            "any_hit": 1,
+            "all_hit": 1,
+            "mrr": 1.0
+          }
+        }
+      },
+      "paired": {
+        "e5_minus_bm25": {
+          "message_recall_at_5_delta": 0.0,
+          "bootstrap_95pct_interval": [
+            0.0,
+            0.0
+          ],
+          "recall_better": 0,
+          "recall_worse": 0,
+          "recall_tied": 1,
+          "only_challenger_hits": 0,
+          "only_bm25_hits": 0
+        },
+        "bm25_e5_rrf_minus_bm25": {
+          "message_recall_at_5_delta": 0.0,
+          "bootstrap_95pct_interval": [
+            0.0,
+            0.0
+          ],
+          "recall_better": 0,
+          "recall_worse": 0,
+          "recall_tied": 1,
+          "only_challenger_hits": 0,
+          "only_bm25_hits": 0
+        }
+      }
+    }
+  },
+  "paid_api_calls": 0,
+  "paid_input_tokens": 0,
+  "paid_output_tokens": 0,
+  "timings_seconds": {
+    "vector_lookup_and_index": {
+      "total": 550.7812746000002,
+      "median": 58.86428139999998,
+      "p95": 86.07945739999991
+    },
+    "query_encoding": {
+      "total": 0.17429909999941628,
+      "median": 0.019441499999857115,
+      "p95": 0.02350909999995565
+    },
+    "bm25": {
+      "total": 2.0105012000003626,
+      "median": 0.22504449999996723,
+      "p95": 0.2474045000001297
+    },
+    "cosine_and_sort": {
+      "total": 0.11601250000035179,
+      "median": 0.012688499999967462,
+      "p95": 0.013991900000064561
+    }
+  },
+  "new_passage_vectors": 5747
+}

@@ -1,0 +1,8 @@
+{
+  "formal_artifacts": "D:\\MiniCode\\CortexTerm\\artifacts\\memory-blind-holdout-20261022",
+  "pilot_artifacts": "D:\\MiniCode\\CortexTerm\\artifacts\\memory-blind-20261022",
+  "pilot_disposition": "First case from each author was exposed under full product prompts. All three excluded as a contiguous pilot block after unsupported-tool calls revealed prompt confounding; all remaining cases retained. No cherry-picked reruns.",
+  "freezing": "Author files, public cases, gold key and executed script SHA256 checked unchanged.",
+  "report_date": "2026-10-23",
+  "experiment_clock": "Test 2026-10-22T12:00:00+08:00; histories previous day; fixed before execution."
+}

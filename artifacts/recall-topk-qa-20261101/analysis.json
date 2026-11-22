@@ -1,0 +1,156 @@
+{
+  "efficiency": {
+    "observed_max_in_flight": 32,
+    "full_run_seconds_excluding_initial_pilot": 180.03455029999895,
+    "cumulative_request_latency_seconds": 4957.6546248999475,
+    "api_calls": 5516,
+    "answer_calls": 3135,
+    "judge_calls": 2381,
+    "retries": 1,
+    "median_api_seconds": 0.7489222000003792
+  },
+  "phase_usage": {
+    "answer": {
+      "calls": 3135,
+      "input_tokens": 4463909,
+      "cache_hit_tokens": 1549568,
+      "output_tokens": 128033,
+      "offpeak_cny": 3.45746436
+    },
+    "judge": {
+      "calls": 2381,
+      "input_tokens": 473243,
+      "cache_hit_tokens": 27776,
+      "output_tokens": 2380,
+      "offpeak_cny": 0.45554252
+    }
+  },
+  "fusion_by_question_type": [
+    {
+      "type": "knowledge-update",
+      "k": 2,
+      "n": 65,
+      "recall": 0.5205128205128206,
+      "accuracy": 0.5846153846153846
+    },
+    {
+      "type": "knowledge-update",
+      "k": 5,
+      "n": 65,
+      "recall": 0.882051282051282,
+      "accuracy": 0.8769230769230769
+    },
+    {
+      "type": "knowledge-update",
+      "k": 10,
+      "n": 65,
+      "recall": 0.9435897435897436,
+      "accuracy": 0.9230769230769231
+    },
+    {
+      "type": "multi-session",
+      "k": 2,
+      "n": 95,
+      "recall": 0.4324561403508772,
+      "accuracy": 0.24210526315789474
+    },
+    {
+      "type": "multi-session",
+      "k": 5,
+      "n": 95,
+      "recall": 0.6522807017543859,
+      "accuracy": 0.5052631578947369
+    },
+    {
+      "type": "multi-session",
+      "k": 10,
+      "n": 95,
+      "recall": 0.766140350877193,
+      "accuracy": 0.5894736842105263
+    },
+    {
+      "type": "single-session-assistant",
+      "k": 2,
+      "n": 49,
+      "recall": 0.8367346938775511,
+      "accuracy": 0.8775510204081632
+    },
+    {
+      "type": "single-session-assistant",
+      "k": 5,
+      "n": 49,
+      "recall": 0.8979591836734694,
+      "accuracy": 0.9387755102040817
+    },
+    {
+      "type": "single-session-assistant",
+      "k": 10,
+      "n": 49,
+      "recall": 0.9795918367346939,
+      "accuracy": 0.9795918367346939
+    },
+    {
+      "type": "single-session-preference",
+      "k": 2,
+      "n": 25,
+      "recall": 0.25333333333333335,
+      "accuracy": 0.48
+    },
+    {
+      "type": "single-session-preference",
+      "k": 5,
+      "n": 25,
+      "recall": 0.42,
+      "accuracy": 0.64
+    },
+    {
+      "type": "single-session-preference",
+      "k": 10,
+      "n": 25,
+      "recall": 0.48,
+      "accuracy": 0.72
+    },
+    {
+      "type": "single-session-user",
+      "k": 2,
+      "n": 48,
+      "recall": 0.8020833333333334,
+      "accuracy": 0.7916666666666666
+    },
+    {
+      "type": "single-session-user",
+      "k": 5,
+      "n": 48,
+      "recall": 0.90625,
+      "accuracy": 0.9375
+    },
+    {
+      "type": "single-session-user",
+      "k": 10,
+      "n": 48,
+      "recall": 0.96875,
+      "accuracy": 0.9791666666666666
+    },
+    {
+      "type": "temporal-reasoning",
+      "k": 2,
+      "n": 96,
+      "recall": 0.4513888888888889,
+      "accuracy": 0.3229166666666667
+    },
+    {
+      "type": "temporal-reasoning",
+      "k": 5,
+      "n": 96,
+      "recall": 0.6895833333333333,
+      "accuracy": 0.6041666666666666
+    },
+    {
+      "type": "temporal-reasoning",
+      "k": 10,
+      "n": 96,
+      "recall": 0.7725694444444444,
+      "accuracy": 0.625
+    }
+  ]
+}

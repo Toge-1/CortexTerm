@@ -1,0 +1,85 @@
+{
+  "versions": {
+    "before": "42657d1892844d35efbf7044a9ba2c7f05fd5c40",
+    "current": "20163aca2a9e327c2eb6eb10b59d4bbe92d82f97"
+  },
+  "ranking": {
+    "before": {
+      "queries": 25,
+      "hit1": 20,
+      "hit3": 20,
+      "hit5": 20,
+      "mrr5": 0.8,
+      "ranks6to30": 0,
+      "missing_top30": 5,
+      "negative_empty": 3,
+      "by_kind": {
+        "chinese": {
+          "hit5": 2,
+          "total": 5
+        },
+        "keywords": {
+          "hit5": 5,
+          "total": 5
+        },
+        "mixed": {
+          "hit5": 5,
+          "total": 5
+        },
+        "original_task": {
+          "hit5": 4,
+          "total": 5
+        },
+        "paraphrase": {
+          "hit5": 4,
+          "total": 5
+        }
+      }
+    },
+    "current": {
+      "queries": 25,
+      "hit1": 20,
+      "hit3": 22,
+      "hit5": 22,
+      "mrr5": 0.84,
+      "ranks6to30": 0,
+      "missing_top30": 3,
+      "negative_empty": 3,
+      "by_kind": {
+        "chinese": {
+          "hit5": 2,
+          "total": 5
+        },
+        "keywords": {
+          "hit5": 5,
+          "total": 5
+        },
+        "mixed": {
+          "hit5": 5,
+          "total": 5
+        },
+        "original_task": {
+          "hit5": 5,
+          "total": 5
+        },
+        "paraphrase": {
+          "hit5": 5,
+          "total": 5
+        }
+      }
+    }
+  },
+  "transitions": {
+    "wins_at5": [
+      "leased_workspace:original_task",
+      "leased_workspace:paraphrase"
+    ],
+    "losses_at5": [],
+    "both_miss": [
+      "leased_workspace:chinese",
+      "approval_wakeup:chinese",
+      "paired_boundary:chinese"
+    ]
+  },
+  "api_calls": 0
+}

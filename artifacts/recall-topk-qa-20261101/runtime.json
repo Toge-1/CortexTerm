@@ -1,0 +1,8 @@
+{
+  "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+  "httpx": "0.28.1",
+  "source_sha256": "d37174b6bd7ca4c455cdc6fb02c0b6f4431b06c595458929625fdbff2bbcbae5",
+  "parallel_workers": 32,
+  "api_base": "https://api.deepseek.com",
+  "no_api_key_logged": true
+}

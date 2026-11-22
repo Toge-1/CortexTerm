@@ -1,0 +1,91 @@
+{
+  "generated_utc": "2026-10-16T16:13:03.626380+00:00",
+  "live": {
+    "before": {
+      "completed_correctly": 0,
+      "tasks": 4,
+      "model_rounds": 24,
+      "tool_calls": 31,
+      "task_seconds_sum": 144.87411710000742,
+      "returned_chars": 34914,
+      "usage": {
+        "input_tokens": 6527,
+        "cache_read_input_tokens": 24320,
+        "cache_creation_input_tokens": 0,
+        "output_tokens": 4198
+      }
+    },
+    "clarified": {
+      "completed_correctly": 3,
+      "tasks": 4,
+      "model_rounds": 22,
+      "tool_calls": 23,
+      "task_seconds_sum": 107.26368710000679,
+      "returned_chars": 60873,
+      "usage": {
+        "input_tokens": 15923,
+        "cache_read_input_tokens": 38144,
+        "cache_creation_input_tokens": 0,
+        "output_tokens": 3976
+      }
+    },
+    "after": {
+      "completed_correctly": 4,
+      "tasks": 4,
+      "model_rounds": 14,
+      "tool_calls": 13,
+      "task_seconds_sum": 72.39357820000441,
+      "returned_chars": 42010,
+      "usage": {
+        "input_tokens": 12297,
+        "cache_read_input_tokens": 13056,
+        "cache_creation_input_tokens": 0,
+        "output_tokens": 1541
+      }
+    }
+  },
+  "navigation": {
+    "before_calls": 185,
+    "max_page_calls": 88,
+    "after_calls": 82,
+    "before_output_chars": 1327630,
+    "max_page_output_chars": 1368106,
+    "after_output_chars": 87718
+  },
+  "tests": {
+    "tests": 255,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3
+  },
+  "manifest": {
+    "head": "6105b9ea5ac3241fd29fed8ae4033faa910a5aea",
+    "sources": {
+      "cortexterm/mcp.py": {
+        "baseline_sha256": "4a8e8fd99bc2a85d5f93670dc8636683699f7ca4bc3cc6fd7a45bd3823b59722",
+        "after_sha256": "17a03aa7cd5b4cf03270632faf21e9fdf9dbb49d1be7d62e265684dfcad257ad",
+        "baseline_matches_head": true
+      },
+      "cortexterm/tools/read_file.py": {
+        "baseline_sha256": "fa2fb2e42568b6b1624f30645e8868ca0a941f9781656efb0167c4c2e94f9527",
+        "after_sha256": "aa92db8814490ccf8f0f92694d7009d5d0631b9616e0e56c793fdf183cb58fe7",
+        "baseline_matches_head": true
+      },
+      "cortexterm/tools/grep_files.py": {
+        "baseline_sha256": "8607031e293ef828d0add8ba9c55d35ad54ddb9749bf47d7bce059829e076da6",
+        "after_sha256": "4189ae5bb36c5f3b5d5e93f0e6d5c525ef5e873ffe265cc5cb904c8c9c205527",
+        "baseline_matches_head": true
+      },
+      "cortexterm/tui/transcript.py": {
+        "baseline_sha256": "e9e28c70b0a0a85a73ffe0ce6db2e37062801d1e992b877757048bd873d0bde3",
+        "after_sha256": "8c3ba5cda2168f2220b1001964f154e2d35b0a6daa3b1f380882cc418be8ec76",
+        "baseline_matches_head": true
+      },
+      "cortexterm/tui/render_session.py": {
+        "baseline_sha256": "25d68b5f308c331160a12bd00abb0d3d68352f218e01d0265bdf82ec9623af0b",
+        "after_sha256": "eb45617176c1bae4286dc144cc2150388ed94096657e054d25371d8465545997",
+        "baseline_matches_head": true
+      }
+    }
+  }
+}

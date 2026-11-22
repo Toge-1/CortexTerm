@@ -1,0 +1,29 @@
+{
+  "state": "complete",
+  "phase": "judge",
+  "workers": 32,
+  "answer_total": 3135,
+  "answer_done": 3135,
+  "judge_done": 2380,
+  "question_total": 378,
+  "logical_trials": 3402,
+  "budget_cny_peak_bound": 30.0,
+  "started_at": "2026-11-01T08:48:47.234563+00:00",
+  "pilot": false,
+  "errors": [],
+  "phase_total": 2380,
+  "phase_done": 2380,
+  "elapsed_seconds": 180.03455029999895,
+  "updated_at": "2026-11-01T08:51:47.268544+00:00",
+  "usage": {
+    "calls": 5516,
+    "retries": 1,
+    "prompt_tokens": 4937152,
+    "cache_hit_tokens": 1577344,
+    "completion_tokens": 130413,
+    "cost_cny_offpeak": 3.91300688,
+    "cost_cny_peak": 7.82601376,
+    "unconfirmed_cost_upper_cny": 0
+  },
+  "judge_total": 2380
+}

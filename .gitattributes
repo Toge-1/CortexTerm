@@ -1,2 +1,9 @@
 # Frozen experiment artifacts are checked by SHA-256; preserve exact bytes on Windows.
 docs/evidence/memory-v2-20261020/** -text
+
+# These published evaluations include hashes of the original file bytes.
+docs/evidence/memory-version-20261022/** -text
+docs/evidence/memory-blind-20261023/** -text
+artifacts/optimization_20261017/baseline/** -text
+artifacts/recall-20261101*/** -text
+artifacts/recall-topk-qa-20261101/** -text

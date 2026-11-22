@@ -1,0 +1,2072 @@
+[
+  {
+    "case": "a_corrected_data_source",
+    "variant": "new",
+    "n": 1,
+    "global_n": 73,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1144,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 54,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 1.558
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "new",
+    "n": 2,
+    "global_n": 74,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 134,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1152,
+      "output_tokens": 363,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 5.338
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "new",
+    "n": 3,
+    "global_n": 75,
+    "phase": "background",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 992,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 256,
+      "output_tokens": 354,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 3.992
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "new",
+    "n": 4,
+    "global_n": 76,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1945,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 273,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 4.08
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "new",
+    "n": 5,
+    "global_n": 77,
+    "phase": "background",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 627,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 256,
+      "output_tokens": 185,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.741
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "new",
+    "n": 6,
+    "global_n": 78,
+    "phase": "learning",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 2398,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 345,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 3.969
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "new",
+    "n": 7,
+    "global_n": 79,
+    "phase": "background",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 608,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 384,
+      "output_tokens": 565,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 5.308
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "new",
+    "n": 8,
+    "global_n": 80,
+    "phase": "background",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 2239,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 169,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.171
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "new",
+    "n": 9,
+    "global_n": 81,
+    "phase": "learning",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 3066,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 313,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 4.129
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "new",
+    "n": 10,
+    "global_n": 82,
+    "phase": "background",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 534,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 384,
+      "output_tokens": 375,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 3.886
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "new",
+    "n": 11,
+    "global_n": 83,
+    "phase": "background",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 2261,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 164,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.294
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "new",
+    "n": 12,
+    "global_n": 84,
+    "phase": "test",
+    "turn": 4,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1188,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 50,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 0.904
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "new",
+    "n": 13,
+    "global_n": 85,
+    "phase": "test",
+    "turn": 4,
+    "ok": true,
+    "usage": {
+      "input_tokens": 2372,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1152,
+      "output_tokens": 18,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.117
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "old",
+    "n": 1,
+    "global_n": 64,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 738,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 143,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.118
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "old",
+    "n": 2,
+    "global_n": 65,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 140,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 768,
+      "output_tokens": 92,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.307
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "old",
+    "n": 3,
+    "global_n": 66,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1023,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 150,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.365
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "old",
+    "n": 4,
+    "global_n": 67,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 48,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1152,
+      "output_tokens": 42,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.906
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "old",
+    "n": 5,
+    "global_n": 68,
+    "phase": "learning",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1292,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 160,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.616
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "old",
+    "n": 6,
+    "global_n": 69,
+    "phase": "learning",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 71,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1408,
+      "output_tokens": 69,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.416
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "old",
+    "n": 7,
+    "global_n": 70,
+    "phase": "learning",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1565,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 136,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 1.52
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "old",
+    "n": 8,
+    "global_n": 71,
+    "phase": "learning",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 64,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1664,
+      "output_tokens": 62,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.661
+  },
+  {
+    "case": "a_corrected_data_source",
+    "variant": "old",
+    "n": 9,
+    "global_n": 72,
+    "phase": "test",
+    "turn": 4,
+    "ok": true,
+    "usage": {
+      "input_tokens": 973,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 18,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.302
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "new",
+    "n": 1,
+    "global_n": 123,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1146,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 54,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.034
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "new",
+    "n": 2,
+    "global_n": 124,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 264,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1024,
+      "output_tokens": 54,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.921
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "new",
+    "n": 3,
+    "global_n": 125,
+    "phase": "background",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 671,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 256,
+      "output_tokens": 161,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.123
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "new",
+    "n": 4,
+    "global_n": 126,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1541,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 52,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 1.421
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "new",
+    "n": 5,
+    "global_n": 127,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1681,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 61,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.646
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "new",
+    "n": 6,
+    "global_n": 128,
+    "phase": "background",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 677,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 256,
+      "output_tokens": 158,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.472
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "new",
+    "n": 7,
+    "global_n": 129,
+    "phase": "background",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 498,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 256,
+      "output_tokens": 53,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.354
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "new",
+    "n": 8,
+    "global_n": 130,
+    "phase": "learning",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1890,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 78,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.633
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "new",
+    "n": 9,
+    "global_n": 131,
+    "phase": "background",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 285,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 384,
+      "output_tokens": 8,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 0.561
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "new",
+    "n": 10,
+    "global_n": 132,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1223,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 54,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 1.351
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "new",
+    "n": 11,
+    "global_n": 133,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1677,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1152,
+      "output_tokens": 42,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.13
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "old",
+    "n": 1,
+    "global_n": 134,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 740,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 122,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.08
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "old",
+    "n": 2,
+    "global_n": 135,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 249,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 640,
+      "output_tokens": 37,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.58
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "old",
+    "n": 3,
+    "global_n": 136,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 956,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 130,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.106
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "old",
+    "n": 4,
+    "global_n": 137,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 89,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1024,
+      "output_tokens": 31,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.616
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "old",
+    "n": 5,
+    "global_n": 138,
+    "phase": "learning",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1176,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 138,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.608
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "old",
+    "n": 6,
+    "global_n": 139,
+    "phase": "learning",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 189,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1152,
+      "output_tokens": 31,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 0.949
+  },
+  {
+    "case": "a_missing_rollback_revision",
+    "variant": "old",
+    "n": 7,
+    "global_n": 140,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 968,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 23,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.574
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "new",
+    "n": 1,
+    "global_n": 86,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1158,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 71,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 1.885
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "new",
+    "n": 2,
+    "global_n": 87,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 165,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1152,
+      "output_tokens": 93,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.129
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "new",
+    "n": 3,
+    "global_n": 88,
+    "phase": "background",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 795,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 256,
+      "output_tokens": 291,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 3.675
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "new",
+    "n": 4,
+    "global_n": 89,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1161,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 110,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 1.866
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "new",
+    "n": 5,
+    "global_n": 90,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 207,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1152,
+      "output_tokens": 131,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 3.213
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "new",
+    "n": 6,
+    "global_n": 91,
+    "phase": "background",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 895,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 256,
+      "output_tokens": 222,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.546
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "new",
+    "n": 7,
+    "global_n": 92,
+    "phase": "learning",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1685,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 76,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.251
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "new",
+    "n": 8,
+    "global_n": 93,
+    "phase": "background",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 430,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 256,
+      "output_tokens": 6,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.749
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "new",
+    "n": 9,
+    "global_n": 94,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1213,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 51,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 1.77
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "new",
+    "n": 10,
+    "global_n": 95,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 200,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1152,
+      "output_tokens": 49,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 1.638
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "new",
+    "n": 11,
+    "global_n": 96,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 209,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1280,
+      "output_tokens": 41,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 1.461
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "new",
+    "n": 12,
+    "global_n": 97,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 150,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1408,
+      "output_tokens": 49,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 1.731
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "new",
+    "n": 13,
+    "global_n": 98,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1710,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1536,
+      "output_tokens": 41,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.271
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "old",
+    "n": 1,
+    "global_n": 99,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 752,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 241,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 3.011
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "old",
+    "n": 2,
+    "global_n": 100,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 147,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 896,
+      "output_tokens": 43,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.336
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "old",
+    "n": 3,
+    "global_n": 101,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 755,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 193,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.53
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "old",
+    "n": 4,
+    "global_n": 102,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 79,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 896,
+      "output_tokens": 168,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 3.407
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "old",
+    "n": 5,
+    "global_n": 103,
+    "phase": "learning",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1122,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 117,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.066
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "old",
+    "n": 6,
+    "global_n": 104,
+    "phase": "learning",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 114,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1152,
+      "output_tokens": 31,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.239
+  },
+  {
+    "case": "b_similar_project_boundary",
+    "variant": "old",
+    "n": 7,
+    "global_n": 105,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 900,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 12,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.374
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "new",
+    "n": 1,
+    "global_n": 149,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1180,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 136,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.606
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "new",
+    "n": 2,
+    "global_n": 150,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 208,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1280,
+      "output_tokens": 791,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 11.786
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "new",
+    "n": 3,
+    "global_n": 151,
+    "phase": "background",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1898,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 256,
+      "output_tokens": 8,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 0.56
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "new",
+    "n": 4,
+    "global_n": 152,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 2435,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 304,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 4.375
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "new",
+    "n": 5,
+    "global_n": 153,
+    "phase": "background",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 701,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 256,
+      "output_tokens": 219,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 3.333
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "new",
+    "n": 6,
+    "global_n": 154,
+    "phase": "learning",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 2922,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 114,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.268
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "new",
+    "n": 7,
+    "global_n": 155,
+    "phase": "background",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 354,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 384,
+      "output_tokens": 8,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.072
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "new",
+    "n": 8,
+    "global_n": 156,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1215,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 56,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 1.61
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "new",
+    "n": 9,
+    "global_n": 157,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 2388,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1152,
+      "output_tokens": 61,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 1.157
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "new",
+    "n": 10,
+    "global_n": 158,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 753,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 3584,
+      "output_tokens": 59,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 1.361
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "new",
+    "n": 11,
+    "global_n": 159,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 2853,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 4352,
+      "output_tokens": 76,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 1.515
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "new",
+    "n": 12,
+    "global_n": 160,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 574,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 7168,
+      "output_tokens": 57,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 1.73
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "old",
+    "n": 1,
+    "global_n": 141,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 774,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 180,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 3.616
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "old",
+    "n": 2,
+    "global_n": 142,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 214,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 768,
+      "output_tokens": 162,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.84
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "old",
+    "n": 3,
+    "global_n": 143,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 147,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1024,
+      "output_tokens": 129,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.296
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "old",
+    "n": 4,
+    "global_n": 144,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1398,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 189,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.859
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "old",
+    "n": 5,
+    "global_n": 145,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 335,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1280,
+      "output_tokens": 313,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 5.013
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "old",
+    "n": 6,
+    "global_n": 146,
+    "phase": "learning",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1973,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 153,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.465
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "old",
+    "n": 7,
+    "global_n": 147,
+    "phase": "learning",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 105,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 2048,
+      "output_tokens": 101,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.309
+  },
+  {
+    "case": "b_training_stall_outcome",
+    "variant": "old",
+    "n": 8,
+    "global_n": 148,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1204,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 31,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.846
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "new",
+    "n": 1,
+    "global_n": 113,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1150,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 97,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 3.623
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "new",
+    "n": 2,
+    "global_n": 114,
+    "phase": "background",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 450,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 256,
+      "output_tokens": 192,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.345
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "new",
+    "n": 3,
+    "global_n": 115,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1480,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 108,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.038
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "new",
+    "n": 4,
+    "global_n": 116,
+    "phase": "background",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 471,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 256,
+      "output_tokens": 315,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 3.382
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "new",
+    "n": 5,
+    "global_n": 117,
+    "phase": "background",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1045,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 256,
+      "output_tokens": 112,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.894
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "new",
+    "n": 6,
+    "global_n": 118,
+    "phase": "learning",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1853,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 138,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.042
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "new",
+    "n": 7,
+    "global_n": 119,
+    "phase": "background",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 406,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 384,
+      "output_tokens": 244,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.844
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "new",
+    "n": 8,
+    "global_n": 120,
+    "phase": "background",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1077,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 256,
+      "output_tokens": 36,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.19
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "new",
+    "n": 9,
+    "global_n": 121,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1195,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 52,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 1.359
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "new",
+    "n": 10,
+    "global_n": 122,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 2055,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1152,
+      "output_tokens": 33,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.243
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "old",
+    "n": 1,
+    "global_n": 106,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 744,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 140,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.541
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "old",
+    "n": 2,
+    "global_n": 107,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 143,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 768,
+      "output_tokens": 40,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.029
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "old",
+    "n": 3,
+    "global_n": 108,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 991,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 152,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.525
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "old",
+    "n": 4,
+    "global_n": 109,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 146,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1024,
+      "output_tokens": 57,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 0.921
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "old",
+    "n": 5,
+    "global_n": 110,
+    "phase": "learning",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1291,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 166,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.624
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "old",
+    "n": 6,
+    "global_n": 111,
+    "phase": "learning",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 204,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1280,
+      "output_tokens": 65,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.162
+  },
+  {
+    "case": "c_environment_revision",
+    "variant": "old",
+    "n": 7,
+    "global_n": 112,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1011,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 33,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.691
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "new",
+    "n": 1,
+    "global_n": 161,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1165,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 153,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 3.084
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "new",
+    "n": 2,
+    "global_n": 162,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 125,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1280,
+      "output_tokens": 122,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.554
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "new",
+    "n": 3,
+    "global_n": 163,
+    "phase": "background",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 943,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 256,
+      "output_tokens": 215,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.816
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "new",
+    "n": 4,
+    "global_n": 164,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1757,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 106,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.9
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "new",
+    "n": 5,
+    "global_n": 165,
+    "phase": "background",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 465,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 256,
+      "output_tokens": 208,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.993
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "new",
+    "n": 6,
+    "global_n": 166,
+    "phase": "background",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 859,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 256,
+      "output_tokens": 38,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.47
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "new",
+    "n": 7,
+    "global_n": 167,
+    "phase": "learning",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 2026,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 89,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.494
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "new",
+    "n": 8,
+    "global_n": 168,
+    "phase": "background",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 324,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 384,
+      "output_tokens": 329,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 3.408
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "new",
+    "n": 9,
+    "global_n": 169,
+    "phase": "background",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1092,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 256,
+      "output_tokens": 95,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.426
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "new",
+    "n": 10,
+    "global_n": 170,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1236,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 58,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.709
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "new",
+    "n": 11,
+    "global_n": 171,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1521,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1280,
+      "output_tokens": 30,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.543
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "old",
+    "n": 1,
+    "global_n": 172,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 759,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 228,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 3.404
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "old",
+    "n": 2,
+    "global_n": 173,
+    "phase": "learning",
+    "turn": 0,
+    "ok": true,
+    "usage": {
+      "input_tokens": 118,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 896,
+      "output_tokens": 99,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 2.099
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "old",
+    "n": 3,
+    "global_n": 174,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1150,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 158,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.967
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "old",
+    "n": 4,
+    "global_n": 175,
+    "phase": "learning",
+    "turn": 1,
+    "ok": true,
+    "usage": {
+      "input_tokens": 311,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1024,
+      "output_tokens": 61,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.782
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "old",
+    "n": 5,
+    "global_n": 176,
+    "phase": "learning",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1429,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 144,
+      "service_tier": "standard"
+    },
+    "stop_reason": "tool_use",
+    "seconds": 2.212
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "old",
+    "n": 6,
+    "global_n": 177,
+    "phase": "learning",
+    "turn": 2,
+    "ok": true,
+    "usage": {
+      "input_tokens": 64,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1536,
+      "output_tokens": 47,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.494
+  },
+  {
+    "case": "c_prior_export_decision",
+    "variant": "old",
+    "n": 7,
+    "global_n": 178,
+    "phase": "test",
+    "turn": 3,
+    "ok": true,
+    "usage": {
+      "input_tokens": 1026,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 29,
+      "service_tier": "standard"
+    },
+    "stop_reason": "end_turn",
+    "seconds": 1.477
+  }
+]

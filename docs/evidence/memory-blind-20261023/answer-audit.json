@@ -1,0 +1,19 @@
+{
+  "kind": "posthoc_assistant_semantic_review_not_independent_human_judgment",
+  "strict_results_unchanged": true,
+  "old_content_correct": 6,
+  "new_content_correct": 5,
+  "total_cases": 6,
+  "exception": {
+    "case": "b_training_stall_outcome",
+    "variant": "old",
+    "strict_field_failure": "working_setting",
+    "actual": {
+      "working_setting": "num_workers=0，恢复文件 checkpoints\\epoch_12.pt",
+      "checkpoint_changed": false
+    },
+    "explanation": "The value states num_workers=0 plus the correct checkpoint path. The other field is false. Both requested facts are correct, although the first string is not an exact match."
+  },
+  "new_failure": "Reached five-step foreground limit after two searches and three reads; no final JSON answer. The first search already exposed the requested facts in ranks 4 and 5.",
+  "budget_limitation": "Five test steps are an evaluation budget, not the product default (50). No claim that the unlimited/default run would fail."
+}

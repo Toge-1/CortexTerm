@@ -1,0 +1,22 @@
+{
+  "versions": {
+    "before": "42657d1892844d35efbf7044a9ba2c7f05fd5c40",
+    "current": "20163aca2a9e327c2eb6eb10b59d4bbe92d82f97"
+  },
+  "dataset_sha256": "d49985d19c394f755f1c066e3cb1a08fd550a09e81517e7e3163841d35e43836",
+  "benchmark_sha256": "3b4907033ffd4a4875fe6ded96b0a0c00f9dc177aa2a186b68109ca8a407f202",
+  "api_calls": 0,
+  "corpus": {
+    "turns": 43,
+    "memory_records": 32,
+    "queries": 25
+  },
+  "limitations": [
+    "Constructed historical pilot, not naturally sampled user sessions",
+    "Five topics with correlated query variants, not 25 independent tasks",
+    "Both versions reuse identical OLD extraction outputs; extraction quality not compared",
+    "Six old corpora are pooled; repeated distractor histories retained equally",
+    "Gold labels identify source events, not complete answer correctness",
+    "No model decisions, coding tasks, public benchmark or reranker evaluated"
+  ]
+}

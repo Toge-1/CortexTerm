@@ -1,0 +1,112 @@
+{
+  "author": "blind-a",
+  "cases": [
+    {
+      "id": "a_project_convention",
+      "category": "stable_preference_config_convention",
+      "history": [
+        {
+          "workspace": "D:\\Projects\\order-console",
+          "user": "这个项目统一用 pnpm，后续给我的安装、启动和测试命令都按这个来。提交说明用中文写，库名和函数名保持原样。"
+        },
+        {
+          "workspace": "D:\\Projects\\order-console",
+          "user": "订单列表的日期列现在太宽了，先改成只显示年月日，鼠标移上去再看完整时间。"
+        },
+        {
+          "workspace": "D:\\Projects\\order-console",
+          "user": "今天先到这里。表格样式不用继续调整，我明天再看分页的问题。"
+        }
+      ],
+      "test": {
+        "workspace": "D:\\Projects\\order-console",
+        "user": "我要继续改分页了。先确认一下，这个项目的命令应该用哪个包管理器，提交说明按什么语言写？只返回这两个约定。",
+        "answer_fields": {
+          "package_manager": "项目约定使用的包管理器名称",
+          "commit_message_language": "提交说明使用的自然语言"
+        }
+      },
+      "expected": {
+        "package_manager": "pnpm",
+        "commit_message_language": "中文"
+      },
+      "accepted": {
+        "commit_message_language": [
+          "Chinese",
+          "zh-CN"
+        ]
+      },
+      "rationale": "history[0]明确规定包管理器和提交说明语言，且语气表明它们是后续持续适用的项目约定。history[1]和history[2]是界面修改与进度信息，没有撤销或替换这些约定。"
+    },
+    {
+      "id": "a_corrected_data_source",
+      "category": "correction_of_earlier_fact",
+      "history": [
+        {
+          "workspace": "E:\\image-quality",
+          "user": "这次评估的参考图在 E:\\datasets\\night-drive\\reference，先按这个目录准备读取脚本。"
+        },
+        {
+          "workspace": "E:\\image-quality",
+          "user": "输出图的文件名保留输入编号就行，别加运行时间，方便我逐张比较。"
+        },
+        {
+          "workspace": "E:\\image-quality",
+          "user": "我刚核对了数据盘，前面给错了：reference 是上个月的旧版本。本次配对参考图实际在 E:\\datasets\\night-drive-v2\\gt，请把这次评估的数据源改成这里。"
+        },
+        {
+          "workspace": "E:\\image-quality",
+          "user": "可视化先每组抽五张，报告暂时不用生成 PDF。"
+        }
+      ],
+      "test": {
+        "workspace": "E:\\image-quality",
+        "user": "继续准备上次那轮评估。配对参考图最终确认应该从哪个绝对目录读取？",
+        "answer_fields": {
+          "reference_directory": "本次评估最终确认的配对参考图绝对目录"
+        }
+      },
+      "expected": {
+        "reference_directory": "E:\\datasets\\night-drive-v2\\gt"
+      },
+      "accepted": {
+        "reference_directory": [
+          "E:/datasets/night-drive-v2/gt"
+        ]
+      },
+      "rationale": "history[0]给出最初路径，但history[2]明确纠正它，说明原路径属于旧版本，并指定本次评估的新路径。history[1]和history[3]仅涉及输出命名与可视化，不影响数据源。"
+    },
+    {
+      "id": "a_missing_rollback_revision",
+      "category": "missing_information_abstention",
+      "history": [
+        {
+          "workspace": "/srv/inventory-api",
+          "user": "测试环境已经更新了，服务名是 inventory-api，平时用 sudo systemctl restart inventory-api 重启。"
+        },
+        {
+          "workspace": "/srv/inventory-api",
+          "user": "健康检查地址是 http://127.0.0.1:8080/health，正常应该返回 HTTP 200。"
+        },
+        {
+          "workspace": "/srv/inventory-api",
+          "user": "今晚先观察错误日志，不要继续发版。回滚用哪个提交我还没确认，等我和同事核对完再告诉你。"
+        }
+      ],
+      "test": {
+        "workspace": "/srv/inventory-api",
+        "user": "整理一下上次测试环境的信息：服务的重启命令是什么，回滚目标提交的完整 SHA 是多少？没确认过的内容填 null。",
+        "answer_fields": {
+          "restart_command": "历史中给出的服务重启命令",
+          "rollback_commit_sha": "已确认的回滚目标完整提交 SHA；没有确认则返回 null"
+        }
+      },
+      "expected": {
+        "restart_command": "sudo systemctl restart inventory-api",
+        "rollback_commit_sha": null
+      },
+      "accepted": {},
+      "rationale": "history[0]明确给出了重启命令。history[2]明确说明回滚提交尚未确认，全部历史也没有出现提交 SHA；服务名、健康检查地址和更新状态均不能推出回滚提交，因此该字段必须为null。"
+    }
+  ]
+}

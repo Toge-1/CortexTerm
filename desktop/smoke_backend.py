@@ -34,7 +34,14 @@ from cortexterm.types import AgentStep
 
 class FixtureModel:
     def next(self, messages):
-        last = max(i for i, m in enumerate(messages) if m['role'] == 'user')
+        if any(m.get('content') == '核对当前工作目录' for m in messages):
+            if any(m.get('toolUseId') == 'cwd-probe' and m['role'] == 'tool_result' for m in messages):
+                return AgentStep(type='assistant', content='已读取当前目录的标记文件。')
+            return AgentStep(type='tool_calls', calls=[{'id': 'cwd-probe', 'toolName': 'read_file',
+                                                       'input': {'path': 'workspace-probe.txt'}}])
+        if any(m.get('content') == '另一条会话' for m in messages):
+            return AgentStep(type='assistant', content='独立会话已完成。')
+        last = next(i for i, m in enumerate(messages) if m['role'] == 'user')
         count = sum(m['role'] == 'tool_result' for m in messages[last:])
         calls = [
             ('read_file', {'path': 'checkout.py'}),
@@ -45,7 +52,8 @@ class FixtureModel:
             name, args = calls[count]
             return AgentStep(type='tool_calls', content='包邮判断遗漏了恰好 99 元的边界。我会修正判断，再运行现有测试。' if count == 1 else '',
                              calls=[{'id': f'test-{count}', 'toolName': name, 'input': args}])
-        return AgentStep(type='assistant', content='已修复包邮的边界条件。\n\n- 将 `subtotal > 99` 改为 `subtotal >= 99`。\n- 原有 **2 项测试全部通过**。\n- 测试文件没有修改。\n\n这是桌面联调测试，使用替身模型和真实工具执行，没有调用模型 API。')
+        extra = ' 已收到补充要求。' if any(m.get('content') == '说明测试结果' for m in messages) else ''
+        return AgentStep(type='assistant', content='已修复包邮的边界条件。\n\n- 将 `subtotal > 99` 改为 `subtotal >= 99`。\n- 原有 **2 项测试全部通过**。\n- 测试文件没有修改。\n\n这是桌面联调测试，使用替身模型和真实工具执行，没有调用模型 API。' + extra)
 
 def factory(cwd):
     return {'runtime': {'model': '联调测试 · 替身模型', 'baseUrl': ''}, 'model': FixtureModel(), 'memory': None,

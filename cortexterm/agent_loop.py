@@ -156,6 +156,7 @@ def _run_agent_turn_impl(
     memory_recorder=None,
     cancel_event=None,
     on_checkpoint: Callable[[list[ChatMessage]], None] | None = None,
+    take_followups: Callable[[], list[str]] | None = None,
 ) -> list[ChatMessage]:
     from cortexterm.memory_v2.service import RecordedMessages
     current_messages = RecordedMessages(messages, memory_recorder) if memory_recorder else list(messages)
@@ -270,6 +271,13 @@ def _run_agent_turn_impl(
             return current_messages
         if on_checkpoint:
             on_checkpoint(_without_runtime_time_context(current_messages))
+        if take_followups:
+            # A complete tool batch already has all its results at this boundary.
+            for text in take_followups():
+                message = {"role": "user", "content": text}
+                current_messages.append(message)
+                if memory_recorder:
+                    memory_recorder.append(message)
         # Observe committed background work without blocking for extraction.
         # Refresh before compaction so this bounded status is included in the budget.
         _refresh_runtime_memory_context(current_messages, memory_service, memory_recorder)

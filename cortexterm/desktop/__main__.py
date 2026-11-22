@@ -18,18 +18,9 @@ def main():
         with write_lock:
             wire.write(json.dumps(value, ensure_ascii=False) + "\n")
             wire.flush()
-    from .controller import DesktopController
-    controller = DesktopController(lambda name, data: write({"event": name, "data": data}))
-    try:
-        controller.open_workspace(args.workspace)
-    except Exception as exc:
-        controller.cwd = args.workspace
-        controller.services["error"] = str(exc)
-        write({"event": "fatal", "data": str(exc)})
-    methods = {"snapshot": controller.snapshot, "open_workspace": controller.open_workspace,
-               "delete_session": controller.remove_session,
-               "send": controller.send, "approve": controller.approve, "cancel": controller.cancel,
-               "refresh_config": controller.refresh_config, "changes": controller.changes, "diff": controller.diff}
+    from .workspace import DesktopWorkspace
+    controller = DesktopWorkspace(lambda name, data: write({"event": name, "data": data}))
+    controller.startup(args.workspace)
     try:
         for line in sys.stdin:
             request = {}
@@ -40,18 +31,12 @@ def main():
                     controller.close()
                     write({"id": request["id"], "result": True})
                     return
-                if method not in methods:
-                    raise ValueError("不支持的操作。")
-                result = methods[method](**request.get("params", {}))
+                result = controller.dispatch(method, request.get("params", {}))
                 write({"id": request["id"], "result": result})
             except Exception as exc:
                 write({"id": request.get("id"), "error": str(exc)})
     finally:
-        controller.cancel()
-        if controller.worker:
-            controller.worker.join(timeout=2)
-        if not controller.busy:
-            controller.close()
+        controller.disconnect()
 
 
 if __name__ == "__main__":

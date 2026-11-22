@@ -1,0 +1,54 @@
+{
+  "dimensions": 384,
+  "query_encoding_included": false,
+  "document_encoding_included": false,
+  "data": "synthetic short experiences; no raw conversation loading",
+  "api_calls": 0,
+  "runs": [
+    {
+      "candidates": 1000,
+      "seconds": [
+        0.3105,
+        0.2973,
+        0.279
+      ],
+      "median_seconds": 0.2973,
+      "vector_read_validate_seconds": [
+        0.1937,
+        0.1835,
+        0.1724
+      ],
+      "database_mib": 8.9
+    },
+    {
+      "candidates": 5000,
+      "seconds": [
+        1.447,
+        1.4122,
+        1.3797
+      ],
+      "median_seconds": 1.4122,
+      "vector_read_validate_seconds": [
+        0.9271,
+        0.8988,
+        0.8727
+      ],
+      "database_mib": 44.3
+    },
+    {
+      "candidates": 10000,
+      "seconds": [
+        2.7879,
+        2.8558,
+        2.8003
+      ],
+      "median_seconds": 2.8003,
+      "vector_read_validate_seconds": [
+        1.766,
+        1.7887,
+        1.7787
+      ],
+      "database_mib": 88.6
+    }
+  ]
+}

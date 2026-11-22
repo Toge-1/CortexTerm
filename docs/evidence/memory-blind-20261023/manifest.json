@@ -1,0 +1,68 @@
+{
+  "kind": "blind_authored_synthetic_cross_session_recall",
+  "refs": {
+    "old": "e47913a60afed91d036f75fea9c05c9d96253161",
+    "new": "20163aca2a9e327c2eb6eb10b59d4bbe92d82f97"
+  },
+  "authors": [
+    {
+      "file": "blind-a.json",
+      "sha256": "1c049c9859d305f48eda66e7ebaaa8d6ef3acd629a4ea21d5156b9f49909da6f",
+      "model": "gpt-6.1-sol",
+      "fork_turns": "none"
+    },
+    {
+      "file": "blind-b.json",
+      "sha256": "aceb4d38988a02e31412b19aa7e32567c51cc009338b9ee2b23e40842bbf4194",
+      "model": "gpt-6.1-sol",
+      "fork_turns": "none"
+    },
+    {
+      "file": "blind-c.json",
+      "sha256": "731430447398ef74346060e28bd1eb6568bc3b27beaa5a80abe43fae6f787680",
+      "model": "gpt-6.1-sol",
+      "fork_turns": "none"
+    }
+  ],
+  "public_sha256": "14df121f4cd10369811f5a6918d22c3df6e0574d08f44ee4cadb27edaebc5ef7",
+  "gold_sha256": "b6e250f36dde7e6a21e1698ebdee59de5a99b9cd23e384bde80667dace36501d",
+  "cases": [
+    "a_corrected_data_source",
+    "b_similar_project_boundary",
+    "c_environment_revision",
+    "a_missing_rollback_revision",
+    "b_training_stall_outcome",
+    "c_prior_export_decision"
+  ],
+  "changes_to_author_cases": [],
+  "pre_run_review": "All author data retained unchanged. Holdout excludes the first case from EVERY author already exposed during pilot.",
+  "history_time": "2026-10-21T09:00:00+08:00",
+  "test_time": "2026-10-22T12:00:00+08:00",
+  "max_api_requests": 180,
+  "network_retries": 0,
+  "main_max_output_tokens": 1200,
+  "history_max_steps": 3,
+  "test_max_steps": 5,
+  "thinking": "disabled equally on DeepSeek for both main agents and extractor",
+  "temperature": 0,
+  "old_startup_memory_tokens": 8000,
+  "learning": "One ongoing learning conversation per workspace; a real assistant turn after every user message.",
+  "test": "Fresh conversation, same workspace, disk memory only; gold never passed to workers.",
+  "background": "Actual capture/process_one/extract/consolidate; drained after each learning turn; no threads/retries.",
+  "isolation": "Per-case homes and DBs; independent git repos per workspace; memory tools only; no permission prompts.",
+  "scoring": "All fields exact vs frozen expected/accepted; casefold, whitespace, slash and repeated path-separator normalization only. No LLM judge.",
+  "limitations": [
+    "Small synthetic dataset, not real sampled sessions or coding repair tasks",
+    "Authors blind to implementations, but prompted to cover memory-relevant scenarios",
+    "Single stochastic run per variant; no significance or universal superiority claim",
+    "Whole deployed memory configurations compared, not isolated causal component ablation",
+    "No executable project actions in learning; common instruction asks to acknowledge context",
+    "All historical turns assigned preceding day to make relative-time questions consistent",
+    "Shared controlled recall system prompt; verbatim memory policy and real tools/implementation from each revision",
+    "Subagent generation tokens not available in API ledger; reported separately as 3 author tasks"
+  ],
+  "pilot": "D:\\MiniCode\\CortexTerm\\artifacts\\memory-blind-20261022",
+  "prior_attempts": 63,
+  "harness_sha256": "1e5b25ddc393f7a8342510f10f1dfbcac65a5a4374446b408f57d054cc548453",
+  "prompt_revision": "v2: shared recall instructions plus original memory policies"
+}

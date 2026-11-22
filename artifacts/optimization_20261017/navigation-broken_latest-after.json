@@ -1,0 +1,109 @@
+{
+  "task": "broken_latest",
+  "arm": "after",
+  "model": "deepseek-v4-pro",
+  "tools": [
+    {
+      "name": "grep_files",
+      "input": {
+        "pattern": "def get_latest_session",
+        "path": "cortexterm/session.py"
+      },
+      "ok": true,
+      "output_chars": 101,
+      "output": "cortexterm/session.py:427:def get_latest_session(workspace: str | None = None) -> SessionData | None:"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/session.py",
+        "start_line": 400,
+        "end_line": 480
+      },
+      "ok": true,
+      "output_chars": 3115,
+      "output": "FILE: cortexterm/session.py\nLINES: 400-480\nTOTAL_LINES: 524\nOFFSET: 14462\nEND: 17073\nTRUNCATED: no\n\n400:     if len(sessions) <= max_sessions:\n401:         return 0\n402: \n403:     to_delete = sessions[max_sessions:]\n404:     deleted = 0\n405:     for meta in to_delete:\n406:         if delete_session(meta.session_id):\n407:             deleted += 1\n408:     return deleted\n409: \n410: \n411: # ---------------------------------------------------------------------------\n412: # Session creation helpers\n413: # ---------------------------------------------------------------------------\n414: \n415: def create_new_session(workspace: str) -> SessionData:\n416:     \"\"\"Create a new empty session.\"\"\"\n417:     now = time.time()\n418:     session_id = uuid.uuid4().hex[:12]\n419:     return SessionData(\n420:         session_id=session_id,\n421:         created_at=now,\n422:         updated_at=now,\n423:         workspace=workspace,\n424:     )\n425: \n426: \n427: def get_latest_session(workspace: str | None = None) -> SessionData | None:\n428:     \"\"\"Get the most recent session, optionally filtered by workspace.\"\"\"\n429:     sessions = list_sessions()\n430:     for meta in sessions:\n431:         if workspace is None or meta.workspace == workspace:\n432:             return load_session(meta.session_id)\n433:     return None\n434: \n435: \n436: # ---------------------------------------------------------------------------\n437: # Autosave manager\n438: # ---------------------------------------------------------------------------\n439: \n440: class AutosaveManager:\n441:     \"\"\"Manages automatic session saving with rate limiting.\"\"\"\n442: \n443:     def __init__(self, session: SessionData, interval: int = AUTOSAVE_INTERVAL_SECONDS):\n444:         self.session = session\n445:         self.interval = interval\n446:         self._last_save_time = time.time()  # Initialize to current time\n447:         self._dirty = False\n448: \n449:     def mark_dirty(self) -> None:\n450:         \"\"\"Mark session as needing save.\"\"\"\n451:         self._dirty = True\n452: \n453:     def should_save(self) -> bool:\n454:         \"\"\"Check if autosave should trigger.\"\"\"\n455:         if not self._dirty:\n456:             return False\n457:         elapsed = time.time() - self._last_save_time\n458:         return elapsed >= self.interval\n459: \n460:     def save_if_needed(self) -> bool:\n461:         \"\"\"Save if dirty and interval elapsed. Returns True if saved.\"\"\"\n462:         if self.should_save():\n463:             if save_session(self.session):\n464:                 self._last_save_time = time.time()\n465:                 self._dirty = False\n466:                 return True\n467:             return False\n468:         return False\n469: \n470:     def force_save(self) -> bool:\n471:         \"\"\"Force immediate save regardless of interval.\"\"\"\n472:         if save_session(self.session):\n473:             self._last_save_time = time.time()\n474:             self._dirty = False\n475:             return True\n476:         return False\n477: \n478: \n479: # ---------------------------------------------------------------------------\n480: # Session formatting for display"
+    },
+    {
+      "name": "grep_files",
+      "input": {
+        "pattern": "def list_sessions",
+        "path": "cortexterm/session.py"
+      },
+      "ok": true,
+      "output_chars": 71,
+      "output": "cortexterm/session.py:373:def list_sessions() -> list[SessionMetadata]:"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/session.py",
+        "start_line": 340,
+        "end_line": 400
+      },
+      "ok": true,
+      "output_chars": 2557,
+      "output": "FILE: cortexterm/session.py\nLINES: 340-400\nTOTAL_LINES: 524\nOFFSET: 12347\nEND: 14500\nTRUNCATED: no\n\n340:     try:\n341:         if session_path.stat().st_size == 0:\n342:             return None\n343:         raw = session_path.read_text(encoding=\"utf-8\")\n344:         data = json.loads(raw)\n345:         messages = data.get(\"messages\", [])\n346:         transcript_entries = data.get(\"transcript_entries\", [])\n347:         if not isinstance(messages, list):\n348:             messages = []\n349:         if not isinstance(transcript_entries, list):\n350:             transcript_entries = []\n351:         if not _session_has_meaningful_content(messages, transcript_entries):\n352:             return None\n353:         metadata = SessionMetadata(**data.get(\"metadata\", {}))\n354:         session = SessionData(\n355:             session_id=data[\"session_id\"],\n356:             created_at=data[\"created_at\"],\n357:             updated_at=data[\"updated_at\"],\n358:             workspace=data[\"workspace\"],\n359:             messages=messages,\n360:             transcript_entries=transcript_entries,\n361:             history=data.get(\"history\", []),\n362:             permissions_summary=data.get(\"permissions_summary\", {}),\n363:             skills=data.get(\"skills\", []),\n364:             mcp_servers=data.get(\"mcp_servers\", []),\n365:             metadata=metadata,\n366:         )\n367:         session.update_metadata()\n368:         return session\n369:     except (OSError, json.JSONDecodeError, KeyError, TypeError):\n370:         return None\n371: \n372: \n373: def list_sessions() -> list[SessionMetadata]:\n374:     \"\"\"List all available sessions, newest first.\"\"\"\n375:     index = _load_session_index()\n376:     sessions = list(index.values())\n377:     sessions.sort(key=lambda s: s.updated_at, reverse=True)\n378:     return sessions\n379: \n380: \n381: def delete_session(session_id: str) -> bool:\n382:     \"\"\"Delete a session from disk. Returns True if deleted.\"\"\"\n383:     session_path = _session_file(session_id)\n384:     if not session_path.exists():\n385:         return False\n386: \n387:     try:\n388:         session_path.unlink()\n389:         index = _load_session_index()\n390:         index.pop(session_id, None)\n391:         _save_session_index(index)\n392:         return True\n393:     except OSError:\n394:         return False\n395: \n396: \n397: def cleanup_old_sessions(max_sessions: int = 50) -> int:\n398:     \"\"\"Remove oldest sessions beyond max_sessions limit. Returns count deleted.\"\"\"\n399:     sessions = list_sessions()\n400:     if len(sessions) <= max_sessions:"
+    }
+  ],
+  "usage": [
+    {
+      "seconds": 4.766575500005274,
+      "usage": {
+        "input_tokens": 616,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 95,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 4.551803299997118,
+      "usage": {
+        "input_tokens": 112,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 640,
+        "output_tokens": 83,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 4.803003200002422,
+      "usage": {
+        "input_tokens": 824,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 768,
+        "output_tokens": 175,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 4.324746599995706,
+      "usage": {
+        "input_tokens": 135,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 1664,
+        "output_tokens": 83,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 4.116975299999467,
+      "usage": {
+        "input_tokens": 744,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 1792,
+        "output_tokens": 52,
+        "service_tier": "standard"
+      },
+      "stop_reason": "end_turn"
+    }
+  ],
+  "answer": "{\"tries_older\":false}",
+  "correct": true,
+  "wall_seconds": 22.579755200000363
+}

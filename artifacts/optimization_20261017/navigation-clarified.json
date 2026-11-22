@@ -1,0 +1,537 @@
+{
+  "method": "four fixed repository diagnosis tasks, 2 read-only tools, 6 model rounds maximum; paired AB/BA; no retries, no shell, no edits; not a coding-repair benchmark",
+  "results": [
+    {
+      "task": "autosave_failure",
+      "arm": "clarified",
+      "model": "deepseek-v4-pro",
+      "tools": [
+        {
+          "name": "grep_files",
+          "input": {
+            "pattern": "def save_if_needed",
+            "path": "cortexterm/session.py"
+          },
+          "ok": true,
+          "output_chars": 63,
+          "output": "cortexterm/session.py:460:    def save_if_needed(self) -> bool:"
+        },
+        {
+          "name": "grep_files",
+          "input": {
+            "pattern": "class AutosaveManager",
+            "path": "cortexterm/session.py"
+          },
+          "ok": true,
+          "output_chars": 48,
+          "output": "cortexterm/session.py:440:class AutosaveManager:"
+        },
+        {
+          "name": "read_file",
+          "input": {
+            "path": "cortexterm/session.py",
+            "offset": 430,
+            "limit": 90
+          },
+          "ok": true,
+          "output_chars": 212,
+          "output": "FILE: cortexterm/session.py\nOFFSET: 430\nEND: 520\nTOTAL_CHARS: 18510\nTRUNCATED: yes - call read_file again with offset 520\n--------------------------------------------------------------------\n# Configuration\n# ---"
+        },
+        {
+          "name": "read_file",
+          "input": {
+            "path": "cortexterm/session.py",
+            "offset": 0,
+            "limit": 8000
+          },
+          "ok": true,
+          "output_chars": 8122,
+          "output": "FILE: cortexterm/session.py\nOFFSET: 0\nEND: 8000\nTOTAL_CHARS: 18510\nTRUNCATED: yes - call read_file again with offset 8000\n\"\"\"Session persistence and resume module.\n\nProvides session data structures, autosave mechanism, and resume capabilities\nto allow CortexTerm to save and restore conversation state across restarts.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nimport os\nimport time\nimport uuid\nfrom dataclasses import dataclass, field\nfrom pathlib import Path\nfrom typing import Any\n\nfrom cortexterm.config import CORTEXTERM_DIR\n\n\n# ---------------------------------------------------------------------------\n# Configuration\n# ---------------------------------------------------------------------------\n\nSESSIONS_DIR = CORTEXTERM_DIR / \"sessions\"\nAUTOSAVE_INTERVAL_SECONDS = 30  # Minimum seconds between autosaves\n\n\n# ---------------------------------------------------------------------------\n# Data structures\n# ---------------------------------------------------------------------------\n\n@dataclass\nclass SessionMetadata:\n    \"\"\"Lightweight metadata for session listing.\"\"\"\n    session_id: str\n    created_at: float  # Unix timestamp\n    updated_at: float  # Unix timestamp\n    first_message: str = \"\"  # Truncated first user message\n    last_message: str = \"\"   # Truncated last message\n    message_count: int = 0\n    workspace: str = \"\"      # Working directory when session started\n\n\n@dataclass\nclass SessionData:\n    \"\"\"Complete session state that can be persisted and restored.\"\"\"\n    session_id: str\n    created_at: float\n    updated_at: float\n    workspace: str\n    messages: list[dict[str, Any]] = field(default_factory=list)\n    transcript_entries: list[dict[str, Any]] = field(default_factory=list)\n    history: list[str] = field(default_factory=list)\n    permissions_summary: dict[str, Any] = field(default_factory=dict)\n    skills: list[dict[str, Any]] = field(default_factory=list)\n    mcp_servers: list[dict[str, Any]] = field(default_factory=list)\n    metadata: SessionMetadata = field(default=None)\n\n    def __post_init__(self):\n        if self.metadata is None:\n            self.metadata = SessionMetadata(\n                session_id=self.session_id,\n                created_at=self.created_at,\n                updated_at=self.updated_at,\n                message_count=len(self.messages),\n                workspace=self.workspace,\n            )\n\n    def update_metadata(self) -> None:\n        \"\"\"Refresh metadata from current state.\"\"\"\n        self.updated_at = time.time()\n        self.metadata.updated_at = self.updated_at\n        self.metadata.message_count = _meaningful_message_count(self.messages)\n        self.metadata.first_message = _first_session_message(self.messages, self.transcript_entries)\n        self.metadata.last_message = _last_session_message(self.messages, self.transcript_entries)\n\n    def has_meaningful_content(self) -> bool:\n        \"\"\"Return True when this session contains actual user-visible work.\"\"\"\n        return _session_has_meaningful_content(self.messages, self.transcript_entries)\n\n\n# ---------------------------------------------------------------------------\n# Session file operations\n# ---------------------------------------------------------------------------\n\ndef _session_file(session_id: str) -> Path:\n    \"\"\"Return path to a session JSON file.\"\"\"\n    return SESSIONS_DIR / f\"{session_id}.json\"\n\n\ndef _session_index_file() -> Path:\n    \"\"\"Return path to the session index file.\"\"\"\n    return CORTEXTERM_DIR / \"sessions_index.json\"\n\n\ndef _content_to_text(content: Any) -> str:\n    \"\"\"Convert model/transcript content into a short plain-text string.\"\"\"\n    if content is None:\n        return \"\"\n    if isinstance(content, str):\n        return content.strip()\n    if isinstance(content, list):\n        parts: list[str] = []\n        for item in content:\n            if isinstance(item, dict):\n                text = item.get(\"text\") or item.get(\"content\")\n                if text:\n                    parts.append(str(text))\n            elif item is not None:\n                parts.append(str(item))\n        return \"\\n\".join(part.strip() for part in parts if part and part.strip()).strip()\n    if isinstance(content, dict):\n        text = content.get(\"text\") or content.get(\"content\")\n        return str(text).strip() if text else \"\"\n    return str(content).strip()\n\n\ndef _truncate_summary(text: str, limit: int = 100) -> str:\n    text = \" \".join(text.split())\n    return text[:limit]\n\n\ndef _message_text(message: dict[str, Any]) -> str:\n    return _content_to_text(message.get(\"content\"))\n\n\ndef _transcript_text(entry: dict[str, Any]) -> str:\n    return _content_to_text(entry.get(\"body\"))\n\n\ndef _is_meaningful_message(message: Any) -> bool:\n    if not isinstance(message, dict):\n        return False\n    role = message.get(\"role\")\n    if role == \"system\":\n        return False\n    return bool(_message_text(message))\n\n\ndef _is_meaningful_transcript_entry(entry: Any) -> bool:\n    if not isinstance(entry, dict):\n        return False\n    return bool(_transcript_text(entry))\n\n\ndef _meaningful_message_count(messages: list[dict[str, Any]]) -> int:\n    return sum(1 for message in messages if _is_meaningful_message(message))\n\n\ndef _session_has_meaningful_content(\n    messages: list[dict[str, Any]],\n    transcript_entries: list[dict[str, Any]],\n) -> bool:\n    return any(_is_meaningful_message(message) for message in messages) or any(\n        _is_meaningful_transcript_entry(entry) for entry in transcript_entries\n    )\n\n\ndef _first_session_message(\n    messages: list[dict[str, Any]],\n    transcript_entries: list[dict[str, Any]],\n) -> str:\n    for entry in transcript_entries:\n        if isinstance(entry, dict) and entry.get(\"kind\") == \"user\":\n            text = _transcript_text(entry)\n            if text:\n                return _truncate_summary(text)\n    for message in messages:\n        if isinstance(message, dict) and message.get(\"role\") == \"user\":\n            text = _message_text(message)\n            if text:\n                return _truncate_summary(text)\n    for entry in transcript_entries:\n        text = _transcript_text(entry)\n        if text:\n            return _truncate_summary(text)\n    for message in messages:\n        if _is_meaningful_message(message):\n            return _truncate_summary(_message_text(message))\n    return \"\"\n\n\ndef _last_session_message(\n    messages: list[dict[str, Any]],\n    transcript_entries: list[dict[str, Any]],\n) -> str:\n    for entry in reversed(transcript_entries):\n        text = _transcript_text(entry)\n        if text:\n            return _truncate_summary(text)\n    for message in reversed(messages):\n        if _is_meaningful_message(message):\n            return _truncate_summary(_message_text(message))\n    return \"\"\n\n\ndef _metadata_from_session_file(session_path: Path) -> SessionMetadata | None:\n    \"\"\"Extract lightweight metadata from a full session JSON file.\"\"\"\n    try:\n        if session_path.stat().st_size == 0:\n            return None\n        data = json.loads(session_path.read_text(encoding=\"utf-8\"))\n        metadata = data.get(\"metadata\")\n        session_id = str(data.get(\"session_id\") or session_path.stem)\n        created_at = float(data.get(\"created_at\") or session_path.stat().st_mtime)\n        updated_at = float(data.get(\"updated_at\") or session_path.stat().st_mtime)\n        messages = data.get(\"messages\", []) if isinstance(data.get(\"messages\", []), list) else []\n        transcript_entries = (\n            data.get(\"transcript_entries\", [])\n            if isinstance(data.get(\"transcript_entries\", []), list)\n            else []\n        )\n        if not _session_has_meaningful_content(messages, transcript_entries):\n            return None\n        if isinstance(metadata, dict):\n            repaired = SessionMetadata(**metadata)\n            repaired.first_message = _first_session_message(messages, transcript_entries)\n            repaired.last_message = _last_session_message(messages, transcript_entries)\n            repaired.message_count = _meaningful_message_count(messages)\n            repaired.workspace = str(data.get(\"workspace\", repaired.workspace))"
+        },
+        {
+          "name": "read_file",
+          "input": {
+            "path": "cortexterm/session.py",
+            "offset": 8000,
+            "limit": 8000
+          },
+          "ok": true,
+          "output_chars": 8127,
+          "output": "FILE: cortexterm/session.py\nOFFSET: 8000\nEND: 16000\nTOTAL_CHARS: 18510\nTRUNCATED: yes - call read_file again with offset 16000\n\n            repaired.updated_at = updated_at\n            repaired.created_at = created_at\n            return repaired\n        return SessionMetadata(\n            session_id=session_id,\n            created_at=created_at,\n            updated_at=updated_at,\n            first_message=_first_session_message(messages, transcript_entries),\n            last_message=_last_session_message(messages, transcript_entries),\n            message_count=_meaningful_message_count(messages),\n            workspace=str(data.get(\"workspace\", \"\")),\n        )\n    except (OSError, json.JSONDecodeError, TypeError, KeyError, ValueError):\n        return None\n\n\ndef _load_session_index() -> dict[str, SessionMetadata]:\n    \"\"\"Load and repair the lightweight metadata index for all valid sessions.\"\"\"\n    index: dict[str, SessionMetadata] = {}\n    try:\n        for session_path in SESSIONS_DIR.glob(\"*.json\"):\n            metadata = _metadata_from_session_file(session_path)\n            if metadata is None:\n                continue\n            index[metadata.session_id] = metadata\n    except OSError:\n        pass\n\n    _save_session_index(index)\n    return index\n\n\ndef _save_session_index(index: dict[str, SessionMetadata]) -> bool:\n    \"\"\"Save the session index.\"\"\"\n    try:\n        CORTEXTERM_DIR.mkdir(parents=True, exist_ok=True)\n        SESSIONS_DIR.mkdir(parents=True, exist_ok=True)\n        serializable = {\n            sid: {\n                \"session_id\": meta.session_id,\n                \"created_at\": meta.created_at,\n                \"updated_at\": meta.updated_at,\n                \"first_message\": meta.first_message,\n                \"last_message\": meta.last_message,\n                \"message_count\": meta.message_count,\n                \"workspace\": meta.workspace,\n            }\n            for sid, meta in index.items()\n        }\n        _atomic_write_text(\n            _session_index_file(),\n            json.dumps(serializable, indent=2, ensure_ascii=False) + \"\\n\",\n        )\n        return True\n    except OSError:\n        return False\n\n\ndef _atomic_write_text(path: Path, content: str) -> None:\n    \"\"\"Write a file via temp file + atomic replace to avoid 0-byte sessions.\"\"\"\n    path.parent.mkdir(parents=True, exist_ok=True)\n    tmp = path.with_name(f\".{path.name}.{uuid.uuid4().hex}.tmp\")\n    with tmp.open(\"w\", encoding=\"utf-8\") as handle:\n        handle.write(content)\n        handle.flush()\n        os.fsync(handle.fileno())\n    tmp.replace(path)\n\n\ndef save_session(session: SessionData) -> bool:\n    \"\"\"Persist a complete session to disk.\"\"\"\n    try:\n        if not session.has_meaningful_content():\n            return False\n        session.update_metadata()\n        SESSIONS_DIR.mkdir(parents=True, exist_ok=True)\n\n        # Save full session data\n        session_path = _session_file(session.session_id)\n        serializable = {\n            \"session_id\": session.session_id,\n            \"created_at\": session.created_at,\n            \"updated_at\": session.updated_at,\n            \"workspace\": session.workspace,\n            \"messages\": session.messages,\n            \"transcript_entries\": session.transcript_entries,\n            \"history\": session.history,\n            \"permissions_summary\": session.permissions_summary,\n            \"skills\": session.skills,\n            \"mcp_servers\": session.mcp_servers,\n            \"metadata\": {\n                \"session_id\": session.metadata.session_id,\n                \"created_at\": session.metadata.created_at,\n                \"updated_at\": session.metadata.updated_at,\n                \"first_message\": session.metadata.first_message,\n                \"last_message\": session.metadata.last_message,\n                \"message_count\": session.metadata.message_count,\n                \"workspace\": session.metadata.workspace,\n            },\n        }\n        _atomic_write_text(\n            session_path,\n            json.dumps(serializable, indent=2, ensure_ascii=False) + \"\\n\",\n        )\n\n        # Update index\n        index = _load_session_index()\n        index[session.session_id] = session.metadata\n        return _save_session_index(index)\n    except OSError:\n        return False\n\n\ndef load_session(session_id: str) -> SessionData | None:\n    \"\"\"Load a session from disk. Returns None if not found.\"\"\"\n    session_path = _session_file(session_id)\n    if not session_path.exists():\n        return None\n\n    try:\n        if session_path.stat().st_size == 0:\n            return None\n        raw = session_path.read_text(encoding=\"utf-8\")\n        data = json.loads(raw)\n        messages = data.get(\"messages\", [])\n        transcript_entries = data.get(\"transcript_entries\", [])\n        if not isinstance(messages, list):\n            messages = []\n        if not isinstance(transcript_entries, list):\n            transcript_entries = []\n        if not _session_has_meaningful_content(messages, transcript_entries):\n            return None\n        metadata = SessionMetadata(**data.get(\"metadata\", {}))\n        session = SessionData(\n            session_id=data[\"session_id\"],\n            created_at=data[\"created_at\"],\n            updated_at=data[\"updated_at\"],\n            workspace=data[\"workspace\"],\n            messages=messages,\n            transcript_entries=transcript_entries,\n            history=data.get(\"history\", []),\n            permissions_summary=data.get(\"permissions_summary\", {}),\n            skills=data.get(\"skills\", []),\n            mcp_servers=data.get(\"mcp_servers\", []),\n            metadata=metadata,\n        )\n        session.update_metadata()\n        return session\n    except (OSError, json.JSONDecodeError, KeyError, TypeError):\n        return None\n\n\ndef list_sessions() -> list[SessionMetadata]:\n    \"\"\"List all available sessions, newest first.\"\"\"\n    index = _load_session_index()\n    sessions = list(index.values())\n    sessions.sort(key=lambda s: s.updated_at, reverse=True)\n    return sessions\n\n\ndef delete_session(session_id: str) -> bool:\n    \"\"\"Delete a session from disk. Returns True if deleted.\"\"\"\n    session_path = _session_file(session_id)\n    if not session_path.exists():\n        return False\n\n    try:\n        session_path.unlink()\n        index = _load_session_index()\n        index.pop(session_id, None)\n        _save_session_index(index)\n        return True\n    except OSError:\n        return False\n\n\ndef cleanup_old_sessions(max_sessions: int = 50) -> int:\n    \"\"\"Remove oldest sessions beyond max_sessions limit. Returns count deleted.\"\"\"\n    sessions = list_sessions()\n    if len(sessions) <= max_sessions:\n        return 0\n\n    to_delete = sessions[max_sessions:]\n    deleted = 0\n    for meta in to_delete:\n        if delete_session(meta.session_id):\n            deleted += 1\n    return deleted\n\n\n# ---------------------------------------------------------------------------\n# Session creation helpers\n# ---------------------------------------------------------------------------\n\ndef create_new_session(workspace: str) -> SessionData:\n    \"\"\"Create a new empty session.\"\"\"\n    now = time.time()\n    session_id = uuid.uuid4().hex[:12]\n    return SessionData(\n        session_id=session_id,\n        created_at=now,\n        updated_at=now,\n        workspace=workspace,\n    )\n\n\ndef get_latest_session(workspace: str | None = None) -> SessionData | None:\n    \"\"\"Get the most recent session, optionally filtered by workspace.\"\"\"\n    sessions = list_sessions()\n    for meta in sessions:\n        if workspace is None or meta.workspace == workspace:\n            return load_session(meta.session_id)\n    return None\n\n\n# ---------------------------------------------------------------------------\n# Autosave manager\n# ---------------------------------------------------------------------------\n\nclass AutosaveManager:\n    \"\"\"Manages automatic session saving with rate limiting.\"\"\"\n\n    def __init__(self, session: SessionData, interval: int = AUTOSAVE_INTERVAL_SECONDS):\n        self.session = session\n        self.interval = interval\n        self._last_save_time = time.time()  # Initialize to current time\n        "
+        },
+        {
+          "name": "read_file",
+          "input": {
+            "path": "cortexterm/session.py",
+            "offset": 16000,
+            "limit": 3000
+          },
+          "ok": true,
+          "output_chars": 2596,
+          "output": "FILE: cortexterm/session.py\nOFFSET: 16000\nEND: 18510\nTOTAL_CHARS: 18510\nTRUNCATED: no\nself._dirty = False\n\n    def mark_dirty(self) -> None:\n        \"\"\"Mark session as needing save.\"\"\"\n        self._dirty = True\n\n    def should_save(self) -> bool:\n        \"\"\"Check if autosave should trigger.\"\"\"\n        if not self._dirty:\n            return False\n        elapsed = time.time() - self._last_save_time\n        return elapsed >= self.interval\n\n    def save_if_needed(self) -> bool:\n        \"\"\"Save if dirty and interval elapsed. Returns True if saved.\"\"\"\n        if self.should_save():\n            if save_session(self.session):\n                self._last_save_time = time.time()\n                self._dirty = False\n                return True\n            return False\n        return False\n\n    def force_save(self) -> bool:\n        \"\"\"Force immediate save regardless of interval.\"\"\"\n        if save_session(self.session):\n            self._last_save_time = time.time()\n            self._dirty = False\n            return True\n        return False\n\n\n# ---------------------------------------------------------------------------\n# Session formatting for display\n# ---------------------------------------------------------------------------\n\ndef format_session_list(sessions: list[SessionMetadata]) -> str:\n    \"\"\"Format sessions as a human-readable list.\"\"\"\n    if not sessions:\n        return \"No saved sessions found.\"\n\n    lines = [\"Saved sessions:\", \"\"]\n    for i, meta in enumerate(sessions, 1):\n        created = time.strftime(\n            \"%Y-%m-%d %H:%M\",\n            time.localtime(meta.created_at),\n        )\n        workspace = meta.workspace or \"unknown\"\n        first_msg = meta.first_message or \"(empty)\"\n        count = meta.message_count\n\n        lines.append(\n            f\"  {i}. [{meta.session_id[:8]}] {created} - {workspace}\"\n        )\n        lines.append(f\"     Messages: {count} | First: {first_msg}\")\n        lines.append(\"\")\n\n    lines.append(f\"Total: {len(sessions)} session(s)\")\n    return \"\\n\".join(lines)\n\n\ndef format_session_resume(session: SessionData) -> str:\n    \"\"\"Format session info for resume confirmation.\"\"\"\n    created = time.strftime(\n        \"%Y-%m-%d %H:%M:%S\",\n        time.localtime(session.created_at),\n    )\n    updated = time.strftime(\n        \"%Y-%m-%d %H:%M:%S\",\n        time.localtime(session.updated_at),\n    )\n    return (\n        f\"Resuming session {session.session_id[:8]}\\n\"\n        f\"  Created: {created}\\n\"\n        f\"  Updated: {updated}\\n\"\n        f\"  Messages: {len(session.messages)}\\n\"\n        f\"  Workspace: {session.workspace}\"\n    )\n"
+        }
+      ],
+      "usage": [
+        {
+          "seconds": 6.706323300000804,
+          "usage": {
+            "input_tokens": 216,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 176,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        },
+        {
+          "seconds": 4.813254000000597,
+          "usage": {
+            "input_tokens": 61,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 768,
+            "output_tokens": 89,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        },
+        {
+          "seconds": 6.86889930000325,
+          "usage": {
+            "input_tokens": 85,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 896,
+            "output_tokens": 249,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        },
+        {
+          "seconds": 4.273748399995384,
+          "usage": {
+            "input_tokens": 1893,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 1152,
+            "output_tokens": 99,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        },
+        {
+          "seconds": 4.507442400004948,
+          "usage": {
+            "input_tokens": 1843,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3072,
+            "output_tokens": 83,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        },
+        {
+          "seconds": 4.086541500000749,
+          "usage": {
+            "input_tokens": 632,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4992,
+            "output_tokens": 153,
+            "service_tier": "standard"
+          },
+          "stop_reason": "end_turn"
+        }
+      ],
+      "answer": "{\"clears_dirty\":false,\"advances_time\":false}",
+      "correct": true,
+      "wall_seconds": 31.261659700001474
+    },
+    {
+      "task": "broken_latest",
+      "arm": "clarified",
+      "model": "deepseek-v4-pro",
+      "tools": [
+        {
+          "name": "grep_files",
+          "input": {
+            "pattern": "def get_latest_session",
+            "path": "cortexterm/session.py"
+          },
+          "ok": true,
+          "output_chars": 101,
+          "output": "cortexterm/session.py:427:def get_latest_session(workspace: str | None = None) -> SessionData | None:"
+        },
+        {
+          "name": "read_file",
+          "input": {
+            "path": "cortexterm/session.py",
+            "offset": 380,
+            "limit": 120
+          },
+          "ok": true,
+          "output_chars": 242,
+          "output": "FILE: cortexterm/session.py\nOFFSET: 380\nEND: 500\nTOTAL_CHARS: 18510\nTRUNCATED: yes - call read_file again with offset 500\nortexterm.config import CORTEXTERM_DIR\n\n\n# ---------------------------------------------------------------------------\n#"
+        },
+        {
+          "name": "read_file",
+          "input": {
+            "path": "cortexterm/session.py",
+            "offset": 400,
+            "limit": 150
+          },
+          "ok": true,
+          "output_chars": 272,
+          "output": "FILE: cortexterm/session.py\nOFFSET: 400\nEND: 550\nTOTAL_CHARS: 18510\nTRUNCATED: yes - call read_file again with offset 550\nort CORTEXTERM_DIR\n\n\n# ---------------------------------------------------------------------------\n# Configuration\n# ---------------------------------"
+        },
+        {
+          "name": "read_file",
+          "input": {
+            "path": "cortexterm/session.py",
+            "offset": 550,
+            "limit": 150
+          },
+          "ok": true,
+          "output_chars": 272,
+          "output": "FILE: cortexterm/session.py\nOFFSET: 550\nEND: 700\nTOTAL_CHARS: 18510\nTRUNCATED: yes - call read_file again with offset 700\n------------------------------------------\n\nSESSIONS_DIR = CORTEXTERM_DIR / \"sessions\"\nAUTOSAVE_INTERVAL_SECONDS = 30  # Minimum seconds between autos"
+        },
+        {
+          "name": "read_file",
+          "input": {
+            "path": "cortexterm/session.py",
+            "offset": 300,
+            "limit": 130
+          },
+          "ok": true,
+          "output_chars": 252,
+          "output": "FILE: cortexterm/session.py\nOFFSET: 300\nEND: 430\nTOTAL_CHARS: 18510\nTRUNCATED: yes - call read_file again with offset 430\n import dataclass, field\nfrom pathlib import Path\nfrom typing import Any\n\nfrom cortexterm.config import CORTEXTERM_DIR\n\n\n# -------"
+        },
+        {
+          "name": "grep_files",
+          "input": {
+            "pattern": "get_latest_session|load_session|for .* in|sorted|iterdir|glob",
+            "path": "cortexterm/session.py"
+          },
+          "ok": true,
+          "output_chars": 1715,
+          "output": "cortexterm/session.py:104:        for item in content:\ncortexterm/session.py:111:        return \"\\n\".join(part.strip() for part in parts if part and part.strip()).strip()\ncortexterm/session.py:147:    return sum(1 for message in messages if _is_meaningful_message(message))\ncortexterm/session.py:154:    return any(_is_meaningful_message(message) for message in messages) or any(\ncortexterm/session.py:155:        _is_meaningful_transcript_entry(entry) for entry in transcript_entries\ncortexterm/session.py:163:    for entry in transcript_entries:\ncortexterm/session.py:168:    for message in messages:\ncortexterm/session.py:173:    for entry in transcript_entries:\ncortexterm/session.py:177:    for message in messages:\ncortexterm/session.py:187:    for entry in reversed(transcript_entries):\ncortexterm/session.py:191:    for message in reversed(messages):\ncortexterm/session.py:237:def _load_session_index() -> dict[str, SessionMetadata]:\ncortexterm/session.py:241:        for session_path in SESSIONS_DIR.glob(\"*.json\"):\ncortexterm/session.py:268:            for sid, meta in index.items()\ncortexterm/session.py:327:        index = _load_session_index()\ncortexterm/session.py:334:def load_session(session_id: str) -> SessionData | None:\ncortexterm/session.py:375:    index = _load_session_index()\ncortexterm/session.py:389:        index = _load_session_index()\ncortexterm/session.py:405:    for meta in to_delete:\ncortexterm/session.py:427:def get_latest_session(workspace: str | None = None) -> SessionData | None:\ncortexterm/session.py:430:    for meta in sessions:\ncortexterm/session.py:432:            return load_session(meta.session_id)\ncortexterm/session.py:489:    for i, meta in enumerate(sessions, 1):"
+        }
+      ],
+      "usage": [
+        {
+          "seconds": 5.68402960000094,
+          "usage": {
+            "input_tokens": 199,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 94,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        },
+        {
+          "seconds": 4.924319099998684,
+          "usage": {
+            "input_tokens": 78,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 640,
+            "output_tokens": 81,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        },
+        {
+          "seconds": 5.649374900000112,
+          "usage": {
+            "input_tokens": 102,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 768,
+            "output_tokens": 106,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        },
+        {
+          "seconds": 9.946023500000592,
+          "usage": {
+            "input_tokens": 152,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 896,
+            "output_tokens": 436,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        },
+        {
+          "seconds": 4.494548000002396,
+          "usage": {
+            "input_tokens": 169,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 1408,
+            "output_tokens": 111,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        },
+        {
+          "seconds": 5.6424041999998735,
+          "usage": {
+            "input_tokens": 240,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 1536,
+            "output_tokens": 130,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        }
+      ],
+      "answer": "",
+      "correct": false,
+      "error": "model round budget exhausted",
+      "wall_seconds": 36.3474170000045
+    },
+    {
+      "task": "compaction_boundary",
+      "arm": "clarified",
+      "model": "deepseek-v4-pro",
+      "tools": [
+        {
+          "name": "grep_files",
+          "input": {
+            "pattern": "_compact_messages_pi"
+          },
+          "ok": true,
+          "output_chars": 161,
+          "output": "cortexterm/context_manager.py:492:            return self._compact_messages_pi(stats, summarizer)\ncortexterm/context_manager.py:495:    def _compact_messages_pi("
+        },
+        {
+          "name": "grep_files",
+          "input": {
+            "pattern": "_to_anthropic_messages"
+          },
+          "ok": true,
+          "output_chars": 245,
+          "output": "cortexterm/anthropic_adapter.py:140:def _to_anthropic_messages(messages: list[dict[str, Any]]) -> tuple[str, list[dict[str, Any]]]:\ncortexterm/anthropic_adapter.py:268:        system_message, converted_messages = _to_anthropic_messages(messages)"
+        },
+        {
+          "name": "read_file",
+          "input": {
+            "path": "cortexterm/context_manager.py",
+            "offset": 430,
+            "limit": 180
+          },
+          "ok": true,
+          "output_chars": 310,
+          "output": "FILE: cortexterm/context_manager.py\nOFFSET: 430\nEND: 610\nTOTAL_CHARS: 26326\nTRUNCATED: yes - call read_file again with offset 610\n-----------------------------------------------------------\n# Constants\n# ---------------------------------------------------------------------------\n\n# Default context window size"
+        },
+        {
+          "name": "read_file",
+          "input": {
+            "path": "cortexterm/anthropic_adapter.py",
+            "offset": 100,
+            "limit": 190
+          },
+          "ok": true,
+          "output_chars": 322,
+          "output": "FILE: cortexterm/anthropic_adapter.py\nOFFSET: 100\nEND: 290\nTOTAL_CHARS: 12023\nTRUNCATED: yes - call read_file again with offset 290\n urllib.request\nfrom typing import Any\n\nfrom cortexterm.config import get_env\nfrom cortexterm.types import AgentStep, StepDiagnostics\n\nDEFAULT_MAX_RETRIES = 4\nBASE_RETRY_DELAY_MS = 500\nMAX_R"
+        },
+        {
+          "name": "read_file",
+          "input": {
+            "path": "cortexterm/context_manager.py",
+            "offset": 470,
+            "limit": 2000
+          },
+          "ok": true,
+          "output_chars": 2132,
+          "output": "FILE: cortexterm/context_manager.py\nOFFSET: 470\nEND: 2470\nTOTAL_CHARS: 26326\nTRUNCATED: yes - call read_file again with offset 2470\n-------------------\n# Constants\n# ---------------------------------------------------------------------------\n\n# Default context window sizes (tokens)\nDEFAULT_CONTEXT_WINDOWS = {\n    \"claude-sonnet-4-20250514\": 200_000,\n    \"claude-opus-4-20250514\": 200_000,\n    \"claude-haiku-3-20240307\": 100_000,\n    \"gpt-4o\": 128_000,\n    \"gpt-4o-mini\": 128_000,\n    \"gpt-4-turbo\": 128_000,\n    \"default\": 128_000,  # Fallback\n}\n\n# Auto-compaction threshold (95% of context window)\nAUTOCOMPACT_THRESHOLD = 0.95\n\n# Pi-compatible defaults. The trigger leaves room for the next model response,\n# while the retained budget controls how much recent work stays verbatim.\nDEFAULT_RESERVE_TOKENS = 16_384\nDEFAULT_KEEP_RECENT_TOKENS = 20_000\n\n# Estimated tokens per character (rough average for English/Code)\nCHARS_PER_TOKEN = 4.0\n\n# Minimum messages to keep after compaction\nMIN_MESSAGES_TO_KEEP = 10\n\n# System prompt is always kept (counts as 1 message)\nSYSTEM_PROMPT_RESERVED = 1\n\nSUMMARY_FORMAT = \"\"\"Create a structured context checkpoint summary that another coding agent will use to continue the work.\n\nUse this EXACT format:\n\n## Goal\n[What the user is trying to accomplish]\n\n## Constraints & Preferences\n- [Requirements mentioned by the user, or \"(none)\"]\n\n## Progress\n### Done\n- [x] [Completed work]\n\n### In Progress\n- [ ] [Current work]\n\n### Blocked\n- [Blocking issues, or \"(none)\"]\n\n## Key Decisions\n- **[Decision]**: [Reason]\n\n## Next Steps\n1. [What should happen next]\n\n## Critical Context\n- [Concrete facts, paths, commands, errors, and values needed to continue]\n\nBe concise, but preserve exact file paths, function names, commands, decisions, and unresolved errors.\"\"\"\n\nUPDATE_SUMMARY_FORMAT = \"\"\"Update the previous checkpoint with the new conversation. Preserve useful facts from the previous checkpoint, add the new progress, and remove items that are no longer relevant.\n\n\"\"\" + SUMMARY_FORMAT\n\nTURN_PREFIX_FORMAT = \"\"\"This is the prefix of one unusually large turn. Its recent suffix will remain verbati"
+        },
+        {
+          "name": "read_file",
+          "input": {
+            "path": "cortexterm/anthropic_adapter.py",
+            "offset": 120,
+            "limit": 2200
+          },
+          "ok": true,
+          "output_chars": 2334,
+          "output": "FILE: cortexterm/anthropic_adapter.py\nOFFSET: 120\nEND: 2320\nTOTAL_CHARS: 12023\nTRUNCATED: yes - call read_file again with offset 2320\n typing import Any\n\nfrom cortexterm.config import get_env\nfrom cortexterm.types import AgentStep, StepDiagnostics\n\nDEFAULT_MAX_RETRIES = 4\nBASE_RETRY_DELAY_MS = 500\nMAX_RETRY_DELAY_MS = 8000\n\n\ndef _sleep(milliseconds: int) -> None:\n    time.sleep(max(0, milliseconds) / 1000)\n\n\ndef _get_retry_limit() -> int:\n    try:\n        value = int(float(get_env(\"CORTEXTERM_MAX_RETRIES\") or DEFAULT_MAX_RETRIES))\n    except ValueError:\n        value = DEFAULT_MAX_RETRIES\n    return max(0, value)\n\n\ndef _get_request_timeout_seconds(runtime: dict[str, Any]) -> float:\n    raw_value = (\n        get_env(\"CORTEXTERM_REQUEST_TIMEOUT_SECONDS\")\n        or runtime.get(\"requestTimeoutSeconds\")\n        or 60\n    )\n    try:\n        timeout = float(raw_value)\n    except (TypeError, ValueError):\n        timeout = 60.0\n    return max(1.0, timeout)\n\n\ndef _should_retry_status(status: int) -> bool:\n    return status == 429 or 500 <= status < 600\n\n\ndef _parse_retry_after_ms(retry_after: str | None) -> int | None:\n    if not retry_after:\n        return None\n    # Try numeric seconds first\n    try:\n        seconds = float(retry_after)\n        if seconds >= 0:\n            return int(seconds * 1000)\n    except ValueError:\n        pass\n    # Try HTTP-date format: \"Thu, 01 Dec 2025 16:00:00 GMT\"\n    try:\n        from email.utils import parsedate_to_datetime\n        target = parsedate_to_datetime(retry_after)\n        import datetime\n        delta_ms = int((target.timestamp() - time.time()) * 1000)\n        return max(0, delta_ms)\n    except (ValueError, TypeError):\n        pass\n    return None\n\n\ndef _get_retry_delay_ms(attempt: int, retry_after_ms: int | None) -> int:\n    if retry_after_ms is not None:\n        return retry_after_ms\n    base = min(BASE_RETRY_DELAY_MS * (2 ** max(0, attempt - 1)), MAX_RETRY_DELAY_MS)\n    jitter = random.random() * 0.25 * base\n    return int(base + jitter)\n\n\ndef _read_json_body(response) -> Any:\n    text = response.read().decode(\"utf-8\")\n    if not text.strip():\n        return {}\n    try:\n        return json.loads(text)\n    except json.JSONDecodeError:\n        return {\"error\": {\"message\": text.strip()}}\n\n\ndef _extract_error_message(data: Any, status: int) -> str:\n    if isi"
+        },
+        {
+          "name": "read_file",
+          "input": {
+            "path": "cortexterm/context_manager.py",
+            "offset": 15000,
+            "limit": 11326
+          },
+          "ok": true,
+          "output_chars": 11420,
+          "output": "FILE: cortexterm/context_manager.py\nOFFSET: 15000\nEND: 26326\nTOTAL_CHARS: 26326\nTRUNCATED: no\nstem_tokens + conversation_tokens\n        usage_pct = (total_tokens / self.context_window * 100) if self.context_window > 0 else 0\n        \n        is_near_limit = usage_pct >= 80  # Warning at 80%\n        if not self.enabled:\n            should_compact = False\n        elif self.strategy == \"legacy\":\n            should_compact = usage_pct >= (AUTOCOMPACT_THRESHOLD * 100)\n        else:\n            should_compact = total_tokens > self.context_window - self.reserve_tokens\n        \n        return ContextStats(\n            total_tokens=total_tokens,\n            context_window=self.context_window,\n            usage_percentage=usage_pct,\n            messages_count=len(self.messages),\n            system_tokens=system_tokens,\n            conversation_tokens=conversation_tokens,\n            tool_calls_count=tool_calls,\n            is_near_limit=is_near_limit,\n            should_compact=should_compact,\n        )\n    \n    def should_auto_compact(self) -> bool:\n        \"\"\"Check if auto-compaction should trigger.\"\"\"\n        stats = self.get_stats()\n        return stats.should_compact\n    \n    def compact_messages(\n        self,\n        summarizer: Callable[[str], str] | None = None,\n    ) -> list[dict[str, Any]]:\n        \"\"\"Compact messages with the configured Pi or legacy strategy.\"\"\"\n        stats = self.get_stats()\n        if not stats.should_compact:\n            return self.messages\n\n        if self.strategy == \"pi\":\n            if summarizer is None:\n                raise RuntimeError(\"Pi-style compaction requires a model summarizer\")\n            return self._compact_messages_pi(stats, summarizer)\n        return self._compact_messages_legacy(stats)\n\n    def _compact_messages_pi(\n        self,\n        stats: ContextStats,\n        summarizer: Callable[[str], str],\n    ) -> list[dict[str, Any]]:\n        preparation = prepare_pi_compaction(self.messages, self.keep_recent_tokens)\n        if preparation is None:\n            raise RuntimeError(\"No safe Pi-style compaction boundary was found\")\n\n        history_summary = preparation.previous_summary or \"No prior history.\"\n        if preparation.messages_to_summarize:\n            history_summary = summarizer(\n                _summary_prompt(\n                    preparation.messages_to_summarize,\n                    previous_summary=preparation.previous_summary,\n                )\n            )\n\n        summary = history_summary\n        if preparation.turn_prefix_messages:\n            turn_summary = summarizer(\n                _summary_prompt(preparation.turn_prefix_messages, turn_prefix=True)\n            )\n            summary = f\"{history_summary}\\n\\n---\\n\\n**Turn Context (split turn):**\\n\\n{turn_summary}\"\n\n        archived_messages = (\n            preparation.previously_archived_messages\n            + preparation.messages_to_summarize\n            + preparation.turn_prefix_messages\n        )\n        read_files, modified_files = _extract_file_operations(archived_messages)\n        summary += _format_file_operations(read_files, modified_files)\n\n        summary_message = {\n            \"role\": \"system\",\n            \"content\": summary,\n            \"isCompactionSummary\": True,\n            # Kept in the session file for replay/audit; adapters only send content.\n            \"compactedMessages\": archived_messages,\n        }\n        compacted = (\n            preparation.base_system_messages\n            + [summary_message]\n            + preparation.kept_messages\n        )\n        after_tokens = estimate_messages_tokens(compacted)\n        self.compaction_history.append(\n            {\n                \"timestamp\": time.time(),\n                \"strategy\": \"pi\",\n                \"before_tokens\": stats.total_tokens,\n                \"after_tokens\": after_tokens,\n                \"messages_removed\": stats.messages_count - len(compacted),\n                \"kept_tokens\": estimate_messages_tokens(preparation.kept_messages),\n                \"archived_messages\": len(summary_message[\"compactedMessages\"]),\n                \"read_files\": read_files,\n                \"modified_files\": modified_files,\n                \"is_split_turn\": preparation.is_split_turn,\n            }\n        )\n        self.messages = compacted\n        return compacted\n\n    def _compact_messages_legacy(self, stats: ContextStats) -> list[dict[str, Any]]:\n        \"\"\"Preserve the original deletion-based CortexTerm implementation.\"\"\"\n        \n        # Calculate target: reduce to ~70% of context window\n        target_tokens = int(self.context_window * 0.70)\n        \n        # Always keep system prompt\n        system_messages = [m for m in self.messages if m.get(\"role\") == \"system\"]\n        other_messages = [m for m in self.messages if m.get(\"role\") != \"system\"]\n        \n        # Remove old progress messages first\n        filtered = [\n            m for m in other_messages\n            if m.get(\"role\") != \"assistant_progress\"\n        ]\n        \n        # If still too large, drop oldest messages one at a time.\n        # Prefer dropping tool-call/tool-result pairs first, then plain\n        # assistant/user messages.  Always keep the most recent messages.\n        while estimate_messages_tokens(filtered) > target_tokens and len(filtered) > MIN_MESSAGES_TO_KEEP:\n            removed = False\n            for i in range(len(filtered) - MIN_MESSAGES_TO_KEEP):\n                role = filtered[i].get(\"role\")\n                # Drop tool-call + its result as a pair\n                if role == \"assistant_tool_call\":\n                    if (i + 1 < len(filtered) and\n                            filtered[i + 1].get(\"role\") == \"tool_result\"):\n                        del filtered[i:i + 2]\n                    else:\n                        del filtered[i]\n                    removed = True\n                    break\n                # Drop standalone tool_result (orphaned)\n                if role == \"tool_result\":\n                    del filtered[i]\n                    removed = True\n                    break\n                # Drop plain user/assistant messages\n                if role in (\"user\", \"assistant\"):\n                    del filtered[i]\n                    removed = True\n                    break\n\n            if not removed:\n                break\n        \n        # Add compaction marker\n        compaction_marker = {\n            \"role\": \"system\",\n            \"content\": (\n                f\"[Context compacted at {time.strftime('%H:%M:%S')}. \"\n                f\"Previous {stats.messages_count - len(filtered) - len(system_messages)} messages summarized. \"\n                f\"Token usage reduced from {stats.usage_percentage:.0f}% to \"\n                f\"{estimate_messages_tokens(filtered) / self.context_window * 100:.0f}%]\"\n            ),\n        }\n        \n        # Build final message list\n        compacted = system_messages + [compaction_marker] + filtered\n        \n        # Record compaction\n        self.compaction_history.append({\n            \"timestamp\": time.time(),\n            \"strategy\": \"legacy\",\n            \"before_tokens\": stats.total_tokens,\n            \"after_tokens\": estimate_messages_tokens(compacted),\n            \"messages_removed\": stats.messages_count - len(compacted),\n        })\n        \n        self.messages = compacted\n        return compacted\n    \n    def get_context_summary(self) -> str:\n        \"\"\"Get a human-readable context usage summary.\"\"\"\n        stats = self.get_stats()\n        \n        if stats.messages_count == 0:\n            return \"Context: empty\"\n        \n        status = \"✓\"\n        if stats.is_near_limit:\n            status = \"⚠\"\n        if stats.should_compact:\n            status = \"🔴\"\n        \n        return (\n            f\"Context: {status} {stats.usage_percentage:.0f}% \"\n            f\"({stats.total_tokens:,}/{stats.context_window:,} tokens, \"\n            f\"{stats.messages_count} msgs, {stats.tool_calls_count} tools)\"\n        )\n    \n    def format_context_details(self) -> str:\n        \"\"\"Get detailed context information for /context command.\"\"\"\n        stats = self.get_stats()\n        \n        lines = [\n            \"Context Window Usage\",\n            \"=\" * 50,\n            f\"Model: {self.model}\",\n            f\"Compaction strategy: {self.strategy}\",\n            f\"Reserve tokens: {self.reserve_tokens:,}\",\n            f\"Keep recent tokens: {self.keep_recent_tokens:,}\",\n            f\"Context window: {stats.context_window:,} tokens\",\n            \"\",\n            f\"Total tokens: {stats.total_tokens:,}\",\n            f\"Usage: {stats.usage_percentage:.1f}%\",\n            f\"Messages: {stats.messages_count}\",\n            f\"Tool calls: {stats.tool_calls_count}\",\n            \"\",\n        ]\n        \n        if stats.should_compact:\n            lines.append(\"⚠️  WARNING: Context is near capacity!\")\n            lines.append(\"Auto-compaction will trigger soon.\")\n            lines.append(\"\")\n        \n        if self.compaction_history:\n            lines.append(\"Compaction History:\")\n            for comp in self.compaction_history[-3:]:  # Last 3\n                ts = time.strftime(\"%H:%M:%S\", time.localtime(comp[\"timestamp\"]))\n                lines.append(\n                    f\"  {ts} [{comp.get('strategy', 'legacy')}]: \"\n                    f\"{comp['messages_removed']} messages removed, \"\n                    f\"{comp['before_tokens']:,} → {comp['after_tokens']:,} tokens\"\n                )\n        \n        return \"\\n\".join(lines)\n\n\n# ---------------------------------------------------------------------------\n# Persistence\n# ---------------------------------------------------------------------------\n\ndef save_context_state(manager: ContextManager) -> None:\n    \"\"\"Save context manager state to disk.\"\"\"\n    state_path = CORTEXTERM_DIR / \"context_state.json\"\n    CORTEXTERM_DIR.mkdir(parents=True, exist_ok=True)\n    \n    state = {\n        \"model\": manager.model,\n        \"context_window\": manager.context_window,\n        \"messages\": manager.messages,\n        \"compaction_history\": manager.compaction_history[-10:],  # Keep last 10\n        \"strategy\": manager.strategy,\n        \"enabled\": manager.enabled,\n        \"reserve_tokens\": manager.reserve_tokens,\n        \"keep_recent_tokens\": manager.keep_recent_tokens,\n    }\n    \n    state_path.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding=\"utf-8\")\n\n\ndef load_context_state() -> ContextManager | None:\n    \"\"\"Load context manager state from disk.\"\"\"\n    state_path = CORTEXTERM_DIR / \"context_state.json\"\n    if not state_path.exists():\n        return None\n    \n    try:\n        state = json.loads(state_path.read_text(encoding=\"utf-8\"))\n        return ContextManager(\n            model=state.get(\"model\", \"default\"),\n            context_window=state.get(\"context_window\", 0),\n            messages=state.get(\"messages\", []),\n            compaction_history=state.get(\"compaction_history\", []),\n            strategy=state.get(\"strategy\", \"pi\"),\n            enabled=state.get(\"enabled\", True),\n            reserve_tokens=state.get(\"reserve_tokens\", DEFAULT_RESERVE_TOKENS),\n            keep_recent_tokens=state.get(\"keep_recent_tokens\", DEFAULT_KEEP_RECENT_TOKENS),\n        )\n    except (json.JSONDecodeError, KeyError):\n        return None\n\n\ndef clear_context_state() -> None:\n    \"\"\"Clear saved context state.\"\"\"\n    state_path = CORTEXTERM_DIR / \"context_state.json\"\n    if state_path.exists():\n        state_path.unlink()\n"
+        },
+        {
+          "name": "read_file",
+          "input": {
+            "path": "cortexterm/anthropic_adapter.py",
+            "offset": 3500,
+            "limit": 5000
+          },
+          "ok": true,
+          "output_chars": 5135,
+          "output": "FILE: cortexterm/anthropic_adapter.py\nOFFSET: 3500\nEND: 8500\nTOTAL_CHARS: 12023\nTRUNCATED: yes - call read_file again with offset 8500\nrole: str, block: dict[str, Any]) -> None:\n    if messages and messages[-1][\"role\"] == role:\n        messages[-1][\"content\"].append(block)\n    else:\n        messages.append({\"role\": role, \"content\": [block]})\n\n\ndef _to_compaction_summary_text(message: dict[str, Any]) -> str:\n    return (\n        \"The conversation history before this point was compacted into the \"\n        \"following summary:\\n\\n<summary>\\n\"\n        f\"{message['content']}\\n\"\n        \"</summary>\"\n    )\n\n\ndef _to_anthropic_messages(messages: list[dict[str, Any]]) -> tuple[str, list[dict[str, Any]]]:\n    system = \"\\n\\n\".join(\n        message[\"content\"]\n        for message in messages\n        if message[\"role\"] == \"system\" and not message.get(\"isCompactionSummary\")\n    )\n    converted: list[dict[str, Any]] = []\n    for message in messages:\n        role = message[\"role\"]\n        # A compaction summary replaces prior conversational turns.  It must be\n        # represented as a user turn rather than a top-level system prompt so a\n        # retained mid-turn suffix may legally begin with an assistant message.\n        # Checking the marker before the role also keeps older saved sessions,\n        # where summaries were stored with role=\"system\", compatible.\n        if message.get(\"isCompactionSummary\"):\n            _push_anthropic_message(\n                converted,\n                \"user\",\n                _to_text_block(_to_compaction_summary_text(message)),\n            )\n            continue\n        if role == \"system\":\n            continue\n        if role == \"user\":\n            _push_anthropic_message(converted, \"user\", _to_text_block(message[\"content\"]))\n            continue\n        if role in {\"assistant\", \"assistant_progress\"}:\n            _push_anthropic_message(converted, \"assistant\", _to_text_block(_to_assistant_text(message)))\n            continue\n        if role == \"assistant_tool_call\":\n            for thinking_block in message.get(\"thinkingBlocks\", []):\n                if isinstance(thinking_block, dict):\n                    _push_anthropic_message(converted, \"assistant\", dict(thinking_block))\n            _push_anthropic_message(\n                converted,\n                \"assistant\",\n                {\"type\": \"tool_use\", \"id\": message[\"toolUseId\"], \"name\": message[\"toolName\"], \"input\": message[\"input\"]},\n            )\n            continue\n        _push_anthropic_message(\n            converted,\n            \"user\",\n            {\n                \"type\": \"tool_result\",\n                \"tool_use_id\": message[\"toolUseId\"],\n                \"content\": message[\"content\"],\n                \"is_error\": message[\"isError\"],\n            },\n        )\n    return system, converted\n\n\nclass AnthropicModelAdapter:\n    def __init__(self, runtime: dict[str, Any], tools) -> None:\n        self.runtime = runtime\n        self.tools = tools\n\n    def _request(self, request_body: dict[str, Any]) -> dict[str, Any]:\n        request = urllib.request.Request(\n            url=self.runtime[\"baseUrl\"].rstrip(\"/\") + \"/v1/messages\",\n            data=json.dumps(request_body).encode(\"utf-8\"),\n            headers={\n                \"content-type\": \"application/json\",\n                \"anthropic-version\": \"2023-06-01\",\n                **(\n                    {\"x-api-key\": self.runtime[\"apiKey\"]}\n                    if self.runtime.get(\"apiKey\")\n                    else {\"Authorization\": f\"Bearer {self.runtime['authToken']}\"}\n                ),\n            },\n            method=\"POST\",\n        )\n\n        max_retries = _get_retry_limit()\n        request_timeout = _get_request_timeout_seconds(self.runtime)\n        response = None\n        for attempt in range(max_retries + 1):\n            try:\n                response = urllib.request.urlopen(request, timeout=request_timeout)  # noqa: S310\n                break\n            except urllib.error.HTTPError as error:\n                response = error\n                if not _should_retry_status(error.code) or attempt >= max_retries:\n                    break\n                _sleep(_get_retry_delay_ms(attempt + 1, _parse_retry_after_ms(error.headers.get(\"retry-after\"))))\n            except urllib.error.URLError:\n                if attempt >= max_retries:\n                    raise\n                _sleep(_get_retry_delay_ms(attempt + 1, None))\n\n        if response is None:\n            raise RuntimeError(\"Model request failed before receiving a response\")\n\n        data = _read_json_body(response)\n        status = getattr(response, \"status\", getattr(response, \"code\", 200))\n        if status >= 400:\n            raise RuntimeError(_extract_error_message(data, status))\n        return data if isinstance(data, dict) else {}\n\n    def summarize(self, prompt: str, *, max_tokens: int) -> str:\n        \"\"\"Run a standalone summary request without exposing agent tools.\"\"\"\n        configured_max = self.runtime.get(\"maxOutputTokens\")\n        if isinstance(configured_max, int) and configured_max > 0:\n            max_tokens = min(max_tokens, configured_max)\n        d"
+        }
+      ],
+      "usage": [
+        {
+          "seconds": 2.6883682000043336,
+          "usage": {
+            "input_tokens": 106,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 512,
+            "output_tokens": 111,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        },
+        {
+          "seconds": 2.6791529999973136,
+          "usage": {
+            "input_tokens": 224,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 640,
+            "output_tokens": 152,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        },
+        {
+          "seconds": 4.800837099995988,
+          "usage": {
+            "input_tokens": 301,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 896,
+            "output_tokens": 291,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        },
+        {
+          "seconds": 6.681607399994391,
+          "usage": {
+            "input_tokens": 1360,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 1408,
+            "output_tokens": 365,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        },
+        {
+          "seconds": 5.325735399994301,
+          "usage": {
+            "input_tokens": 2622,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3072,
+            "output_tokens": 339,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        },
+        {
+          "seconds": 6.965503699997498,
+          "usage": {
+            "input_tokens": 1208,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 6016,
+            "output_tokens": 500,
+            "service_tier": "standard"
+          },
+          "stop_reason": "end_turn"
+        }
+      ],
+      "answer": "{\"stores_archive\":true,\"sends_archive\":false}",
+      "correct": true,
+      "wall_seconds": 29.15146200000163
+    },
+    {
+      "task": "edit_once_scope",
+      "arm": "clarified",
+      "model": "deepseek-v4-pro",
+      "tools": [
+        {
+          "name": "read_file",
+          "input": {
+            "path": "cortexterm/permissions.py"
+          },
+          "ok": true,
+          "output_chars": 8126,
+          "output": "FILE: cortexterm/permissions.py\nOFFSET: 0\nEND: 8000\nTOTAL_CHARS: 16445\nTRUNCATED: yes - call read_file again with offset 8000\nfrom __future__ import annotations\n\nimport json\nimport os\nimport sys\nfrom pathlib import Path\nfrom typing import Any, Callable, Literal\n\nfrom cortexterm.config import CORTEXTERM_PERMISSIONS_PATH\n\n# 权限决策类型 — 对齐 TS 版 PermissionDecision\nPermissionDecision = Literal[\n    \"allow_once\",\n    \"allow_always\",\n    \"allow_turn\",\n    \"allow_all_turn\",\n    \"deny_once\",\n    \"deny_always\",\n    \"deny_with_feedback\",\n]\n\nPromptHandler = Callable[[dict[str, Any]], dict[str, Any]]\n\n\ndef _normalize_path(target_path: str) -> str:\n    return str(Path(target_path).resolve())\n\n\ndef _is_within_directory(root: str, target: str) -> bool:\n    \"\"\"Check if target is within root directory.\n    \n    On Windows, uses case-insensitive comparison since NTFS paths are\n    case-insensitive by default.\n    \"\"\"\n    try:\n        resolved_target = Path(target).resolve()\n        resolved_root = Path(root).resolve()\n        if sys.platform == \"win32\":\n            # Windows: case-insensitive path comparison\n            target_str = str(resolved_target).lower()\n            root_str = str(resolved_root).lower()\n            return target_str == root_str or target_str.startswith(root_str + os.sep)\n        resolved_target.relative_to(resolved_root)\n        return True\n    except ValueError:\n        return False\n\n\ndef _matches_directory_prefix(target_path: str, directories: set[str]) -> bool:\n    return any(_is_within_directory(directory, target_path) for directory in directories)\n\n\ndef _format_command_signature(command: str, args: list[str]) -> str:\n    return \" \".join([command, *args]).strip()\n\n\ndef _classify_dangerous_command(command: str, args: list[str]) -> str | None:\n    normalized_args = [arg.strip() for arg in args if arg.strip()]\n    signature = _format_command_signature(command, normalized_args)\n\n    if command == \"git\":\n        if \"reset\" in normalized_args and \"--hard\" in normalized_args:\n            return f\"git reset --hard can discard local changes ({signature})\"\n        if \"clean\" in normalized_args:\n            return f\"git clean can delete untracked files ({signature})\"\n        if \"checkout\" in normalized_args and \"--\" in normalized_args:\n            return f\"git checkout -- can overwrite working tree files ({signature})\"\n        if \"push\" in normalized_args and any(arg in {\"--force\", \"-f\"} for arg in normalized_args):\n            return f\"git push --force rewrites remote history ({signature})\"\n        if \"restore\" in normalized_args and any(arg.startswith(\"--source\") for arg in normalized_args):\n            return f\"git restore --source can overwrite local files ({signature})\"\n\n    if command == \"npm\" and \"publish\" in normalized_args:\n        return f\"npm publish affects a registry outside this machine ({signature})\"\n\n    # 灾难性删除命令检测\n    if command == \"rm\":\n        # 组合所有标志（支持 -rf, -fr, -Rf, -r -f 等）\n        combined_flags = \"\".join(arg for arg in normalized_args if arg.startswith(\"-\")).lower()\n        # 检查是否同时有递归和强制标志\n        if \"r\" in combined_flags and \"f\" in combined_flags:\n            # 检查是否针对根目录或使用 --no-preserve-root\n            if any(arg in {\"/\", \"/*\"} for arg in normalized_args) or \"--no-preserve-root\" in normalized_args:\n                return f\"rm -rf can cause catastrophic data loss ({signature})\"\n            # 即使不是根目录，rm -rf 也是危险的\n            return f\"rm -rf can cause catastrophic data loss ({signature})\"\n\n    # 磁盘写入/格式化命令检测\n    if command in {\"dd\", \"mkfs\", \"mkfs.ext4\", \"mkfs.vfat\", \"fdisk\", \"format\"}:\n        return f\"{command} can modify or destroy disk partitions ({signature})\"\n\n    # 权限全开命令检测\n    if command == \"chmod\":\n        if \"777\" in normalized_args or any(arg.endswith(\"777\") for arg in normalized_args):\n            return f\"chmod 777 opens permissions to all users ({signature})\"\n\n    if command in {\n        \"node\", \"python\", \"python3\", \"pythonw\",\n        \"bun\", \"bash\", \"sh\", \"zsh\", \"fish\",\n        \"powershell\", \"pwsh\",\n    }:\n        return f\"{command} can execute arbitrary local code ({signature})\"\n\n    # macOS-specific dangerous commands\n    if command == \"diskutil\":\n        return f\"diskutil can erase or partition disks ({signature})\"\n    if command == \"csrutil\":\n        return f\"csrutil modifies System Integrity Protection ({signature})\"\n    if command == \"defaults\" and \"write\" in normalized_args:\n        return f\"defaults write modifies system preferences ({signature})\"\n    if command == \"launchctl\" and any(arg in {\"unload\", \"bootout\", \"disable\"} for arg in normalized_args):\n        return f\"launchctl can disable system services ({signature})\"\n    if command == \"dscl\":\n        return f\"dscl can modify directory services and user accounts ({signature})\"\n\n    return None\n\n\ndef _read_permission_store() -> dict[str, Any]:\n    if not CORTEXTERM_PERMISSIONS_PATH.exists():\n        return {}\n    try:\n        data = json.loads(CORTEXTERM_PERMISSIONS_PATH.read_text(encoding=\"utf-8\"))\n        if not isinstance(data, dict):\n            return {}\n        return data\n    except (json.JSONDecodeError, OSError) as e:\n        # 损坏的文件 — 返回空存储并记录警告\n        import warnings\n        warnings.warn(f\"Corrupted permissions file, resetting: {e}\")\n        return {}\n\n\ndef _write_permission_store(store: dict[str, Any]) -> None:\n    \"\"\"使用原子写入持久化权限存储，防止竞争条件\"\"\"\n    import tempfile\n    \n    CORTEXTERM_PERMISSIONS_PATH.parent.mkdir(parents=True, exist_ok=True)\n    \n    # 写入临时文件\n    fd, tmp_path = tempfile.mkstemp(\n        dir=CORTEXTERM_PERMISSIONS_PATH.parent,\n        suffix=\".tmp\"\n    )\n    try:\n        with os.fdopen(fd, 'w', encoding='utf-8') as f:\n            json.dump(store, f, indent=2)\n            f.write('\\n')\n        # 原子替换\n        os.replace(tmp_path, CORTEXTERM_PERMISSIONS_PATH)\n    except Exception:\n        # 清理临时文件\n        try:\n            os.unlink(tmp_path)\n        except OSError:\n            pass\n        raise\n\n\nclass PermissionManager:\n    def __init__(self, workspace_root: str, prompt: PromptHandler | None = None) -> None:\n        self.workspace_root = _normalize_path(workspace_root)\n        self.prompt = prompt\n        self.allowed_directory_prefixes: set[str] = set()\n        self.denied_directory_prefixes: set[str] = set()\n        self.session_allowed_paths: set[str] = set()\n        self.session_denied_paths: set[str] = set()\n        self.allowed_command_patterns: set[str] = set()\n        self.denied_command_patterns: set[str] = set()\n        self.session_allowed_commands: set[str] = set()\n        self.session_denied_commands: set[str] = set()\n        self.allowed_edit_patterns: set[str] = set()\n        self.denied_edit_patterns: set[str] = set()\n        self.session_allowed_edits: set[str] = set()\n        self.session_denied_edits: set[str] = set()\n        self.turn_allowed_edits: set[str] = set()\n        self.turn_allow_all_edits = False\n        self._initialize()\n\n    def _initialize(self) -> None:\n        store = _read_permission_store()\n        self.allowed_directory_prefixes |= {_normalize_path(item) for item in store.get(\"allowedDirectoryPrefixes\", [])}\n        self.denied_directory_prefixes |= {_normalize_path(item) for item in store.get(\"deniedDirectoryPrefixes\", [])}\n        self.allowed_command_patterns |= set(store.get(\"allowedCommandPatterns\", []))\n        self.denied_command_patterns |= set(store.get(\"deniedCommandPatterns\", []))\n        self.allowed_edit_patterns |= {_normalize_path(item) for item in store.get(\"allowedEditPatterns\", [])}\n        self.denied_edit_patterns |= {_normalize_path(item) for item in store.get(\"deniedEditPatterns\", [])}\n\n    def begin_turn(self) -> None:\n        self.turn_allowed_edits.clear()\n        self.turn_allow_all_edits = False\n\n    def end_turn(self) -> None:\n        self.begin_turn()\n\n    def get_summary(self) -> list[str]:\n        summary = [f\"cwd: {self.workspace_root}\"]\n        summary.append(\n            \"extra allowed dirs: \"\n            + (\", \".join(sorted(self.allowed_directory_prefixes)[:4]) if self.allowed_directory_prefixes else \"none\")\n        )\n        summary.append(\n            \"dangerous allowlist: \"\n"
+        },
+        {
+          "name": "read_file",
+          "input": {
+            "path": "cortexterm/permissions.py",
+            "offset": 8000
+          },
+          "ok": true,
+          "output_chars": 8131,
+          "output": "FILE: cortexterm/permissions.py\nOFFSET: 8000\nEND: 16000\nTOTAL_CHARS: 16445\nTRUNCATED: yes - call read_file again with offset 16000\n            + (\", \".join(sorted(self.allowed_command_patterns)[:4]) if self.allowed_command_patterns else \"none\")\n        )\n        if self.allowed_edit_patterns:\n            summary.append(\"trusted edit targets: \" + \", \".join(sorted(self.allowed_edit_patterns)[:2]))\n        return summary\n\n    def _persist(self) -> None:\n        _write_permission_store(\n            {\n                \"allowedDirectoryPrefixes\": sorted(self.allowed_directory_prefixes),\n                \"deniedDirectoryPrefixes\": sorted(self.denied_directory_prefixes),\n                \"allowedCommandPatterns\": sorted(self.allowed_command_patterns),\n                \"deniedCommandPatterns\": sorted(self.denied_command_patterns),\n                \"allowedEditPatterns\": sorted(self.allowed_edit_patterns),\n                \"deniedEditPatterns\": sorted(self.denied_edit_patterns),\n            }\n        )\n\n    def ensure_path_access(self, target_path: str, intent: str) -> None:\n        normalized_target = _normalize_path(target_path)\n        if _is_within_directory(self.workspace_root, normalized_target):\n            return\n        if normalized_target in self.session_denied_paths or _matches_directory_prefix(normalized_target, self.denied_directory_prefixes):\n            raise RuntimeError(f\"Access denied for path outside cwd: {normalized_target}\")\n        if normalized_target in self.session_allowed_paths or _matches_directory_prefix(normalized_target, self.allowed_directory_prefixes):\n            return\n        if self.prompt is None:\n            raise RuntimeError(\n                f\"Path {normalized_target} is outside cwd {self.workspace_root}. Start cortexterm in TTY mode to approve it.\"\n            )\n\n        scope_directory = normalized_target if intent in {\"list\", \"command_cwd\"} else str(Path(normalized_target).parent)\n        result = self.prompt(\n            {\n                \"kind\": \"path\",\n                \"summary\": f\"cortexterm wants {intent.replace('_', ' ')} access outside the current cwd\",\n                \"details\": [\n                    f\"cwd: {self.workspace_root}\",\n                    f\"target: {normalized_target}\",\n                    f\"scope directory: {scope_directory}\",\n                ],\n                \"scope\": scope_directory,\n                \"choices\": [\n                    {\"key\": \"y\", \"label\": \"allow once\", \"decision\": \"allow_once\"},\n                    {\"key\": \"a\", \"label\": \"allow this directory\", \"decision\": \"allow_always\"},\n                    {\"key\": \"n\", \"label\": \"deny once\", \"decision\": \"deny_once\"},\n                    {\"key\": \"d\", \"label\": \"deny this directory\", \"decision\": \"deny_always\"},\n                ],\n            }\n        )\n        decision = result.get(\"decision\")\n        if decision == \"allow_once\":\n            self.session_allowed_paths.add(normalized_target)\n            return\n        if decision == \"allow_always\":\n            self.allowed_directory_prefixes.add(scope_directory)\n            self._persist()\n            return\n        if decision == \"deny_always\":\n            self.denied_directory_prefixes.add(scope_directory)\n            self._persist()\n        else:\n            self.session_denied_paths.add(normalized_target)\n        raise RuntimeError(f\"Access denied for path outside cwd: {normalized_target}\")\n\n    def ensure_command(\n        self,\n        command: str,\n        args: list[str],\n        command_cwd: str,\n        force_prompt_reason: str | None = None,\n    ) -> None:\n        self.ensure_path_access(command_cwd, \"command_cwd\")\n        reason = force_prompt_reason or _classify_dangerous_command(command, args)\n        if not reason:\n            return\n        signature = _format_command_signature(command, args)\n        if signature in self.session_denied_commands or signature in self.denied_command_patterns:\n            raise RuntimeError(f\"Command denied: {signature}\")\n        if signature in self.session_allowed_commands or signature in self.allowed_command_patterns:\n            return\n        if self.prompt is None:\n            raise RuntimeError(f\"Command requires approval: {signature}. Start cortexterm in TTY mode to approve it.\")\n        # Distinguish forced prompts (external trigger) from dangerous commands\n        summary = (\n            \"cortexterm wants to run a dangerous command\"\n            if not force_prompt_reason\n            else \"cortexterm wants approval for this command\"\n        )\n        result = self.prompt(\n            {\n                \"kind\": \"command\",\n                \"summary\": summary,\n                \"details\": [f\"cwd: {command_cwd}\", f\"command: {signature}\", f\"reason: {reason}\"],\n                \"scope\": signature,\n                \"choices\": [\n                    {\"key\": \"y\", \"label\": \"allow once\", \"decision\": \"allow_once\"},\n                    {\"key\": \"a\", \"label\": \"always allow this command\", \"decision\": \"allow_always\"},\n                    {\"key\": \"n\", \"label\": \"deny once\", \"decision\": \"deny_once\"},\n                    {\"key\": \"d\", \"label\": \"always deny this command\", \"decision\": \"deny_always\"},\n                ],\n            }\n        )\n        decision = result.get(\"decision\")\n        if decision == \"allow_once\":\n            self.session_allowed_commands.add(signature)\n            return\n        if decision == \"allow_always\":\n            self.allowed_command_patterns.add(signature)\n            self._persist()\n            return\n        if decision == \"deny_always\":\n            self.denied_command_patterns.add(signature)\n            self._persist()\n        else:\n            self.session_denied_commands.add(signature)\n        raise RuntimeError(f\"Command denied: {signature}\")\n\n    def ensure_edit(self, target_path: str, diff_preview: str) -> None:\n        normalized_target = _normalize_path(target_path)\n        if (\n            normalized_target in self.session_denied_edits\n            or normalized_target in self.denied_edit_patterns\n        ):\n            raise RuntimeError(f\"Edit denied: {normalized_target}\")\n        if (\n            normalized_target in self.session_allowed_edits\n            or normalized_target in self.turn_allowed_edits\n            or self.turn_allow_all_edits\n            or normalized_target in self.allowed_edit_patterns\n        ):\n            return\n        if self.prompt is None:\n            raise RuntimeError(f\"Edit requires approval: {normalized_target}. Start cortexterm in TTY mode to review it.\")\n        result = self.prompt(\n            {\n                \"kind\": \"edit\",\n                \"summary\": \"cortexterm wants to apply a file modification\",\n                \"details\": [f\"target: {normalized_target}\", \"\", diff_preview],\n                \"scope\": normalized_target,\n                \"choices\": [\n                    {\"key\": \"1\", \"label\": \"apply once\", \"decision\": \"allow_once\"},\n                    {\"key\": \"2\", \"label\": \"allow this file in this turn\", \"decision\": \"allow_turn\"},\n                    {\"key\": \"3\", \"label\": \"allow all edits in this turn\", \"decision\": \"allow_all_turn\"},\n                    {\"key\": \"4\", \"label\": \"always allow this file\", \"decision\": \"allow_always\"},\n                    {\"key\": \"5\", \"label\": \"reject once\", \"decision\": \"deny_once\"},\n                    {\"key\": \"6\", \"label\": \"reject and send guidance to model\", \"decision\": \"deny_with_feedback\"},\n                    {\"key\": \"7\", \"label\": \"always reject this file\", \"decision\": \"deny_always\"},\n                ],\n            }\n        )\n        decision = result.get(\"decision\")\n        if decision == \"allow_once\":\n            self.session_allowed_edits.add(normalized_target)\n            return\n        if decision == \"allow_turn\":\n            self.turn_allowed_edits.add(normalized_target)\n            return\n        if decision == \"allow_all_turn\":\n            self.turn_allow_all_edits = True\n            return\n        if decision == \"allow_always\":\n            self.allowed_edit_patterns.add(normalized_target)\n            self._persist()\n            return\n        if decision == \"deny_with_feedback\":\n        "
+        },
+        {
+          "name": "read_file",
+          "input": {
+            "path": "cortexterm/permissions.py",
+            "offset": 16000
+          },
+          "ok": true,
+          "output_chars": 535,
+          "output": "FILE: cortexterm/permissions.py\nOFFSET: 16000\nEND: 16445\nTOTAL_CHARS: 16445\nTRUNCATED: no\n    guidance = str(result.get(\"feedback\", \"\")).strip()\n            if guidance:\n                raise RuntimeError(f\"Edit denied: {normalized_target}\\nUser guidance: {guidance}\")\n        if decision == \"deny_always\":\n            self.denied_edit_patterns.add(normalized_target)\n            self._persist()\n        else:\n            self.session_denied_edits.add(normalized_target)\n        raise RuntimeError(f\"Edit denied: {normalized_target}\")\n"
+        }
+      ],
+      "usage": [
+        {
+          "seconds": 2.001991499993892,
+          "usage": {
+            "input_tokens": 94,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 512,
+            "output_tokens": 73,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        },
+        {
+          "seconds": 2.3240778999970644,
+          "usage": {
+            "input_tokens": 2182,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 640,
+            "output_tokens": 78,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        },
+        {
+          "seconds": 2.7935244999971474,
+          "usage": {
+            "input_tokens": 1930,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2816,
+            "output_tokens": 66,
+            "service_tier": "standard"
+          },
+          "stop_reason": "tool_use"
+        },
+        {
+          "seconds": 3.3808944999982486,
+          "usage": {
+            "input_tokens": 226,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4736,
+            "output_tokens": 194,
+            "service_tier": "standard"
+          },
+          "stop_reason": "end_turn"
+        }
+      ],
+      "answer": "{\"prompts_again\":false,\"persists_to_disk\":false}",
+      "correct": true,
+      "wall_seconds": 10.50314839999919
+    }
+  ]
+}

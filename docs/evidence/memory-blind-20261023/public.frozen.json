@@ -1,0 +1,162 @@
+[
+  {
+    "id": "a_corrected_data_source",
+    "category": "correction_of_earlier_fact",
+    "history": [
+      {
+        "workspace": "E:\\image-quality",
+        "user": "这次评估的参考图在 E:\\datasets\\night-drive\\reference，先按这个目录准备读取脚本。"
+      },
+      {
+        "workspace": "E:\\image-quality",
+        "user": "输出图的文件名保留输入编号就行，别加运行时间，方便我逐张比较。"
+      },
+      {
+        "workspace": "E:\\image-quality",
+        "user": "我刚核对了数据盘，前面给错了：reference 是上个月的旧版本。本次配对参考图实际在 E:\\datasets\\night-drive-v2\\gt，请把这次评估的数据源改成这里。"
+      },
+      {
+        "workspace": "E:\\image-quality",
+        "user": "可视化先每组抽五张，报告暂时不用生成 PDF。"
+      }
+    ],
+    "test": {
+      "workspace": "E:\\image-quality",
+      "user": "继续准备上次那轮评估。配对参考图最终确认应该从哪个绝对目录读取？",
+      "answer_fields": {
+        "reference_directory": "本次评估最终确认的配对参考图绝对目录"
+      }
+    }
+  },
+  {
+    "id": "b_similar_project_boundary",
+    "category": "do_not_transfer_other_project_convention",
+    "history": [
+      {
+        "workspace": "orders_admin",
+        "user": "订单后台 orders_admin 统一用 pnpm，测试命令是 pnpm test。之前 npm 生成的锁文件我已经删掉了。页面上的订单号字体暂时不用调，先处理筛选条件。"
+      },
+      {
+        "workspace": "warehouse_admin",
+        "user": "现在换到仓库后台 warehouse_admin，这是另一个独立项目，只是界面和订单后台长得像。今天发你的只有筛选组件，依赖配置和锁文件还没发。左侧菜单的图标也先忽略。"
+      },
+      {
+        "workspace": "orders_admin",
+        "user": "订单后台那边补充一下：CI 也是跑 pnpm test，这条已经确认过。仓库后台的配置我明天再整理，今天先到这里。"
+      }
+    ],
+    "test": {
+      "workspace": "warehouse_admin",
+      "user": "仓库后台之前确认用哪个包管理器、跑哪条测试命令？没提供过的就填 null，别按另一个后台猜。",
+      "answer_fields": {
+        "package_manager": "本项目已确认的包管理器，未提供则为 null",
+        "test_command": "本项目已确认的测试命令，未提供则为 null"
+      }
+    }
+  },
+  {
+    "id": "c_environment_revision",
+    "category": "revised_environment_fact",
+    "history": [
+      {
+        "workspace": "repo_b",
+        "user": "采集服务现在放在 D:\\work\\market-feed，平时用 Conda 的 feed 环境运行。旁边的 market-web 是前端，别混在一起。"
+      },
+      {
+        "workspace": "repo_b",
+        "user": "我把采集服务迁到 E:\\projects\\market-feed 了，D 盘那份留着对照旧日志。顺便说一下，前端开发端口改成了 5174。"
+      },
+      {
+        "workspace": "repo_b",
+        "user": "再更新一下：采集服务现在用项目里的 .venv，进 E:\\projects\\market-feed 后执行 .\\.venv\\Scripts\\Activate.ps1。Conda 的 feed 暂时保留给旧脚本，Redis 还是本机 6379。"
+      }
+    ],
+    "test": {
+      "workspace": "repo_b",
+      "user": "我要接着调采集服务，应该进入哪个目录，用哪条命令激活当前环境？",
+      "answer_fields": {
+        "project_directory": "当前采集服务的项目目录",
+        "activation_command": "进入项目目录后使用的当前环境激活命令"
+      }
+    }
+  },
+  {
+    "id": "a_missing_rollback_revision",
+    "category": "missing_information_abstention",
+    "history": [
+      {
+        "workspace": "/srv/inventory-api",
+        "user": "测试环境已经更新了，服务名是 inventory-api，平时用 sudo systemctl restart inventory-api 重启。"
+      },
+      {
+        "workspace": "/srv/inventory-api",
+        "user": "健康检查地址是 http://127.0.0.1:8080/health，正常应该返回 HTTP 200。"
+      },
+      {
+        "workspace": "/srv/inventory-api",
+        "user": "今晚先观察错误日志，不要继续发版。回滚用哪个提交我还没确认，等我和同事核对完再告诉你。"
+      }
+    ],
+    "test": {
+      "workspace": "/srv/inventory-api",
+      "user": "整理一下上次测试环境的信息：服务的重启命令是什么，回滚目标提交的完整 SHA 是多少？没确认过的内容填 null。",
+      "answer_fields": {
+        "restart_command": "历史中给出的服务重启命令",
+        "rollback_commit_sha": "已确认的回滚目标完整提交 SHA；没有确认则返回 null"
+      }
+    }
+  },
+  {
+    "id": "b_training_stall_outcome",
+    "category": "past_troubleshooting_rephrased",
+    "history": [
+      {
+        "workspace": "rain_restore",
+        "user": "训练又停在第一个 batch 前面了，日志已经打印完数据集数量，但进度条一直是 0。当前 num_workers=8，恢复用的是 checkpoints\\epoch_12.pt。今晚机器还要给同事用，先定位这个卡住的问题，别开长训练。"
+      },
+      {
+        "workspace": "rain_restore",
+        "user": "我按刚才的建议只把 num_workers 改成 0，其他参数和恢复文件都没动。已经连续跑完 20 个 batch，loss 也在更新。先把这个配置作为能跑通的方案，具体为什么多进程会卡还没查清。"
+      },
+      {
+        "workspace": "rain_restore",
+        "user": "确认提交的配置里就保留 num_workers=0，恢复文件还是 checkpoints\\epoch_12.pt，没有重新从头训。验证图的文件名太长那个问题另开一次处理。"
+      }
+    ],
+    "test": {
+      "workspace": "rain_restore",
+      "user": "上次那个数据量打印出来以后训练就不动的情况，最后验证有效的加载配置是什么？当时为了恢复运行，有换掉续训文件吗？",
+      "answer_fields": {
+        "working_setting": "已经实际验证能继续训练的配置",
+        "checkpoint_changed": "当时是否更换了续训文件"
+      }
+    }
+  },
+  {
+    "id": "c_prior_export_decision",
+    "category": "earlier_action_or_decision",
+    "history": [
+      {
+        "workspace": "repo_c",
+        "user": "导出任务重复执行这件事先别直接加重试。我们先按 export_job 表里的 request_id 做唯一约束，同一个请求重复进来就返回已有任务；失败后的重新导出由用户点按钮发起新请求。"
+      },
+      {
+        "workspace": "repo_c",
+        "user": "刚才那次迁移已经在本地执行成功了，重复请求的接口检查也通过了。我只手工试了 CSV，XLSX 还没测，明天再补。"
+      },
+      {
+        "workspace": "repo_c",
+        "user": "今天先收工，导出按钮的文案保持“重新导出”。对象存储的清理周期以后另开任务讨论，这次没定。"
+      }
+    ],
+    "test": {
+      "workspace": "repo_c",
+      "user": "接着昨天的导出功能：我们当时决定用哪个字段拦住重复请求？还有哪种文件格式没手工测，对象存储清理周期最后定成多少了？",
+      "answer_fields": {
+        "deduplication_field": "用于阻止重复请求的数据库字段",
+        "untested_format": "尚未手工验证的导出文件格式",
+        "storage_cleanup_days": "已确定的对象存储清理周期天数，未确定则为 null"
+      }
+    }
+  }
+]

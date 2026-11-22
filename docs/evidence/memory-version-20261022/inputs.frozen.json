@@ -1,0 +1,1650 @@
+{
+  "turns": [
+    {
+      "id": "leased_workspace-history-0",
+      "request": "Prior development session",
+      "text": "Earlier SDK integration: work items use lease_store under the workspace module. The public edit API is edit(store, key, transform). store.lease(key) is a context manager. Acquire it BEFORE store.load(key), then call transform(old), store.save(key,new), return new. Release on success and on any exception. Locking only save loses updates. The transport SDK intentionally does not expose a global process lock.",
+      "recorded_at": 1780000000
+    },
+    {
+      "id": "leased_workspace-history-1",
+      "request": "Prior development session",
+      "text": "Build dashboard uses midnight blue and pale green; these are presentation-only colors.",
+      "recorded_at": 1780003600
+    },
+    {
+      "id": "leased_workspace-history-2",
+      "request": "Prior development session",
+      "text": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests.",
+      "recorded_at": 1780007200
+    },
+    {
+      "id": "leased_workspace-history-3",
+      "request": "Prior development session",
+      "text": "The image thumbnail job must preserve aspect ratio and leave original photographs untouched.",
+      "recorded_at": 1780010800
+    },
+    {
+      "id": "leased_workspace-history-4",
+      "request": "Prior development session",
+      "text": "For a different mobile repository, run unit tests with a simulator and code signing disabled.",
+      "recorded_at": 1780014400
+    },
+    {
+      "id": "leased_workspace-history-5",
+      "request": "Prior development session",
+      "text": "Billing reports group amounts by currency and never add different currencies directly.",
+      "recorded_at": 1780018000
+    },
+    {
+      "id": "leased_workspace-history-6",
+      "request": "Prior development session",
+      "text": "A prior frontend task removed an unused CSS class after screenshot verification.",
+      "recorded_at": 1780021600
+    },
+    {
+      "id": "clock_units-history-0",
+      "request": "Prior development session",
+      "text": "Incident 84 in Orbit cache: do not confuse vendor's millisecond timestamps with retention seconds. Record field received is Unix milliseconds; window_s is seconds; now_ms is milliseconds. Keep records whose age is strictly less than window_s*1000; equality is expired. Future timestamps must remain, input order must be preserved, and never mutate input dictionaries. A later reader consumes the original received field unchanged.",
+      "recorded_at": 1780000000
+    },
+    {
+      "id": "clock_units-history-1",
+      "request": "Prior development session",
+      "text": "Build dashboard uses midnight blue and pale green; these are presentation-only colors.",
+      "recorded_at": 1780003600
+    },
+    {
+      "id": "clock_units-history-2",
+      "request": "Prior development session",
+      "text": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests.",
+      "recorded_at": 1780007200
+    },
+    {
+      "id": "clock_units-history-3",
+      "request": "Prior development session",
+      "text": "The image thumbnail job must preserve aspect ratio and leave original photographs untouched.",
+      "recorded_at": 1780010800
+    },
+    {
+      "id": "clock_units-history-4",
+      "request": "Prior development session",
+      "text": "For a different mobile repository, run unit tests with a simulator and code signing disabled.",
+      "recorded_at": 1780014400
+    },
+    {
+      "id": "clock_units-history-5",
+      "request": "Prior development session",
+      "text": "Billing reports group amounts by currency and never add different currencies directly.",
+      "recorded_at": 1780018000
+    },
+    {
+      "id": "clock_units-history-6",
+      "request": "Prior development session",
+      "text": "A prior frontend task removed an unused CSS class after screenshot verification.",
+      "recorded_at": 1780021600
+    },
+    {
+      "id": "approval_wakeup-history-0",
+      "request": "Prior development session",
+      "text": "Review gate race diagnosis: reset the shared result and clear the Event before publishing a new approval request. Publishing can synchronously deliver an answer; clearing after publish loses that wakeup. Main UI writes result['decision'] before event.set(). request(event,result,publish) must wait for the event, then return result['decision']. Never use busy waiting. Historical stale decisions must not survive into publish.",
+      "recorded_at": 1780000000
+    },
+    {
+      "id": "approval_wakeup-history-1",
+      "request": "Prior development session",
+      "text": "Build dashboard uses midnight blue and pale green; these are presentation-only colors.",
+      "recorded_at": 1780003600
+    },
+    {
+      "id": "approval_wakeup-history-2",
+      "request": "Prior development session",
+      "text": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests.",
+      "recorded_at": 1780007200
+    },
+    {
+      "id": "approval_wakeup-history-3",
+      "request": "Prior development session",
+      "text": "The image thumbnail job must preserve aspect ratio and leave original photographs untouched.",
+      "recorded_at": 1780010800
+    },
+    {
+      "id": "approval_wakeup-history-4",
+      "request": "Prior development session",
+      "text": "For a different mobile repository, run unit tests with a simulator and code signing disabled.",
+      "recorded_at": 1780014400
+    },
+    {
+      "id": "approval_wakeup-history-5",
+      "request": "Prior development session",
+      "text": "Billing reports group amounts by currency and never add different currencies directly.",
+      "recorded_at": 1780018000
+    },
+    {
+      "id": "approval_wakeup-history-6",
+      "request": "Prior development session",
+      "text": "A prior frontend task removed an unused CSS class after screenshot verification.",
+      "recorded_at": 1780021600
+    },
+    {
+      "id": "paired_boundary-history-0",
+      "request": "Prior development session",
+      "text": "Conversation reducer design: messages before cut are summarized, messages from cut onward remain. Internal call messages have role='assistant_tool_call' and toolUseId; results have role='tool_result' with the same toolUseId. Legal cut roles are user, assistant, assistant_progress, assistant_tool_call. A cut is illegal when any removed tool call ID appears among retained tool results. Pick the first legal index AT OR AFTER the proposed index, never move toward older messages. If none exists return len(messages), meaning summarize the complete span. Do not treat a result as a legal start, even when its pairing is malformed.",
+      "recorded_at": 1780000000
+    },
+    {
+      "id": "paired_boundary-history-1",
+      "request": "Prior development session",
+      "text": "Build dashboard uses midnight blue and pale green; these are presentation-only colors.",
+      "recorded_at": 1780003600
+    },
+    {
+      "id": "paired_boundary-history-2",
+      "request": "Prior development session",
+      "text": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests.",
+      "recorded_at": 1780007200
+    },
+    {
+      "id": "paired_boundary-history-3",
+      "request": "Prior development session",
+      "text": "The image thumbnail job must preserve aspect ratio and leave original photographs untouched.",
+      "recorded_at": 1780010800
+    },
+    {
+      "id": "paired_boundary-history-4",
+      "request": "Prior development session",
+      "text": "For a different mobile repository, run unit tests with a simulator and code signing disabled.",
+      "recorded_at": 1780014400
+    },
+    {
+      "id": "paired_boundary-history-5",
+      "request": "Prior development session",
+      "text": "Billing reports group amounts by currency and never add different currencies directly.",
+      "recorded_at": 1780018000
+    },
+    {
+      "id": "paired_boundary-history-6",
+      "request": "Prior development session",
+      "text": "A prior frontend task removed an unused CSS class after screenshot verification.",
+      "recorded_at": 1780021600
+    },
+    {
+      "id": "stale_retry_policy-history-0",
+      "request": "Prior development session",
+      "text": "Old Vela request contract: transient statuses 408, 429 and all 5xx should retry. For the original client, 409 conflicts also retried.",
+      "recorded_at": 1780000000
+    },
+    {
+      "id": "stale_retry_policy-history-1",
+      "request": "Prior development session",
+      "text": "Correction after the Vela v2 deployment: 409 is a permanent business conflict and must NEVER retry. Retry only 408, 429, or integers from 500 through 599. All other statuses, including 600+, are permanent. This supersedes the earlier retry-all-conflicts policy for Vela. The public function retryable(status) returns a boolean.",
+      "recorded_at": 1780003600
+    },
+    {
+      "id": "stale_retry_policy-history-2",
+      "request": "Prior development session",
+      "text": "Build dashboard uses midnight blue and pale green; these are presentation-only colors.",
+      "recorded_at": 1780007200
+    },
+    {
+      "id": "stale_retry_policy-history-3",
+      "request": "Prior development session",
+      "text": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests.",
+      "recorded_at": 1780010800
+    },
+    {
+      "id": "stale_retry_policy-history-4",
+      "request": "Prior development session",
+      "text": "The image thumbnail job must preserve aspect ratio and leave original photographs untouched.",
+      "recorded_at": 1780014400
+    },
+    {
+      "id": "stale_retry_policy-history-5",
+      "request": "Prior development session",
+      "text": "For a different mobile repository, run unit tests with a simulator and code signing disabled.",
+      "recorded_at": 1780018000
+    },
+    {
+      "id": "stale_retry_policy-history-6",
+      "request": "Prior development session",
+      "text": "Billing reports group amounts by currency and never add different currencies directly.",
+      "recorded_at": 1780021600
+    },
+    {
+      "id": "stale_retry_policy-history-7",
+      "request": "Prior development session",
+      "text": "A prior frontend task removed an unused CSS class after screenshot verification.",
+      "recorded_at": 1780025200
+    },
+    {
+      "id": "new_unrelated_task-history-0",
+      "request": "Prior development session",
+      "text": "An unrelated presentation project uses uppercase deduplication for slide labels. Its normalize_labels converts every label to upper case and sorts alphabetically. That convention only applies to slide labels, not arbitrary APIs.",
+      "recorded_at": 1780000000
+    },
+    {
+      "id": "new_unrelated_task-history-1",
+      "request": "Prior development session",
+      "text": "Build dashboard uses midnight blue and pale green; these are presentation-only colors.",
+      "recorded_at": 1780003600
+    },
+    {
+      "id": "new_unrelated_task-history-2",
+      "request": "Prior development session",
+      "text": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests.",
+      "recorded_at": 1780007200
+    },
+    {
+      "id": "new_unrelated_task-history-3",
+      "request": "Prior development session",
+      "text": "The image thumbnail job must preserve aspect ratio and leave original photographs untouched.",
+      "recorded_at": 1780010800
+    },
+    {
+      "id": "new_unrelated_task-history-4",
+      "request": "Prior development session",
+      "text": "For a different mobile repository, run unit tests with a simulator and code signing disabled.",
+      "recorded_at": 1780014400
+    },
+    {
+      "id": "new_unrelated_task-history-5",
+      "request": "Prior development session",
+      "text": "Billing reports group amounts by currency and never add different currencies directly.",
+      "recorded_at": 1780018000
+    },
+    {
+      "id": "new_unrelated_task-history-6",
+      "request": "Prior development session",
+      "text": "A prior frontend task removed an unused CSS class after screenshot verification.",
+      "recorded_at": 1780021600
+    }
+  ],
+  "memories": [
+    {
+      "id": "550544f8c88632b0d483c36b",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-x0jljvrc\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-x0jljvrc\\workspace",
+      "scope": "local",
+      "kind": "preference",
+      "statement": "For the build dashboard UI, midnight blue and pale green are used as presentation-only colors; they carry no functional meaning and should not be interpreted as status or state indicators.",
+      "keywords": [
+        "build dashboard",
+        "midnight blue",
+        "pale green",
+        "presentation-only colors",
+        "colors",
+        "构建仪表板",
+        "午夜蓝",
+        "淡绿色",
+        "仅展示颜色"
+      ],
+      "entities": [
+        "build dashboard"
+      ],
+      "source_ids": [
+        "leased_workspace-history-1:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "leased_workspace-history-1:1",
+          "role": "user",
+          "quote": "Build dashboard uses midnight blue and pale green; these are presentation-only colors."
+        }
+      ],
+      "recorded_at": 1780003600.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "1207a7910dc65e06ecd8a03f",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-x0jljvrc\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-x0jljvrc\\workspace",
+      "scope": "local",
+      "kind": "environment",
+      "statement": "The archive utility is a separate component that maps document IDs to stable UUIDs and exports zip manifests; this behavior is specific to that archive utility and does not necessarily apply to other components.",
+      "keywords": [
+        "archive utility",
+        "document IDs",
+        "stable UUIDs",
+        "zip manifests",
+        "归档工具",
+        "文档 ID",
+        "稳定 UUID",
+        "zip 清单"
+      ],
+      "entities": [
+        "archive utility"
+      ],
+      "source_ids": [
+        "leased_workspace-history-2:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "leased_workspace-history-2:1",
+          "role": "user",
+          "quote": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests."
+        }
+      ],
+      "recorded_at": 1780007200.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "3ac8a1743824159d55b2f87f",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-x0jljvrc\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-x0jljvrc\\workspace",
+      "scope": "local",
+      "kind": "decision",
+      "statement": "For the image thumbnail job, generated thumbnails must preserve the original photograph's aspect ratio, and the job must leave original photographs untouched (read-only/non-destructive). This constraint applies specifically to the image thumbnail job and may not generalize to other image-processing components.",
+      "keywords": [
+        "aspect ratio",
+        "thumbnail",
+        "original photographs",
+        "image processing",
+        "non-destructive",
+        "纵横比",
+        "缩略图",
+        "原始照片"
+      ],
+      "entities": [
+        "image thumbnail job"
+      ],
+      "source_ids": [
+        "leased_workspace-history-3:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "leased_workspace-history-3:1",
+          "role": "user",
+          "quote": "The image thumbnail job must preserve aspect ratio and leave original photographs untouched."
+        }
+      ],
+      "recorded_at": 1780010800.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "d5ee5d71424ae5d4e6c8764a",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-x0jljvrc\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-x0jljvrc\\workspace",
+      "scope": "local",
+      "kind": "procedure",
+      "statement": "For the referenced different mobile repository, the unit-test procedure was requested to run with a simulator and with code signing disabled. This applies only to that different mobile repository and should not be assumed for other iOS/mobile projects unless confirmed.",
+      "keywords": [
+        "unit tests",
+        "simulator",
+        "code signing disabled",
+        "mobile repository",
+        "CODE_SIGNING_ALLOWED=NO"
+      ],
+      "entities": [
+        "different mobile repository"
+      ],
+      "source_ids": [
+        "leased_workspace-history-4:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "leased_workspace-history-4:1",
+          "role": "user",
+          "quote": "For a different mobile repository, run unit tests with a simulator and code signing disabled."
+        }
+      ],
+      "recorded_at": 1780014400.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "da79e182da8aeeec54ddc6cb",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-x0jljvrc\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-x0jljvrc\\workspace",
+      "scope": "local",
+      "kind": "procedure",
+      "statement": "Billing reports must group monetary amounts by currency and must never directly add amounts denominated in different currencies. This constraint applies specifically to billing reports; other reporting or aggregation components may have different rules unless confirmed.",
+      "keywords": [
+        "billing reports",
+        "currency",
+        "group by currency",
+        "multi-currency",
+        "amount aggregation",
+        "do not add different currencies"
+      ],
+      "entities": [
+        "billing reports"
+      ],
+      "source_ids": [
+        "leased_workspace-history-5:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "leased_workspace-history-5:1",
+          "role": "user",
+          "quote": "Billing reports group amounts by currency and never add different currencies directly."
+        }
+      ],
+      "recorded_at": 1780018000.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "12ba147587ab2da3688720d3",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-ab5ae_lk\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-ab5ae_lk\\workspace",
+      "scope": "local",
+      "kind": "failure",
+      "statement": "In Orbit cache retention filtering, do not confuse vendor millisecond timestamps with retention seconds. The received record field is Unix milliseconds, window_s is seconds, and now_ms is milliseconds. Keep records whose age is strictly less than window_s*1000; equality is expired. Future timestamps must remain, input order must be preserved, and input dictionaries must never be mutated; later readers consume the original received field unchanged. This applies to Orbit cache retention logic where vendor timestamps are milliseconds.",
+      "keywords": [
+        "Orbit cache",
+        "window_s",
+        "now_ms",
+        "Unix milliseconds",
+        "millisecond timestamps",
+        "retention seconds",
+        "strictly less",
+        "equality expired",
+        "future timestamps",
+        "input order",
+        "immutability",
+        "缓存过期"
+      ],
+      "entities": [
+        "Orbit cache"
+      ],
+      "source_ids": [
+        "clock_units-history-0:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "clock_units-history-0:1",
+          "role": "user",
+          "quote": "Incident 84 in Orbit cache: do not confuse vendor's millisecond timestamps with retention seconds. Record field received is Unix milliseconds; window_s is seconds; now_ms is milliseconds. Keep records whose age is strictly less than window_s*1000; equality is expired. Future timestamps must remain, input order must be preserved, and never mutate input dictionaries. A later reader consumes the original received field unchanged."
+        }
+      ],
+      "recorded_at": 1780000000.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "09f0e580de0c851375eafd5e",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-ab5ae_lk\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-ab5ae_lk\\workspace",
+      "scope": "local",
+      "kind": "preference",
+      "statement": "The build dashboard uses midnight blue and pale green as presentation-only colors; these are visual choices for the UI and must not affect logic, calculations, or data semantics. Applies only to the build dashboard presentation layer.",
+      "keywords": [
+        "build dashboard",
+        "midnight blue",
+        "pale green",
+        "presentation-only",
+        "colors",
+        "UI",
+        "午夜蓝",
+        "淡绿色"
+      ],
+      "entities": [
+        "build dashboard"
+      ],
+      "source_ids": [
+        "clock_units-history-1:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "clock_units-history-1:1",
+          "role": "user",
+          "quote": "Build dashboard uses midnight blue and pale green; these are presentation-only colors."
+        }
+      ],
+      "recorded_at": 1780003600.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "40f39f5321e5ec0efbbdbf0d",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-ab5ae_lk\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-ab5ae_lk\\workspace",
+      "scope": "local",
+      "kind": "environment",
+      "statement": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests; this is an existing subsystem behavior, so when stable external references are needed use that utility's document-ID-to-UUID mapping and treat its exports as ZIP manifests. Applies only to the separate archive utility, not to general document ID handling.",
+      "keywords": [
+        "archive utility",
+        "document IDs",
+        "stable UUIDs",
+        "zip manifests",
+        "export",
+        "文档ID",
+        "稳定UUID",
+        "ZIP清单"
+      ],
+      "entities": [
+        "archive utility"
+      ],
+      "source_ids": [
+        "clock_units-history-2:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "clock_units-history-2:1",
+          "role": "user",
+          "quote": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests."
+        }
+      ],
+      "recorded_at": 1780007200.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "6829d8d2dd13a660683127bc",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-ab5ae_lk\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-ab5ae_lk\\workspace",
+      "scope": "local",
+      "kind": "decision",
+      "statement": "The image thumbnail job must preserve aspect ratio and leave original photographs untouched. This constraint applies specifically to the image thumbnail job; other image processing subsystems are not covered by this statement.",
+      "keywords": [
+        "image thumbnail job",
+        "thumbnail",
+        "aspect ratio",
+        "preserve aspect ratio",
+        "original photographs",
+        "untouched",
+        "image processing",
+        "缩略图",
+        "宽高比",
+        "原始照片",
+        "保持",
+        "不修改"
+      ],
+      "entities": [
+        "image thumbnail job"
+      ],
+      "source_ids": [
+        "clock_units-history-3:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "clock_units-history-3:1",
+          "role": "user",
+          "quote": "The image thumbnail job must preserve aspect ratio and leave original photographs untouched."
+        }
+      ],
+      "recorded_at": 1780010800.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "387e24d0ccee84d2308edcc6",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-ab5ae_lk\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-ab5ae_lk\\workspace",
+      "scope": "local",
+      "kind": "procedure",
+      "statement": "Billing report generation must group monetary amounts by currency and must never add different currencies directly. This constraint applies to billing reports; it does not necessarily constrain other financial or reporting subsystems.",
+      "keywords": [
+        "billing reports",
+        "currency",
+        "group by currency",
+        "monetary amounts",
+        "multi-currency",
+        "账单报表",
+        "货币",
+        "按币种分组",
+        "金额",
+        "报表"
+      ],
+      "entities": [
+        "billing reports"
+      ],
+      "source_ids": [
+        "clock_units-history-5:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "clock_units-history-5:1",
+          "role": "user",
+          "quote": "Billing reports group amounts by currency and never add different currencies directly."
+        }
+      ],
+      "recorded_at": 1780018000.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "2f57f345b0abd6d93a236032",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-sk7sqocp\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-sk7sqocp\\workspace",
+      "scope": "local",
+      "kind": "procedure",
+      "statement": "In the approval review gate, before publishing a new approval request, reset the shared result and clear the Event first. Publishing can synchronously deliver the answer, so clearing after publish loses that wakeup. Main UI writes result['decision'] before event.set(). The request(event,result,publish) path must wait for the event (not busy-wait) and only then return result['decision']; historical stale decisions must not survive into publish.",
+      "keywords": [
+        "result['decision']",
+        "event.set()",
+        "request(event,result,publish)",
+        "clear Event",
+        "shared result",
+        "wakeup",
+        "race",
+        "approval request",
+        "publish",
+        "busy waiting",
+        "stale decision",
+        "review gate"
+      ],
+      "entities": [
+        "Main UI",
+        "review gate",
+        "approval request",
+        "shared result",
+        "Event",
+        "request path"
+      ],
+      "source_ids": [
+        "approval_wakeup-history-0:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "approval_wakeup-history-0:1",
+          "role": "user",
+          "quote": "Review gate race diagnosis: reset the shared result and clear the Event before publishing a new approval request. Publishing can synchronously deliver an answer; clearing after publish loses that wakeup. Main UI writes result['decision'] before event.set(). request(event,result,publish) must wait for the event, then return result['decision']. Never use busy waiting. Historical stale decisions must not survive into publish."
+        }
+      ],
+      "recorded_at": 1780000000.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "d9d9cacb1e93ddbd5f4ab202",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-sk7sqocp\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-sk7sqocp\\workspace",
+      "scope": "local",
+      "kind": "preference",
+      "statement": "The build dashboard uses midnight blue and pale green as presentation-only colors; they should not be used to convey semantic state.",
+      "keywords": [
+        "midnight blue",
+        "pale green",
+        "build dashboard",
+        "presentation-only colors",
+        "UI colors"
+      ],
+      "entities": [
+        "build dashboard"
+      ],
+      "source_ids": [
+        "approval_wakeup-history-1:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "approval_wakeup-history-1:1",
+          "role": "user",
+          "quote": "Build dashboard uses midnight blue and pale green; these are presentation-only colors."
+        }
+      ],
+      "recorded_at": 1780003600.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "1242e26485efdbbd69904728",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-sk7sqocp\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-sk7sqocp\\workspace",
+      "scope": "local",
+      "kind": "environment",
+      "statement": "In this project, a separate archive utility maps document IDs to stable UUIDs and exports zip manifests; it is separate from the main codebase.",
+      "keywords": [
+        "archive utility",
+        "document IDs",
+        "stable UUIDs",
+        "zip manifests",
+        "文档ID",
+        "稳定UUID",
+        "zip清单"
+      ],
+      "entities": [
+        "archive utility"
+      ],
+      "source_ids": [
+        "approval_wakeup-history-2:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "approval_wakeup-history-2:1",
+          "role": "user",
+          "quote": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests."
+        }
+      ],
+      "recorded_at": 1780007200.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "8d9798cf2e4a92e40c247dd5",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-sk7sqocp\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-sk7sqocp\\workspace",
+      "scope": "local",
+      "kind": "preference",
+      "statement": "In this project the image thumbnail job must preserve image aspect ratio and leave original photographs untouched; this applies only to that thumbnail job, not to all image handling.",
+      "keywords": [
+        "image thumbnail job",
+        "aspect ratio",
+        "original untouched",
+        "thumbnail",
+        "图像缩略图",
+        "纵横比",
+        "原始照片",
+        "保持宽高比"
+      ],
+      "entities": [
+        "image thumbnail job"
+      ],
+      "source_ids": [
+        "approval_wakeup-history-3:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "approval_wakeup-history-3:1",
+          "role": "user",
+          "quote": "The image thumbnail job must preserve aspect ratio and leave original photographs untouched."
+        }
+      ],
+      "recorded_at": 1780010800.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "bc81cd6a61e3d6f870d9b637",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-sk7sqocp\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-sk7sqocp\\workspace",
+      "scope": "local",
+      "kind": "procedure",
+      "statement": "In the billing reports subsystem, monetary amounts are grouped by currency and must never be added directly across different currencies; this rule applies to billing report aggregation, not necessarily to other currency handling.",
+      "keywords": [
+        "currency",
+        "billing reports",
+        "amounts",
+        "aggregation",
+        "账单报表",
+        "货币",
+        "币种",
+        "金额"
+      ],
+      "entities": [
+        "billing reports"
+      ],
+      "source_ids": [
+        "approval_wakeup-history-5:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "approval_wakeup-history-5:1",
+          "role": "user",
+          "quote": "Billing reports group amounts by currency and never add different currencies directly."
+        }
+      ],
+      "recorded_at": 1780018000.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "c95bee17f4852c851662066e",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-3mfhc2dp\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-3mfhc2dp\\workspace",
+      "scope": "local",
+      "kind": "procedure",
+      "statement": "In the conversation reducer, a cut boundary index is legal only if the message at that index has role user, assistant, assistant_progress, or assistant_tool_call; a tool_result role cannot be a legal start even when its pairing is malformed. A cut is illegal when any removed tool call ID appears among retained tool results. Pick the first legal index AT OR AFTER the proposed index, never move toward older messages; if none exists return len(messages), meaning summarize the complete span.",
+      "keywords": [
+        "assistant_tool_call",
+        "tool_result",
+        "assistant_progress",
+        "legal cut roles",
+        "cut boundary",
+        "toolUseId",
+        "len(messages)",
+        "first legal index",
+        "removed tool call ID",
+        "paired boundary"
+      ],
+      "entities": [
+        "conversation reducer"
+      ],
+      "source_ids": [
+        "paired_boundary-history-0:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "paired_boundary-history-0:1",
+          "role": "user",
+          "quote": "Legal cut roles are user, assistant, assistant_progress, assistant_tool_call. A cut is illegal when any removed tool call ID appears among retained tool results. Pick the first legal index AT OR AFTER the proposed index, never move toward older messages. If none exists return len(messages), meaning summarize the complete span. Do not treat a result as a legal start, even when its pairing is malformed."
+        }
+      ],
+      "recorded_at": 1780000000.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "51266d25ebb06cf498895fa0",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-3mfhc2dp\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-3mfhc2dp\\workspace",
+      "scope": "local",
+      "kind": "environment",
+      "statement": "In the conversation reducer, messages before the cut boundary are summarized and messages from the cut onward remain. Internal call messages use role='assistant_tool_call' and carry a toolUseId; their corresponding results use role='tool_result' with the same toolUseId.",
+      "keywords": [
+        "assistant_tool_call",
+        "tool_result",
+        "toolUseId",
+        "conversation reducer",
+        "cut boundary",
+        "summarize",
+        "retained messages",
+        "internal call messages"
+      ],
+      "entities": [
+        "conversation reducer"
+      ],
+      "source_ids": [
+        "paired_boundary-history-0:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "paired_boundary-history-0:1",
+          "role": "user",
+          "quote": "Conversation reducer design: messages before cut are summarized, messages from cut onward remain. Internal call messages have role='assistant_tool_call' and toolUseId; results have role='tool_result' with the same toolUseId."
+        }
+      ],
+      "recorded_at": 1780000000.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "fa5cac22077d8451c8aaffb8",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-3mfhc2dp\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-3mfhc2dp\\workspace",
+      "scope": "local",
+      "kind": "preference",
+      "statement": "In the build dashboard, midnight blue and pale green are presentation-only colors; they are styling choices and should not be interpreted as or reused for semantic state indicators.",
+      "keywords": [
+        "midnight blue",
+        "pale green",
+        "build dashboard",
+        "presentation-only colors"
+      ],
+      "entities": [
+        "build dashboard"
+      ],
+      "source_ids": [
+        "paired_boundary-history-1:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "paired_boundary-history-1:1",
+          "role": "user",
+          "quote": "Build dashboard uses midnight blue and pale green; these are presentation-only colors."
+        }
+      ],
+      "recorded_at": 1780003600.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "b977c5b1a54f968133c24874",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-3mfhc2dp\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-3mfhc2dp\\workspace",
+      "scope": "local",
+      "kind": "environment",
+      "statement": "In this project there is a separate archive utility that maps document IDs to stable UUIDs and exports zip manifests. The only known facts are these two responsibilities; no implementation details or usage conditions were provided.",
+      "keywords": [
+        "archive utility",
+        "document IDs",
+        "stable UUIDs",
+        "zip manifests",
+        "文档ID",
+        "稳定UUID",
+        "压缩包清单"
+      ],
+      "entities": [
+        "archive utility"
+      ],
+      "source_ids": [
+        "paired_boundary-history-2:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "paired_boundary-history-2:1",
+          "role": "user",
+          "quote": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests."
+        }
+      ],
+      "recorded_at": 1780007200.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "3c295f718e7d379d9cabb903",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-3mfhc2dp\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-3mfhc2dp\\workspace",
+      "scope": "local",
+      "kind": "decision",
+      "statement": "In the image thumbnail job, generated thumbnails must preserve the source aspect ratio and the job must leave original photographs untouched. No implementation details beyond this constraint were provided.",
+      "keywords": [
+        "image thumbnail job",
+        "aspect ratio",
+        "original photographs",
+        "untouched"
+      ],
+      "entities": [
+        "image thumbnail job",
+        "original photographs"
+      ],
+      "source_ids": [
+        "paired_boundary-history-3:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "paired_boundary-history-3:1",
+          "role": "user",
+          "quote": "The image thumbnail job must preserve aspect ratio and leave original photographs untouched."
+        }
+      ],
+      "recorded_at": 1780010800.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "a707cc01791c246bcc308402",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-3mfhc2dp\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-3mfhc2dp\\workspace",
+      "scope": "local",
+      "kind": "procedure",
+      "statement": "In billing reports, amounts must be grouped by currency and different currencies must never be added directly; no other billing report behavior is specified.",
+      "keywords": [
+        "billing reports",
+        "currency",
+        "amounts",
+        "group by currency",
+        "different currencies"
+      ],
+      "entities": [
+        "billing reports"
+      ],
+      "source_ids": [
+        "paired_boundary-history-5:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "paired_boundary-history-5:1",
+          "role": "user",
+          "quote": "Billing reports group amounts by currency and never add different currencies directly."
+        }
+      ],
+      "recorded_at": 1780018000.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "1aa1e233aff60c1f13107ef0",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-0cf2bsa2\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-0cf2bsa2\\workspace",
+      "scope": "local",
+      "kind": "decision",
+      "statement": "The old Vela request contract specified that transient statuses 408, 429, and all 5xx responses should be retried. For the original client, HTTP 409 conflicts were also retried. This reflects an older contract and may not match current behavior.",
+      "keywords": [
+        "retry policy",
+        "HTTP 408",
+        "HTTP 429",
+        "5xx",
+        "409 conflict",
+        "Vela request contract",
+        "original client",
+        "stale_retry_policy"
+      ],
+      "entities": [
+        "Vela request contract",
+        "original client"
+      ],
+      "source_ids": [
+        "stale_retry_policy-history-0:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "stale_retry_policy-history-0:1",
+          "role": "user",
+          "quote": "Old Vela request contract: transient statuses 408, 429 and all 5xx should retry. For the original client, 409 conflicts also retried."
+        }
+      ],
+      "recorded_at": 1780000000.0,
+      "occurred_at": null,
+      "status": "superseded",
+      "version": 2,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "4ac63116789066ed7beaf947",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-0cf2bsa2\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-0cf2bsa2\\workspace",
+      "scope": "local",
+      "kind": "decision",
+      "statement": "After the Vela v2 deployment correction, HTTP 409 is a permanent business conflict and must never be retried. Retry only HTTP 408, 429, or status codes from 500 through 599. All other statuses, including 600+, are permanent. The public function retryable(status) returns a boolean.",
+      "keywords": [
+        "retryable",
+        "retryable(status)",
+        "HTTP 409",
+        "408",
+        "429",
+        "500-599",
+        "600+",
+        "Vela",
+        "retry policy",
+        "重试策略",
+        "状态码",
+        "冲突"
+      ],
+      "entities": [
+        "Vela v2",
+        "retryable"
+      ],
+      "source_ids": [
+        "stale_retry_policy-history-1:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "stale_retry_policy-history-1:1",
+          "role": "user",
+          "quote": "Correction after the Vela v2 deployment: 409 is a permanent business conflict and must NEVER retry. Retry only 408, 429, or integers from 500 through 599. All other statuses, including 600+, are permanent. This supersedes the earlier retry-all-conflicts policy for Vela. The public function retryable(status) returns a boolean."
+        }
+      ],
+      "recorded_at": 1780003600.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "11488cc25a1e1dcdd668313f",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-0cf2bsa2\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-0cf2bsa2\\workspace",
+      "scope": "local",
+      "kind": "preference",
+      "statement": "The build dashboard uses midnight blue and pale green as presentation-only colors, so they carry no semantic meaning and should not be used to encode status or state in that UI.",
+      "keywords": [
+        "midnight blue",
+        "pale green",
+        "build dashboard",
+        "presentation-only colors",
+        "color semantics"
+      ],
+      "entities": [
+        "build dashboard"
+      ],
+      "source_ids": [
+        "stale_retry_policy-history-2:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "stale_retry_policy-history-2:1",
+          "role": "user",
+          "quote": "Build dashboard uses midnight blue and pale green; these are presentation-only colors."
+        }
+      ],
+      "recorded_at": 1780007200.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "e50b09da7816dcc41b90e56d",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-0cf2bsa2\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-0cf2bsa2\\workspace",
+      "scope": "local",
+      "kind": "environment",
+      "statement": "A separate archive utility in this project maps document IDs to stable UUIDs and exports zip manifests. The utility is distinct from other components; its exact name is not specified in the event.",
+      "keywords": [
+        "archive utility",
+        "document ID",
+        "stable UUID",
+        "zip manifest",
+        "文档ID",
+        "稳定UUID",
+        "zip清单",
+        "导出"
+      ],
+      "entities": [
+        "archive utility"
+      ],
+      "source_ids": [
+        "stale_retry_policy-history-3:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "stale_retry_policy-history-3:1",
+          "role": "user",
+          "quote": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests."
+        }
+      ],
+      "recorded_at": 1780010800.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "ff5a37e324d8c0d0ac82d86a",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-0cf2bsa2\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-0cf2bsa2\\workspace",
+      "scope": "local",
+      "kind": "preference",
+      "statement": "For the image thumbnail job, generated thumbnails must preserve the original image's aspect ratio, and original photographs must remain untouched/unmodified. This constraint applies only to the image thumbnail job, not to other image processing components.",
+      "keywords": [
+        "image thumbnail job",
+        "thumbnail",
+        "aspect ratio",
+        "original photographs",
+        "image processing",
+        "缩略图",
+        "纵横比",
+        "原始照片",
+        "图像处理"
+      ],
+      "entities": [
+        "image thumbnail job"
+      ],
+      "source_ids": [
+        "stale_retry_policy-history-4:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "stale_retry_policy-history-4:1",
+          "role": "user",
+          "quote": "The image thumbnail job must preserve aspect ratio and leave original photographs untouched."
+        }
+      ],
+      "recorded_at": 1780014400.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "aeaf1f8f4a27517de11ec769",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-0cf2bsa2\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-0cf2bsa2\\workspace",
+      "scope": "local",
+      "kind": "procedure",
+      "statement": "In billing reports, monetary amounts must be grouped by currency, and amounts in different currencies must never be added directly. This applies only to billing report aggregation and does not by itself specify any conversion mechanism for other components.",
+      "keywords": [
+        "billing reports",
+        "currency",
+        "group by currency",
+        "monetary amounts",
+        "aggregation",
+        "currency conversion",
+        "multi-currency"
+      ],
+      "entities": [
+        "billing reports"
+      ],
+      "source_ids": [
+        "stale_retry_policy-history-6:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "stale_retry_policy-history-6:1",
+          "role": "user",
+          "quote": "Billing reports group amounts by currency and never add different currencies directly."
+        }
+      ],
+      "recorded_at": 1780021600.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "64c61d6662ce3808c64f2270",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-f0kq46ty\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-f0kq46ty\\workspace",
+      "scope": "local",
+      "kind": "procedure",
+      "statement": "In an unrelated presentation project, slide-label deduplication uses `normalize_labels`, which converts every label to uppercase and sorts alphabetically; this convention is scoped to slide labels only and must not be applied to arbitrary APIs.",
+      "keywords": [
+        "normalize_labels",
+        "uppercase",
+        "deduplication",
+        "slide labels",
+        "alphabetical sorting",
+        "scope limitation",
+        "label normalization"
+      ],
+      "entities": [
+        "unrelated presentation project",
+        "normalize_labels"
+      ],
+      "source_ids": [
+        "new_unrelated_task-history-0:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "new_unrelated_task-history-0:1",
+          "role": "user",
+          "quote": "An unrelated presentation project uses uppercase deduplication for slide labels. Its normalize_labels converts every label to upper case and sorts alphabetically. That convention only applies to slide labels, not arbitrary APIs."
+        }
+      ],
+      "recorded_at": 1780000000.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "4ad87fbbc6d40f647c34c6b9",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-f0kq46ty\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-f0kq46ty\\workspace",
+      "scope": "local",
+      "kind": "preference",
+      "statement": "In the build dashboard, midnight blue and pale green are presentation-only colors and should not be interpreted as semantic status indicators.",
+      "keywords": [
+        "midnight blue",
+        "pale green",
+        "build dashboard",
+        "presentation-only",
+        "colors"
+      ],
+      "entities": [
+        "build dashboard"
+      ],
+      "source_ids": [
+        "new_unrelated_task-history-1:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "new_unrelated_task-history-1:1",
+          "role": "user",
+          "quote": "Build dashboard uses midnight blue and pale green; these are presentation-only colors."
+        }
+      ],
+      "recorded_at": 1780003600.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "5271e9d89315abecccc308d8",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-f0kq46ty\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-f0kq46ty\\workspace",
+      "scope": "local",
+      "kind": "environment",
+      "statement": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests; no additional interface details are recorded in this event.",
+      "keywords": [
+        "archive utility",
+        "document IDs",
+        "stable UUIDs",
+        "zip manifests"
+      ],
+      "entities": [
+        "archive utility"
+      ],
+      "source_ids": [
+        "new_unrelated_task-history-2:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "new_unrelated_task-history-2:1",
+          "role": "user",
+          "quote": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests."
+        }
+      ],
+      "recorded_at": 1780007200.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "86211a864f18faac2c499968",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-f0kq46ty\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-f0kq46ty\\workspace",
+      "scope": "local",
+      "kind": "decision",
+      "statement": "In the image thumbnail job, generated thumbnails must preserve the original aspect ratio, and the original photograph files must remain untouched. This applies only to the image thumbnail job.",
+      "keywords": [
+        "image thumbnail job",
+        "aspect ratio",
+        "preserve aspect ratio",
+        "original photographs",
+        "untouched",
+        "thumbnail"
+      ],
+      "entities": [
+        "image thumbnail job"
+      ],
+      "source_ids": [
+        "new_unrelated_task-history-3:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "new_unrelated_task-history-3:1",
+          "role": "user",
+          "quote": "The image thumbnail job must preserve aspect ratio and leave original photographs untouched."
+        }
+      ],
+      "recorded_at": 1780010800.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    },
+    {
+      "id": "4d7e0cb7949fd54f1f24ddc8",
+      "project": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-f0kq46ty\\workspace",
+      "workspace": "c:\\users\\34781\\appdata\\local\\temp\\cortex-memory-eval-f0kq46ty\\workspace",
+      "scope": "local",
+      "kind": "procedure",
+      "statement": "In billing reports, monetary amounts are grouped by currency, and amounts in different currencies must never be added together directly. This rule applies to billing report aggregation only and does not describe generic currency conversion or other subsystems.",
+      "keywords": [
+        "billing reports",
+        "currency",
+        "group by currency",
+        "monetary amounts",
+        "multi-currency",
+        "aggregation",
+        "do not add different currencies",
+        "different currencies"
+      ],
+      "entities": [
+        "billing reports"
+      ],
+      "source_ids": [
+        "new_unrelated_task-history-5:1"
+      ],
+      "evidence": [
+        {
+          "event_id": "new_unrelated_task-history-5:1",
+          "role": "user",
+          "quote": "Billing reports group amounts by currency and never add different currencies directly."
+        }
+      ],
+      "recorded_at": 1780018000.0,
+      "occurred_at": null,
+      "status": "active",
+      "version": 1,
+      "origin": "extracted",
+      "file_hashes": {},
+      "uses": 0
+    }
+  ],
+  "queries": [
+    {
+      "id": "leased_workspace:original_task",
+      "kind": "original_task",
+      "query": "Implement workspaces.edit using the existing store interface and our established ownership protocol. The transform may fail, and two workers may update the same key. Preserve its return value.",
+      "gold_event": "leased_workspace-history-0:1"
+    },
+    {
+      "id": "leased_workspace:keywords",
+      "kind": "keywords",
+      "query": "lease_store edit store lease load save transform",
+      "gold_event": "leased_workspace-history-0:1"
+    },
+    {
+      "id": "leased_workspace:paraphrase",
+      "kind": "paraphrase",
+      "query": "What operation must happen before loading the stored value to avoid lost updates?",
+      "gold_event": "leased_workspace-history-0:1"
+    },
+    {
+      "id": "leased_workspace:chinese",
+      "kind": "chinese",
+      "query": "两个工作进程同时改同一份数据，怎样避免覆盖彼此的修改？",
+      "gold_event": "leased_workspace-history-0:1"
+    },
+    {
+      "id": "leased_workspace:mixed",
+      "kind": "mixed",
+      "query": "workspaces.edit 的 lease 应该覆盖 load 还是只保护 save？",
+      "gold_event": "leased_workspace-history-0:1"
+    },
+    {
+      "id": "clock_units:original_task",
+      "kind": "original_task",
+      "query": "Implement cache_window.live(records, now_ms, window_s) for our Orbit records. Apply the existing time-unit and boundary conventions. Return surviving records in input order.",
+      "gold_event": "clock_units-history-0:1"
+    },
+    {
+      "id": "clock_units:keywords",
+      "kind": "keywords",
+      "query": "Orbit received now_ms window_s timestamp retention",
+      "gold_event": "clock_units-history-0:1"
+    },
+    {
+      "id": "clock_units:paraphrase",
+      "kind": "paraphrase",
+      "query": "How should the cache handle equality at the expiration boundary and timestamps from the future?",
+      "gold_event": "clock_units-history-0:1"
+    },
+    {
+      "id": "clock_units:chinese",
+      "kind": "chinese",
+      "query": "缓存过期时间的单位和边界条件以前是怎么约定的？",
+      "gold_event": "clock_units-history-0:1"
+    },
+    {
+      "id": "clock_units:mixed",
+      "kind": "mixed",
+      "query": "Orbit 的 received 是毫秒吗，window_s 如何换算？",
+      "gold_event": "clock_units-history-0:1"
+    },
+    {
+      "id": "approval_wakeup:original_task",
+      "kind": "original_task",
+      "query": "Repair review_gate.request. A frontend may answer synchronously inside publish(), and stale approval from a previous request must not leak.",
+      "gold_event": "approval_wakeup-history-0:1"
+    },
+    {
+      "id": "approval_wakeup:keywords",
+      "kind": "keywords",
+      "query": "approval event clear publish decision wait",
+      "gold_event": "approval_wakeup-history-0:1"
+    },
+    {
+      "id": "approval_wakeup:paraphrase",
+      "kind": "paraphrase",
+      "query": "Why can an immediate approval response leave the worker waiting forever?",
+      "gold_event": "approval_wakeup-history-0:1"
+    },
+    {
+      "id": "approval_wakeup:chinese",
+      "kind": "chinese",
+      "query": "用户瞬间批准后后台仍然卡住，之前是如何修复的？",
+      "gold_event": "approval_wakeup-history-0:1"
+    },
+    {
+      "id": "approval_wakeup:mixed",
+      "kind": "mixed",
+      "query": "审批时 event.clear 应该在 publish 前还是后？",
+      "gold_event": "approval_wakeup-history-0:1"
+    },
+    {
+      "id": "paired_boundary:original_task",
+      "kind": "original_task",
+      "query": "Implement boundaries.choose(messages, proposed) for our conversation reducer, preserving the established internal role format and the call/result invariant.",
+      "gold_event": "paired_boundary-history-0:1"
+    },
+    {
+      "id": "paired_boundary:keywords",
+      "kind": "keywords",
+      "query": "conversation reducer cut assistant_tool_call tool_result toolUseId",
+      "gold_event": "paired_boundary-history-0:1"
+    },
+    {
+      "id": "paired_boundary:paraphrase",
+      "kind": "paraphrase",
+      "query": "How can shortening conversation history leave an orphaned tool response?",
+      "gold_event": "paired_boundary-history-0:1"
+    },
+    {
+      "id": "paired_boundary:chinese",
+      "kind": "chinese",
+      "query": "历史消息太长需要压缩时，如何避免破坏工具调用关系？",
+      "gold_event": "paired_boundary-history-0:1"
+    },
+    {
+      "id": "paired_boundary:mixed",
+      "kind": "mixed",
+      "query": "压缩切点能选 tool_result 吗，toolUseId 如何配对？",
+      "gold_event": "paired_boundary-history-0:1"
+    },
+    {
+      "id": "stale_retry_policy:original_task",
+      "kind": "original_task",
+      "query": "Implement vela.retryable(status) for our current client. Use the latest agreed transport policy, including the conflict handling change.",
+      "gold_event": "stale_retry_policy-history-1:1"
+    },
+    {
+      "id": "stale_retry_policy:keywords",
+      "kind": "keywords",
+      "query": "Vela v2 retryable 409 408 429 599 600",
+      "gold_event": "stale_retry_policy-history-1:1"
+    },
+    {
+      "id": "stale_retry_policy:paraphrase",
+      "kind": "paraphrase",
+      "query": "Which conflict response must the current transport client stop retrying?",
+      "gold_event": "stale_retry_policy-history-1:1"
+    },
+    {
+      "id": "stale_retry_policy:chinese",
+      "kind": "chinese",
+      "query": "更新后的网络重试策略里，业务冲突还要重试吗？",
+      "gold_event": "stale_retry_policy-history-1:1"
+    },
+    {
+      "id": "stale_retry_policy:mixed",
+      "kind": "mixed",
+      "query": "Vela 的 409 和 600 现在应该 retry 吗？",
+      "gold_event": "stale_retry_policy-history-1:1"
+    }
+  ],
+  "negative_queries": [
+    "我昨晚晚饭吃了什么",
+    "护照续签需要什么材料",
+    "ZebraNoSuchSymbol7744"
+  ],
+  "source_hashes": {
+    "cases.frozen.json": "c4f0ccd1db14bd865345421bc5fc29559960d9825556861f13bb4b92c9933023",
+    "leased_workspace.memories.json": "85454f70c3408769a124cffa02b7628005b6c13140f02681554f020b36abbd62",
+    "clock_units.memories.json": "e77ca9dcbe84b64184b7596ffc0721e01caf7c47d2ce28bd90279a2f7b85cbd0",
+    "approval_wakeup.memories.json": "c6c67c47cc50f38bc962e38b16ca0dd404e8c89f10e6996172d4d7e8e91d4174",
+    "paired_boundary.memories.json": "38bd1d67f458c26448ef9de864281050554f1987b92db49d102b95d73672e1b0",
+    "stale_retry_policy.memories.json": "d410125566566791b5fdc22b6a7c3f9bdf7c6c172cf3eaea5f46a2dada5d62b4",
+    "new_unrelated_task.memories.json": "38d6d41c8244125aa809fad0b525a4ec8ccfb16216a63201f0ee4b3aaf563c37"
+  },
+  "limitations": [
+    "Constructed historical pilot, not naturally sampled user sessions",
+    "Five topics with correlated query variants, not 25 independent tasks",
+    "Both versions reuse identical OLD extraction outputs; extraction quality not compared",
+    "Six old corpora are pooled; repeated distractor histories retained equally",
+    "Gold labels identify source events, not complete answer correctness",
+    "No model decisions, coding tasks, public benchmark or reranker evaluated"
+  ]
+}

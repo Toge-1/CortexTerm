@@ -22,8 +22,17 @@ module.exports = async ({ win, rpc, finishClose, root }) => {
   await until(async () => (await rpc('snapshot')).approval?.kind === 'edit', 'file approval');
   assert.match(fs.readFileSync(path.join(out, 'workspace', 'checkout.py'), 'utf8'), /subtotal > 99/);
   await until(() => js(`!!document.getElementById('approve-action')`), 'approval UI');
-  await js(`document.getElementById('prompt').value='运行中保留的草稿';document.getElementById('prompt').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));`);
-  assert.equal(await js(`document.getElementById('prompt').value`), '运行中保留的草稿');
+  const runningId = (await rpc('snapshot')).sessionId;
+  await js(`document.getElementById('prompt').value='说明测试结果';document.getElementById('prompt').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));`);
+  await until(() => js(`document.getElementById('followup-text').textContent === '说明测试结果'`), 'pending followup');
+  await js(`document.getElementById('prompt').value='运行中保留的草稿';document.getElementById('new-session').click();`);
+  await until(async () => (await rpc('snapshot')).sessionId !== runningId, 'switch away during approval');
+  await until(() => js(`document.getElementById('prompt').value === '' && !document.getElementById('approve-action')?.offsetWidth`), 'independent draft and approval');
+  await js(`document.getElementById('prompt').value='另一条会话';document.getElementById('composer').requestSubmit();`);
+  await until(() => js(`document.querySelector('.timeline').textContent.includes('独立会话已完成')`), 'second chat runs independently');
+  assert((await rpc('snapshot')).activity.some(t => t.id === runningId && t.approval));
+  await js(`document.querySelector('[data-session="${runningId}"]').click()`);
+  await until(() => js(`document.getElementById('prompt').value === '运行中保留的草稿' && document.getElementById('approval').offsetWidth > 0`), 'return to waiting chat');
   await capture('02-approval');
   await js(`document.getElementById('approval-choice').value='allow_turn';document.getElementById('approval-choice').dispatchEvent(new Event('change'));document.getElementById('approve-action').click();`);
   await until(async () => (await rpc('snapshot')).approval?.kind === 'command', 'command approval');
@@ -32,13 +41,16 @@ module.exports = async ({ win, rpc, finishClose, root }) => {
   await until(async () => !(await rpc('snapshot')).busy, 'turn completed');
   const result = await rpc('snapshot');
   assert(result.entries.some(e => e.toolName === 'run_command' && e.status === 'success' && e.body.includes('Ran 2 tests')));
-  assert.equal(result.entries.filter(e => e.kind === 'user').length, 1);
+  assert.equal(result.entries.filter(e => e.kind === 'user').length, 2);
+  assert(result.entries.some(e => e.kind === 'assistant' && e.body.includes('已收到补充要求')));
   assert.match(fs.readFileSync(path.join(out, 'workspace', 'checkout.py'), 'utf8'), /subtotal >= 99/);
   await js(`document.getElementById('changes-button').click();document.querySelectorAll('.tool-card').forEach(d=>{if(d.textContent.includes('run_command'))d.open=true;});`);
   await until(() => js(`!!document.querySelector('[data-diff="checkout.py"]')`), 'Git change');
   await js(`document.querySelector('[data-diff="checkout.py"]').click();`);
   await until(() => js(`document.getElementById('diff-content').textContent.includes('subtotal >= 99')`), 'diff preview');
   await capture('03-completed');
+  await js(`document.querySelector('.diff-add [data-line]').click()`);
+  assert.match(await js(`document.getElementById('prompt').value`), /checkout\.py:2 .*subtotal >= 99/);
   const id = result.sessionId;
   await js(`document.getElementById('new-session').click();`);
   await until(async () => (await rpc('snapshot')).sessionId !== id, 'new session');
@@ -52,6 +64,9 @@ module.exports = async ({ win, rpc, finishClose, root }) => {
   const otherWorkspace = path.join(out, 'second-workspace');
   fs.mkdirSync(otherWorkspace, { recursive: true });
   try {
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path.join(originalWorkspace, 'checkout.py')] });
+    await js("document.getElementById('attach-files').click()");
+    await until(() => js("document.getElementById('prompt').value.includes('checkout.py')"), 'composer project file reference');
     for (const folder of [null, originalWorkspace, otherWorkspace]) {
       let pickerOptions;
       dialog.showOpenDialog = async (_owner, options) => {
@@ -63,7 +78,7 @@ module.exports = async ({ win, rpc, finishClose, root }) => {
       assert.deepEqual(pickerOptions.properties, ['openDirectory']);
       assert.equal(pickerOptions.defaultPath, originalWorkspace);
       if (folder === otherWorkspace) {
-        await until(async () => (await js("document.getElementById('current-workspace').textContent")) === folder, 'switched directory');
+        await until(async () => (await js("document.getElementById('workspace-name').title")) === folder, 'switched directory');
         const switched = await rpc('snapshot');
         assert.equal(switched.workspace, folder);
         assert.notEqual(switched.sessionId, id);
@@ -75,18 +90,60 @@ module.exports = async ({ win, rpc, finishClose, root }) => {
   } finally {
     dialog.showOpenDialog = originalPicker;
   }
-  await rpc('open_workspace', { workspace: originalWorkspace, session_id: id });
+  const projectButton = (folder, scope = '#projects') =>
+    `[...document.querySelectorAll('${scope} [data-select-project]')].find(b => b.dataset.selectProject === ${JSON.stringify(folder)})`;
+  async function checkWorkspace(folder) {
+    const expectedHeading = `我们应该在 ${path.basename(folder)} 上做什么？`;
+    await until(() => js(`document.getElementById('welcome-title').textContent === ${JSON.stringify(expectedHeading)} &&
+      document.getElementById('welcome-path').textContent === ${JSON.stringify(folder)} &&
+      document.querySelector('.project-link[aria-current="location"]')?.dataset.selectProject === ${JSON.stringify(folder)} &&
+      !document.getElementById('welcome').hidden`), 'visible project home: ' + folder);
+    assert.equal((await rpc('snapshot')).workspace, folder);
+  }
+  await checkWorkspace(otherWorkspace);
+  await js(`${projectButton(originalWorkspace)}.click()`);
+  await checkWorkspace(originalWorkspace);
+  await js("document.getElementById('welcome-project').click()");
+  await js(`${projectButton(otherWorkspace, '#rail-menu')}.click()`);
+  await checkWorkspace(otherWorkspace);
+  fs.writeFileSync(path.join(otherWorkspace, 'workspace-probe.txt'), 'second-workspace-marker');
+  await js("document.getElementById('prompt').value='核对当前工作目录';document.getElementById('composer').requestSubmit()");
+  await until(async () => {
+    const s = await rpc('snapshot');
+    return !s.busy && s.entries.some(e => e.toolName === 'read_file' && e.body.includes('second-workspace-marker'));
+  }, 'relative file read uses selected workspace');
+  const rowMenu = `document.querySelector('[data-chat-menu="${id}"]')`;
+  await js(`const folder = [...document.querySelectorAll('[data-folder]')].find(b=>b.dataset.folder===${JSON.stringify(originalWorkspace)}); folder.click()`);
+  assert.equal(await js(`Boolean(${rowMenu})`), false);
+  assert.equal((await rpc('snapshot')).workspace, otherWorkspace);
+  await js("document.getElementById('search-button').click(); document.getElementById('session-search').value='包邮'; document.getElementById('session-search').dispatchEvent(new Event('input'))");
+  await js(`document.querySelector('#search-results [data-session="${id}"]').click()`);
+  await until(async () => (await rpc('snapshot')).sessionId === id, 'cross-project search opens chat');
+  await js(`${rowMenu}.click(); document.querySelector('[data-pin="${id}"]').click()`);
+  assert(await js(`Boolean(document.querySelector('#pinned-chats [data-session="${id}"]'))`));
+  await js(`${rowMenu}.click(); document.querySelector('[data-rename="${id}"]').click(); document.getElementById('rename-value').value='审查包邮'; document.querySelector('#rename-chat form').requestSubmit()`);
+  assert.equal(await js("document.getElementById('session-title').textContent"), '审查包邮');
+  await js("document.getElementById('view-button').click(); document.querySelector('[data-view=recent]').click()");
+  assert.equal(await js("document.getElementById('view-label').textContent"), '最近聊天');
+  await js("document.getElementById('view-button').click(); document.querySelector('[data-view=projects]').click(); document.getElementById('sidebar-toggle').click()");
+  assert(await js("document.querySelector('.sidebar').offsetWidth === 0"));
+  await js("document.getElementById('sidebar-toggle').click()");
+  await capture('04-sidebar');
   const deleteButton = `document.querySelector('[data-delete-session="${id}"]')`;
+  await js(`${rowMenu}.click()`);
   await until(() => js(`Boolean(${deleteButton})`), 'visible delete action');
   await js(`${deleteButton}.click(); document.getElementById('cancel-delete').click()`);
   assert.equal((await rpc('snapshot')).sessionId, id);
-  await js(`${deleteButton}.click(); document.getElementById('confirm-delete').click()`);
+  await js(`${rowMenu}.click(); ${deleteButton}.click(); document.getElementById('confirm-delete').click()`);
   await until(async () => (await rpc('snapshot')).sessionId !== id, 'deleted current session');
-  await until(() => js(`!document.getElementById('delete-session-dialog').open && !${deleteButton}`), 'sidebar refreshed after deletion');
+  await until(() => js(`!document.getElementById('delete-session-dialog').open && !${rowMenu}`), 'sidebar refreshed after deletion');
   assert(!(await rpc('snapshot')).sessions.some(s => s.session_id === id));
+  require('electron').app.emit('second-instance', {}, [], root, { workspace: otherWorkspace });
+  await checkWorkspace(otherWorkspace);
   assert.equal(errors.length, 0, errors.join('\n'));
-  console.log(JSON.stringify({ ok: true, checks: ['boot', 'real file approval before write', 'busy draft preserved',
-    'command approval', 'real unittest success', 'Git diff', 'session save and restore',
+  console.log(JSON.stringify({ ok: true, checks: ['boot', 'real file approval before write', 'background approval and parallel chat', 'per-chat drafts', 'in-turn followup',
+    'command approval', 'real unittest success', 'Git diff with line reference', 'session save and restore',
+    'folder-name and heading project selection', 'backend cwd verified by relative file read',
     'workspace picker', 'cancel and confirm session deletion', 'renderer without errors'], screenshots: out }));
   await finishClose();
 };

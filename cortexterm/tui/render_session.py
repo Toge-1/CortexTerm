@@ -14,7 +14,6 @@ from cortexterm.tui.chrome import (
     render_permission_prompt,
     render_slash_menu,
     render_status_line,
-    render_tool_panel,
     SUBTLE,
     RESET,
     use_panel_frames,
@@ -311,7 +310,6 @@ def install_transcript_mouse_zones(
 
 
 def render_screen(args: TtyAppArgs, state: ScreenState) -> None:
-    background_tasks = list_background_tasks()
     compact = is_compact_terminal()
     sep = "\n" if compact else "\n\n"
 
@@ -358,32 +356,27 @@ def render_screen(args: TtyAppArgs, state: ScreenState) -> None:
         sys.stdout.flush()
         return
 
-    has_skills = len(args.tools.get_skills()) > 0
-
-    if state.pending_approval:
+    pending = state.pending_approval
+    if pending:
         # Permission approval overlay
         buf.append(
             render_permission_prompt(
-                state.pending_approval.request,
-                expanded=state.pending_approval.details_expanded,
-                scroll_offset=state.pending_approval.details_scroll_offset,
-                selected_choice_index=state.pending_approval.selected_choice_index,
-                feedback_mode=state.pending_approval.feedback_mode,
-                feedback_input=state.pending_approval.feedback_input,
+                pending.request,
+                expanded=pending.details_expanded,
+                scroll_offset=pending.details_scroll_offset,
+                selected_choice_index=pending.selected_choice_index,
+                feedback_mode=pending.feedback_mode,
+                feedback_input=pending.feedback_input,
             )
         )
-        buf.append(sep)
-        buf.append(
-            render_panel(
-                "activity",
-                render_tool_panel(state.active_tool, state.recent_tools, background_tasks),
-            )
-        )
-        buf.append(sep)
-        buf.append(render_footer_cached(state.status, True, has_skills, background_tasks))
+        if not pending.feedback_mode:
+            buf.append(f"\n{SUBTLE}Waiting for approval. Up/Down + Enter.{RESET}")
         sys.stdout.write("".join(buf))
         sys.stdout.flush()
         return
+
+    background_tasks = list_background_tasks()
+    has_skills = len(args.tools.get_skills()) > 0
 
     # Transcript — snapshot the list to avoid IndexError from concurrent
     # agent-thread appends (CPython GIL makes list.append atomic but

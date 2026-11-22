@@ -1,0 +1,1925 @@
+{
+  "ranking": [
+    {
+      "id": "leased_workspace:original_task",
+      "kind": "original_task",
+      "query": "Implement workspaces.edit using the existing store interface and our established ownership protocol. The transform may fail, and two workers may update the same key. Preserve its return value.",
+      "gold_event": "leased_workspace-history-0:1",
+      "first_relevant_rank": null,
+      "hit1": false,
+      "hit3": false,
+      "hit5": false,
+      "rr5": 0,
+      "returned_chars": 1524,
+      "results": [
+        {
+          "id": "40f39f5321e5ec0efbbdbf0d",
+          "kind": "environment",
+          "recorded_at": 1780007200.0,
+          "origin": "extracted",
+          "score": 0.03278688524590164,
+          "statement": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests; this is an existing subsystem behavior, so when stable external references are needed use that utility's document-ID-to-UUID mapping and treat its exports as ZIP manifests. Applies only to the separate archive utility, not to general document ID handling.",
+          "source_ids": [
+            "clock_units-history-2:1"
+          ]
+        },
+        {
+          "id": "3ac8a1743824159d55b2f87f",
+          "kind": "decision",
+          "recorded_at": 1780010800.0,
+          "origin": "extracted",
+          "score": 0.03225806451612903,
+          "statement": "For the image thumbnail job, generated thumbnails must preserve the original photograph's aspect ratio, and the job must leave original photographs untouched (read-only/non-destructive). This constraint applies specifically to the image thumbnail job and may not generalize to other image-processing components.",
+          "source_ids": [
+            "leased_workspace-history-3:1"
+          ]
+        },
+        {
+          "id": "5271e9d89315abecccc308d8",
+          "kind": "environment",
+          "recorded_at": 1780007200.0,
+          "origin": "extracted",
+          "score": 0.03149801587301587,
+          "statement": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests; no additional interface details are recorded in this event.",
+          "source_ids": [
+            "new_unrelated_task-history-2:1"
+          ]
+        },
+        {
+          "id": "c95bee17f4852c851662066e",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03149801587301587,
+          "statement": "In the conversation reducer, a cut boundary index is legal only if the message at that index has role user, assistant, assistant_progress, or assistant_tool_call; a tool_result role cannot be a legal start even when its pairing is malformed. A cut is illegal when any removed tool call ID appears among retained tool results. Pick the first legal index AT OR AFTER the proposed index, never move toward older messages; if none exists return len(messages), meaning summarize the complete span.",
+          "source_ids": [
+            "paired_boundary-history-0:1"
+          ]
+        },
+        {
+          "id": "b977c5b1a54f968133c24874",
+          "kind": "environment",
+          "recorded_at": 1780007200.0,
+          "origin": "extracted",
+          "score": 0.03076923076923077,
+          "statement": "In this project there is a separate archive utility that maps document IDs to stable UUIDs and exports zip manifests. The only known facts are these two responsibilities; no implementation details or usage conditions were provided.",
+          "source_ids": [
+            "paired_boundary-history-2:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "40f39f5321e5ec0efbbdbf0d",
+        "3ac8a1743824159d55b2f87f",
+        "5271e9d89315abecccc308d8",
+        "c95bee17f4852c851662066e",
+        "b977c5b1a54f968133c24874",
+        "51266d25ebb06cf498895fa0",
+        "e50b09da7816dcc41b90e56d",
+        "86211a864f18faac2c499968",
+        "da79e182da8aeeec54ddc6cb",
+        "2f57f345b0abd6d93a236032",
+        "6829d8d2dd13a660683127bc",
+        "3c295f718e7d379d9cabb903",
+        "8d9798cf2e4a92e40c247dd5",
+        "ff5a37e324d8c0d0ac82d86a",
+        "09f0e580de0c851375eafd5e",
+        "d5ee5d71424ae5d4e6c8764a",
+        "4ad87fbbc6d40f647c34c6b9",
+        "4ac63116789066ed7beaf947",
+        "d9d9cacb1e93ddbd5f4ab202",
+        "fa5cac22077d8451c8aaffb8",
+        "1242e26485efdbbd69904728",
+        "11488cc25a1e1dcdd668313f",
+        "550544f8c88632b0d483c36b",
+        "1207a7910dc65e06ecd8a03f",
+        "12ba147587ab2da3688720d3",
+        "bc81cd6a61e3d6f870d9b637",
+        "64c61d6662ce3808c64f2270",
+        "aeaf1f8f4a27517de11ec769",
+        "4d7e0cb7949fd54f1f24ddc8",
+        "a707cc01791c246bcc308402"
+      ]
+    },
+    {
+      "id": "leased_workspace:keywords",
+      "kind": "keywords",
+      "query": "lease_store edit store lease load save transform",
+      "gold_event": "leased_workspace-history-0:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 416,
+      "results": [
+        {
+          "id": "leased_workspace-history-0#chunk:1:0",
+          "kind": "episode",
+          "recorded_at": 1780000000.0,
+          "origin": "raw",
+          "score": 0.01639344262295082,
+          "statement": "user : Earlier SDK integration: work items use lease_store under the workspace module. The public edit API is edit(store, key, transform). store.lease(key) is a context manager. Acquire it BEFORE store.load(key), then call transform(old), store.save(key,new), return new. Release on success and on any exception. Locking only save loses updates. The transport SDK intentionally does not expose a global process lock.",
+          "source_ids": [
+            "leased_workspace-history-0:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "leased_workspace-history-0#chunk:1:0"
+      ]
+    },
+    {
+      "id": "leased_workspace:paraphrase",
+      "kind": "paraphrase",
+      "query": "What operation must happen before loading the stored value to avoid lost updates?",
+      "gold_event": "leased_workspace-history-0:1",
+      "first_relevant_rank": null,
+      "hit1": false,
+      "hit3": false,
+      "hit5": false,
+      "rr5": 0,
+      "returned_chars": 1476,
+      "results": [
+        {
+          "id": "2f57f345b0abd6d93a236032",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03278688524590164,
+          "statement": "In the approval review gate, before publishing a new approval request, reset the shared result and clear the Event first. Publishing can synchronously deliver the answer, so clearing after publish loses that wakeup. Main UI writes result['decision'] before event.set(). The request(event,result,publish) path must wait for the event (not busy-wait) and only then return result['decision']; historical stale decisions must not survive into publish.",
+          "source_ids": [
+            "approval_wakeup-history-0:1"
+          ]
+        },
+        {
+          "id": "51266d25ebb06cf498895fa0",
+          "kind": "environment",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03225806451612903,
+          "statement": "In the conversation reducer, messages before the cut boundary are summarized and messages from the cut onward remain. Internal call messages use role='assistant_tool_call' and carry a toolUseId; their corresponding results use role='tool_result' with the same toolUseId.",
+          "source_ids": [
+            "paired_boundary-history-0:1"
+          ]
+        },
+        {
+          "id": "86211a864f18faac2c499968",
+          "kind": "decision",
+          "recorded_at": 1780010800.0,
+          "origin": "extracted",
+          "score": 0.03149801587301587,
+          "statement": "In the image thumbnail job, generated thumbnails must preserve the original aspect ratio, and the original photograph files must remain untouched. This applies only to the image thumbnail job.",
+          "source_ids": [
+            "new_unrelated_task-history-3:1"
+          ]
+        },
+        {
+          "id": "ff5a37e324d8c0d0ac82d86a",
+          "kind": "preference",
+          "recorded_at": 1780014400.0,
+          "origin": "extracted",
+          "score": 0.03149801587301587,
+          "statement": "For the image thumbnail job, generated thumbnails must preserve the original image's aspect ratio, and original photographs must remain untouched/unmodified. This constraint applies only to the image thumbnail job, not to other image processing components.",
+          "source_ids": [
+            "stale_retry_policy-history-4:1"
+          ]
+        },
+        {
+          "id": "3ac8a1743824159d55b2f87f",
+          "kind": "decision",
+          "recorded_at": 1780010800.0,
+          "origin": "extracted",
+          "score": 0.03076923076923077,
+          "statement": "For the image thumbnail job, generated thumbnails must preserve the original photograph's aspect ratio, and the job must leave original photographs untouched (read-only/non-destructive). This constraint applies specifically to the image thumbnail job and may not generalize to other image-processing components.",
+          "source_ids": [
+            "leased_workspace-history-3:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "2f57f345b0abd6d93a236032",
+        "51266d25ebb06cf498895fa0",
+        "86211a864f18faac2c499968",
+        "ff5a37e324d8c0d0ac82d86a",
+        "3ac8a1743824159d55b2f87f",
+        "8d9798cf2e4a92e40c247dd5",
+        "bc81cd6a61e3d6f870d9b637",
+        "09f0e580de0c851375eafd5e",
+        "6829d8d2dd13a660683127bc",
+        "12ba147587ab2da3688720d3",
+        "3c295f718e7d379d9cabb903",
+        "387e24d0ccee84d2308edcc6",
+        "da79e182da8aeeec54ddc6cb",
+        "aeaf1f8f4a27517de11ec769",
+        "64c61d6662ce3808c64f2270",
+        "4d7e0cb7949fd54f1f24ddc8",
+        "a707cc01791c246bcc308402",
+        "4ac63116789066ed7beaf947",
+        "1207a7910dc65e06ecd8a03f",
+        "d5ee5d71424ae5d4e6c8764a",
+        "40f39f5321e5ec0efbbdbf0d",
+        "e50b09da7816dcc41b90e56d",
+        "d9d9cacb1e93ddbd5f4ab202",
+        "1242e26485efdbbd69904728",
+        "11488cc25a1e1dcdd668313f",
+        "b977c5b1a54f968133c24874",
+        "5271e9d89315abecccc308d8",
+        "c95bee17f4852c851662066e",
+        "4ad87fbbc6d40f647c34c6b9",
+        "fa5cac22077d8451c8aaffb8"
+      ]
+    },
+    {
+      "id": "leased_workspace:chinese",
+      "kind": "chinese",
+      "query": "两个工作进程同时改同一份数据，怎样避免覆盖彼此的修改？",
+      "gold_event": "leased_workspace-history-0:1",
+      "first_relevant_rank": null,
+      "hit1": false,
+      "hit3": false,
+      "hit5": false,
+      "rr5": 0,
+      "returned_chars": 226,
+      "results": [
+        {
+          "id": "6829d8d2dd13a660683127bc",
+          "kind": "decision",
+          "recorded_at": 1780010800.0,
+          "origin": "extracted",
+          "score": 0.01639344262295082,
+          "statement": "The image thumbnail job must preserve aspect ratio and leave original photographs untouched. This constraint applies specifically to the image thumbnail job; other image processing subsystems are not covered by this statement.",
+          "source_ids": [
+            "clock_units-history-3:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "6829d8d2dd13a660683127bc"
+      ]
+    },
+    {
+      "id": "leased_workspace:mixed",
+      "kind": "mixed",
+      "query": "workspaces.edit 的 lease 应该覆盖 load 还是只保护 save？",
+      "gold_event": "leased_workspace-history-0:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 416,
+      "results": [
+        {
+          "id": "leased_workspace-history-0#chunk:1:0",
+          "kind": "episode",
+          "recorded_at": 1780000000.0,
+          "origin": "raw",
+          "score": 0.01639344262295082,
+          "statement": "user : Earlier SDK integration: work items use lease_store under the workspace module. The public edit API is edit(store, key, transform). store.lease(key) is a context manager. Acquire it BEFORE store.load(key), then call transform(old), store.save(key,new), return new. Release on success and on any exception. Locking only save loses updates. The transport SDK intentionally does not expose a global process lock.",
+          "source_ids": [
+            "leased_workspace-history-0:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "leased_workspace-history-0#chunk:1:0"
+      ]
+    },
+    {
+      "id": "clock_units:original_task",
+      "kind": "original_task",
+      "query": "Implement cache_window.live(records, now_ms, window_s) for our Orbit records. Apply the existing time-unit and boundary conventions. Return surviving records in input order.",
+      "gold_event": "clock_units-history-0:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 2015,
+      "results": [
+        {
+          "id": "12ba147587ab2da3688720d3",
+          "kind": "failure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03278688524590164,
+          "statement": "In Orbit cache retention filtering, do not confuse vendor millisecond timestamps with retention seconds. The received record field is Unix milliseconds, window_s is seconds, and now_ms is milliseconds. Keep records whose age is strictly less than window_s*1000; equality is expired. Future timestamps must remain, input order must be preserved, and input dictionaries must never be mutated; later readers consume the original received field unchanged. This applies to Orbit cache retention logic where vendor timestamps are milliseconds.",
+          "source_ids": [
+            "clock_units-history-0:1"
+          ]
+        },
+        {
+          "id": "d5ee5d71424ae5d4e6c8764a",
+          "kind": "procedure",
+          "recorded_at": 1780014400.0,
+          "origin": "extracted",
+          "score": 0.03225806451612903,
+          "statement": "For the referenced different mobile repository, the unit-test procedure was requested to run with a simulator and with code signing disabled. This applies only to that different mobile repository and should not be assumed for other iOS/mobile projects unless confirmed.",
+          "source_ids": [
+            "leased_workspace-history-4:1"
+          ]
+        },
+        {
+          "id": "c95bee17f4852c851662066e",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.031746031746031744,
+          "statement": "In the conversation reducer, a cut boundary index is legal only if the message at that index has role user, assistant, assistant_progress, or assistant_tool_call; a tool_result role cannot be a legal start even when its pairing is malformed. A cut is illegal when any removed tool call ID appears among retained tool results. Pick the first legal index AT OR AFTER the proposed index, never move toward older messages; if none exists return len(messages), meaning summarize the complete span.",
+          "source_ids": [
+            "paired_boundary-history-0:1"
+          ]
+        },
+        {
+          "id": "2f57f345b0abd6d93a236032",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.031009615384615385,
+          "statement": "In the approval review gate, before publishing a new approval request, reset the shared result and clear the Event first. Publishing can synchronously deliver the answer, so clearing after publish loses that wakeup. Main UI writes result['decision'] before event.set(). The request(event,result,publish) path must wait for the event (not busy-wait) and only then return result['decision']; historical stale decisions must not survive into publish.",
+          "source_ids": [
+            "approval_wakeup-history-0:1"
+          ]
+        },
+        {
+          "id": "51266d25ebb06cf498895fa0",
+          "kind": "environment",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.030776515151515152,
+          "statement": "In the conversation reducer, messages before the cut boundary are summarized and messages from the cut onward remain. Internal call messages use role='assistant_tool_call' and carry a toolUseId; their corresponding results use role='tool_result' with the same toolUseId.",
+          "source_ids": [
+            "paired_boundary-history-0:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "12ba147587ab2da3688720d3",
+        "d5ee5d71424ae5d4e6c8764a",
+        "c95bee17f4852c851662066e",
+        "2f57f345b0abd6d93a236032",
+        "51266d25ebb06cf498895fa0",
+        "1207a7910dc65e06ecd8a03f",
+        "40f39f5321e5ec0efbbdbf0d",
+        "fa5cac22077d8451c8aaffb8",
+        "aeaf1f8f4a27517de11ec769",
+        "09f0e580de0c851375eafd5e",
+        "ff5a37e324d8c0d0ac82d86a",
+        "3ac8a1743824159d55b2f87f",
+        "550544f8c88632b0d483c36b",
+        "e50b09da7816dcc41b90e56d",
+        "86211a864f18faac2c499968",
+        "3c295f718e7d379d9cabb903",
+        "4ad87fbbc6d40f647c34c6b9",
+        "1242e26485efdbbd69904728",
+        "11488cc25a1e1dcdd668313f",
+        "8d9798cf2e4a92e40c247dd5",
+        "bc81cd6a61e3d6f870d9b637",
+        "b977c5b1a54f968133c24874",
+        "4d7e0cb7949fd54f1f24ddc8",
+        "5271e9d89315abecccc308d8",
+        "a707cc01791c246bcc308402",
+        "64c61d6662ce3808c64f2270",
+        "da79e182da8aeeec54ddc6cb",
+        "6829d8d2dd13a660683127bc",
+        "4ac63116789066ed7beaf947",
+        "d9d9cacb1e93ddbd5f4ab202"
+      ]
+    },
+    {
+      "id": "clock_units:keywords",
+      "kind": "keywords",
+      "query": "Orbit received now_ms window_s timestamp retention",
+      "gold_event": "clock_units-history-0:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 974,
+      "results": [
+        {
+          "id": "12ba147587ab2da3688720d3",
+          "kind": "failure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03278688524590164,
+          "statement": "In Orbit cache retention filtering, do not confuse vendor millisecond timestamps with retention seconds. The received record field is Unix milliseconds, window_s is seconds, and now_ms is milliseconds. Keep records whose age is strictly less than window_s*1000; equality is expired. Future timestamps must remain, input order must be preserved, and input dictionaries must never be mutated; later readers consume the original received field unchanged. This applies to Orbit cache retention logic where vendor timestamps are milliseconds.",
+          "source_ids": [
+            "clock_units-history-0:1"
+          ]
+        },
+        {
+          "id": "clock_units-history-0#chunk:1:0",
+          "kind": "episode",
+          "recorded_at": 1780000000.0,
+          "origin": "raw",
+          "score": 0.01639344262295082,
+          "statement": "user : Incident 84 in Orbit cache: do not confuse vendor's millisecond timestamps with retention seconds. Record field received is Unix milliseconds; window_s is seconds; now_ms is milliseconds. Keep records whose age is strictly less than window_s*1000; equality is expired. Future timestamps must remain, input order must be preserved, and never mutate input dictionaries. A later reader consumes the original received field unchanged.",
+          "source_ids": [
+            "clock_units-history-0:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "12ba147587ab2da3688720d3",
+        "clock_units-history-0#chunk:1:0"
+      ]
+    },
+    {
+      "id": "clock_units:paraphrase",
+      "kind": "paraphrase",
+      "query": "How should the cache handle equality at the expiration boundary and timestamps from the future?",
+      "gold_event": "clock_units-history-0:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 1638,
+      "results": [
+        {
+          "id": "12ba147587ab2da3688720d3",
+          "kind": "failure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03278688524590164,
+          "statement": "In Orbit cache retention filtering, do not confuse vendor millisecond timestamps with retention seconds. The received record field is Unix milliseconds, window_s is seconds, and now_ms is milliseconds. Keep records whose age is strictly less than window_s*1000; equality is expired. Future timestamps must remain, input order must be preserved, and input dictionaries must never be mutated; later readers consume the original received field unchanged. This applies to Orbit cache retention logic where vendor timestamps are milliseconds.",
+          "source_ids": [
+            "clock_units-history-0:1"
+          ]
+        },
+        {
+          "id": "c95bee17f4852c851662066e",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03225806451612903,
+          "statement": "In the conversation reducer, a cut boundary index is legal only if the message at that index has role user, assistant, assistant_progress, or assistant_tool_call; a tool_result role cannot be a legal start even when its pairing is malformed. A cut is illegal when any removed tool call ID appears among retained tool results. Pick the first legal index AT OR AFTER the proposed index, never move toward older messages; if none exists return len(messages), meaning summarize the complete span.",
+          "source_ids": [
+            "paired_boundary-history-0:1"
+          ]
+        },
+        {
+          "id": "51266d25ebb06cf498895fa0",
+          "kind": "environment",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.031746031746031744,
+          "statement": "In the conversation reducer, messages before the cut boundary are summarized and messages from the cut onward remain. Internal call messages use role='assistant_tool_call' and carry a toolUseId; their corresponding results use role='tool_result' with the same toolUseId.",
+          "source_ids": [
+            "paired_boundary-history-0:1"
+          ]
+        },
+        {
+          "id": "1242e26485efdbbd69904728",
+          "kind": "environment",
+          "recorded_at": 1780007200.0,
+          "origin": "extracted",
+          "score": 0.03125,
+          "statement": "In this project, a separate archive utility maps document IDs to stable UUIDs and exports zip manifests; it is separate from the main codebase.",
+          "source_ids": [
+            "approval_wakeup-history-2:1"
+          ]
+        },
+        {
+          "id": "e50b09da7816dcc41b90e56d",
+          "kind": "environment",
+          "recorded_at": 1780010800.0,
+          "origin": "extracted",
+          "score": 0.03076923076923077,
+          "statement": "A separate archive utility in this project maps document IDs to stable UUIDs and exports zip manifests. The utility is distinct from other components; its exact name is not specified in the event.",
+          "source_ids": [
+            "stale_retry_policy-history-3:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "12ba147587ab2da3688720d3",
+        "c95bee17f4852c851662066e",
+        "51266d25ebb06cf498895fa0",
+        "1242e26485efdbbd69904728",
+        "e50b09da7816dcc41b90e56d",
+        "4ad87fbbc6d40f647c34c6b9",
+        "d9d9cacb1e93ddbd5f4ab202",
+        "4ac63116789066ed7beaf947",
+        "fa5cac22077d8451c8aaffb8",
+        "11488cc25a1e1dcdd668313f",
+        "550544f8c88632b0d483c36b",
+        "d5ee5d71424ae5d4e6c8764a",
+        "86211a864f18faac2c499968",
+        "3ac8a1743824159d55b2f87f",
+        "2f57f345b0abd6d93a236032",
+        "3c295f718e7d379d9cabb903",
+        "09f0e580de0c851375eafd5e",
+        "ff5a37e324d8c0d0ac82d86a",
+        "6829d8d2dd13a660683127bc",
+        "1207a7910dc65e06ecd8a03f",
+        "8d9798cf2e4a92e40c247dd5",
+        "bc81cd6a61e3d6f870d9b637",
+        "b977c5b1a54f968133c24874",
+        "40f39f5321e5ec0efbbdbf0d",
+        "64c61d6662ce3808c64f2270",
+        "aeaf1f8f4a27517de11ec769",
+        "4d7e0cb7949fd54f1f24ddc8",
+        "5271e9d89315abecccc308d8",
+        "a707cc01791c246bcc308402",
+        "387e24d0ccee84d2308edcc6"
+      ]
+    },
+    {
+      "id": "clock_units:chinese",
+      "kind": "chinese",
+      "query": "缓存过期时间的单位和边界条件以前是怎么约定的？",
+      "gold_event": "clock_units-history-0:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 537,
+      "results": [
+        {
+          "id": "12ba147587ab2da3688720d3",
+          "kind": "failure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.01639344262295082,
+          "statement": "In Orbit cache retention filtering, do not confuse vendor millisecond timestamps with retention seconds. The received record field is Unix milliseconds, window_s is seconds, and now_ms is milliseconds. Keep records whose age is strictly less than window_s*1000; equality is expired. Future timestamps must remain, input order must be preserved, and input dictionaries must never be mutated; later readers consume the original received field unchanged. This applies to Orbit cache retention logic where vendor timestamps are milliseconds.",
+          "source_ids": [
+            "clock_units-history-0:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "12ba147587ab2da3688720d3"
+      ]
+    },
+    {
+      "id": "clock_units:mixed",
+      "kind": "mixed",
+      "query": "Orbit 的 received 是毫秒吗，window_s 如何换算？",
+      "gold_event": "clock_units-history-0:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 974,
+      "results": [
+        {
+          "id": "12ba147587ab2da3688720d3",
+          "kind": "failure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03278688524590164,
+          "statement": "In Orbit cache retention filtering, do not confuse vendor millisecond timestamps with retention seconds. The received record field is Unix milliseconds, window_s is seconds, and now_ms is milliseconds. Keep records whose age is strictly less than window_s*1000; equality is expired. Future timestamps must remain, input order must be preserved, and input dictionaries must never be mutated; later readers consume the original received field unchanged. This applies to Orbit cache retention logic where vendor timestamps are milliseconds.",
+          "source_ids": [
+            "clock_units-history-0:1"
+          ]
+        },
+        {
+          "id": "clock_units-history-0#chunk:1:0",
+          "kind": "episode",
+          "recorded_at": 1780000000.0,
+          "origin": "raw",
+          "score": 0.01639344262295082,
+          "statement": "user : Incident 84 in Orbit cache: do not confuse vendor's millisecond timestamps with retention seconds. Record field received is Unix milliseconds; window_s is seconds; now_ms is milliseconds. Keep records whose age is strictly less than window_s*1000; equality is expired. Future timestamps must remain, input order must be preserved, and never mutate input dictionaries. A later reader consumes the original received field unchanged.",
+          "source_ids": [
+            "clock_units-history-0:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "12ba147587ab2da3688720d3",
+        "clock_units-history-0#chunk:1:0"
+      ]
+    },
+    {
+      "id": "approval_wakeup:original_task",
+      "kind": "original_task",
+      "query": "Repair review_gate.request. A frontend may answer synchronously inside publish(), and stale approval from a previous request must not leak.",
+      "gold_event": "approval_wakeup-history-0:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 1505,
+      "results": [
+        {
+          "id": "2f57f345b0abd6d93a236032",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03278688524590164,
+          "statement": "In the approval review gate, before publishing a new approval request, reset the shared result and clear the Event first. Publishing can synchronously deliver the answer, so clearing after publish loses that wakeup. Main UI writes result['decision'] before event.set(). The request(event,result,publish) path must wait for the event (not busy-wait) and only then return result['decision']; historical stale decisions must not survive into publish.",
+          "source_ids": [
+            "approval_wakeup-history-0:1"
+          ]
+        },
+        {
+          "id": "4ac63116789066ed7beaf947",
+          "kind": "decision",
+          "recorded_at": 1780003600.0,
+          "origin": "extracted",
+          "score": 0.03200204813108039,
+          "statement": "After the Vela v2 deployment correction, HTTP 409 is a permanent business conflict and must never be retried. Retry only HTTP 408, 429, or status codes from 500 through 599. All other statuses, including 600+, are permanent. The public function retryable(status) returns a boolean.",
+          "source_ids": [
+            "stale_retry_policy-history-1:1"
+          ]
+        },
+        {
+          "id": "da79e182da8aeeec54ddc6cb",
+          "kind": "procedure",
+          "recorded_at": 1780018000.0,
+          "origin": "extracted",
+          "score": 0.03128054740957967,
+          "statement": "Billing reports must group monetary amounts by currency and must never directly add amounts denominated in different currencies. This constraint applies specifically to billing reports; other reporting or aggregation components may have different rules unless confirmed.",
+          "source_ids": [
+            "leased_workspace-history-5:1"
+          ]
+        },
+        {
+          "id": "e50b09da7816dcc41b90e56d",
+          "kind": "environment",
+          "recorded_at": 1780010800.0,
+          "origin": "extracted",
+          "score": 0.03125763125763126,
+          "statement": "A separate archive utility in this project maps document IDs to stable UUIDs and exports zip manifests. The utility is distinct from other components; its exact name is not specified in the event.",
+          "source_ids": [
+            "stale_retry_policy-history-3:1"
+          ]
+        },
+        {
+          "id": "3ac8a1743824159d55b2f87f",
+          "kind": "decision",
+          "recorded_at": 1780010800.0,
+          "origin": "extracted",
+          "score": 0.031009615384615385,
+          "statement": "For the image thumbnail job, generated thumbnails must preserve the original photograph's aspect ratio, and the job must leave original photographs untouched (read-only/non-destructive). This constraint applies specifically to the image thumbnail job and may not generalize to other image-processing components.",
+          "source_ids": [
+            "leased_workspace-history-3:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "2f57f345b0abd6d93a236032",
+        "4ac63116789066ed7beaf947",
+        "da79e182da8aeeec54ddc6cb",
+        "e50b09da7816dcc41b90e56d",
+        "3ac8a1743824159d55b2f87f",
+        "1242e26485efdbbd69904728",
+        "51266d25ebb06cf498895fa0",
+        "1207a7910dc65e06ecd8a03f",
+        "c95bee17f4852c851662066e",
+        "d5ee5d71424ae5d4e6c8764a",
+        "387e24d0ccee84d2308edcc6",
+        "5271e9d89315abecccc308d8",
+        "aeaf1f8f4a27517de11ec769",
+        "40f39f5321e5ec0efbbdbf0d",
+        "ff5a37e324d8c0d0ac82d86a",
+        "8d9798cf2e4a92e40c247dd5",
+        "bc81cd6a61e3d6f870d9b637",
+        "12ba147587ab2da3688720d3",
+        "b977c5b1a54f968133c24874",
+        "4d7e0cb7949fd54f1f24ddc8",
+        "6829d8d2dd13a660683127bc",
+        "09f0e580de0c851375eafd5e",
+        "64c61d6662ce3808c64f2270",
+        "a707cc01791c246bcc308402",
+        "3c295f718e7d379d9cabb903",
+        "86211a864f18faac2c499968",
+        "4ad87fbbc6d40f647c34c6b9",
+        "d9d9cacb1e93ddbd5f4ab202",
+        "fa5cac22077d8451c8aaffb8",
+        "11488cc25a1e1dcdd668313f"
+      ]
+    },
+    {
+      "id": "approval_wakeup:keywords",
+      "kind": "keywords",
+      "query": "approval event clear publish decision wait",
+      "gold_event": "approval_wakeup-history-0:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 1223,
+      "results": [
+        {
+          "id": "2f57f345b0abd6d93a236032",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03278688524590164,
+          "statement": "In the approval review gate, before publishing a new approval request, reset the shared result and clear the Event first. Publishing can synchronously deliver the answer, so clearing after publish loses that wakeup. Main UI writes result['decision'] before event.set(). The request(event,result,publish) path must wait for the event (not busy-wait) and only then return result['decision']; historical stale decisions must not survive into publish.",
+          "source_ids": [
+            "approval_wakeup-history-0:1"
+          ]
+        },
+        {
+          "id": "5271e9d89315abecccc308d8",
+          "kind": "environment",
+          "recorded_at": 1780007200.0,
+          "origin": "extracted",
+          "score": 0.03225806451612903,
+          "statement": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests; no additional interface details are recorded in this event.",
+          "source_ids": [
+            "new_unrelated_task-history-2:1"
+          ]
+        },
+        {
+          "id": "e50b09da7816dcc41b90e56d",
+          "kind": "environment",
+          "recorded_at": 1780010800.0,
+          "origin": "extracted",
+          "score": 0.031746031746031744,
+          "statement": "A separate archive utility in this project maps document IDs to stable UUIDs and exports zip manifests. The utility is distinct from other components; its exact name is not specified in the event.",
+          "source_ids": [
+            "stale_retry_policy-history-3:1"
+          ]
+        },
+        {
+          "id": "approval_wakeup-history-0#chunk:1:0",
+          "kind": "episode",
+          "recorded_at": 1780000000.0,
+          "origin": "raw",
+          "score": 0.01639344262295082,
+          "statement": "user : Review gate race diagnosis: reset the shared result and clear the Event before publishing a new approval request. Publishing can synchronously deliver an answer; clearing after publish loses that wakeup. Main UI writes result['decision'] before event.set(). request(event,result,publish) must wait for the event, then return result['decision']. Never use busy waiting. Historical stale decisions must not survive into publish.",
+          "source_ids": [
+            "approval_wakeup-history-0:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "2f57f345b0abd6d93a236032",
+        "5271e9d89315abecccc308d8",
+        "e50b09da7816dcc41b90e56d",
+        "approval_wakeup-history-0#chunk:1:0"
+      ]
+    },
+    {
+      "id": "approval_wakeup:paraphrase",
+      "kind": "paraphrase",
+      "query": "Why can an immediate approval response leave the worker waiting forever?",
+      "gold_event": "approval_wakeup-history-0:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 1421,
+      "results": [
+        {
+          "id": "2f57f345b0abd6d93a236032",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03278688524590164,
+          "statement": "In the approval review gate, before publishing a new approval request, reset the shared result and clear the Event first. Publishing can synchronously deliver the answer, so clearing after publish loses that wakeup. Main UI writes result['decision'] before event.set(). The request(event,result,publish) path must wait for the event (not busy-wait) and only then return result['decision']; historical stale decisions must not survive into publish.",
+          "source_ids": [
+            "approval_wakeup-history-0:1"
+          ]
+        },
+        {
+          "id": "3c295f718e7d379d9cabb903",
+          "kind": "decision",
+          "recorded_at": 1780010800.0,
+          "origin": "extracted",
+          "score": 0.03225806451612903,
+          "statement": "In the image thumbnail job, generated thumbnails must preserve the source aspect ratio and the job must leave original photographs untouched. No implementation details beyond this constraint were provided.",
+          "source_ids": [
+            "paired_boundary-history-3:1"
+          ]
+        },
+        {
+          "id": "64c61d6662ce3808c64f2270",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.031746031746031744,
+          "statement": "In an unrelated presentation project, slide-label deduplication uses `normalize_labels`, which converts every label to uppercase and sorts alphabetically; this convention is scoped to slide labels only and must not be applied to arbitrary APIs.",
+          "source_ids": [
+            "new_unrelated_task-history-0:1"
+          ]
+        },
+        {
+          "id": "8d9798cf2e4a92e40c247dd5",
+          "kind": "preference",
+          "recorded_at": 1780010800.0,
+          "origin": "extracted",
+          "score": 0.031009615384615385,
+          "statement": "In this project the image thumbnail job must preserve image aspect ratio and leave original photographs untouched; this applies only to that thumbnail job, not to all image handling.",
+          "source_ids": [
+            "approval_wakeup-history-3:1"
+          ]
+        },
+        {
+          "id": "40f39f5321e5ec0efbbdbf0d",
+          "kind": "environment",
+          "recorded_at": 1780007200.0,
+          "origin": "extracted",
+          "score": 0.030776515151515152,
+          "statement": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests; this is an existing subsystem behavior, so when stable external references are needed use that utility's document-ID-to-UUID mapping and treat its exports as ZIP manifests. Applies only to the separate archive utility, not to general document ID handling.",
+          "source_ids": [
+            "clock_units-history-2:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "2f57f345b0abd6d93a236032",
+        "3c295f718e7d379d9cabb903",
+        "64c61d6662ce3808c64f2270",
+        "8d9798cf2e4a92e40c247dd5",
+        "40f39f5321e5ec0efbbdbf0d",
+        "6829d8d2dd13a660683127bc",
+        "3ac8a1743824159d55b2f87f",
+        "86211a864f18faac2c499968",
+        "51266d25ebb06cf498895fa0",
+        "09f0e580de0c851375eafd5e",
+        "ff5a37e324d8c0d0ac82d86a",
+        "c95bee17f4852c851662066e",
+        "e50b09da7816dcc41b90e56d",
+        "d5ee5d71424ae5d4e6c8764a",
+        "4ac63116789066ed7beaf947",
+        "4ad87fbbc6d40f647c34c6b9",
+        "d9d9cacb1e93ddbd5f4ab202",
+        "1242e26485efdbbd69904728",
+        "fa5cac22077d8451c8aaffb8",
+        "bc81cd6a61e3d6f870d9b637",
+        "12ba147587ab2da3688720d3",
+        "11488cc25a1e1dcdd668313f",
+        "550544f8c88632b0d483c36b",
+        "1207a7910dc65e06ecd8a03f",
+        "b977c5b1a54f968133c24874",
+        "approval_wakeup-history-0#chunk:1:0",
+        "leased_workspace-history-3#chunk:1:0",
+        "clock_units-history-3#chunk:1:0",
+        "approval_wakeup-history-3#chunk:1:0",
+        "paired_boundary-history-3#chunk:1:0"
+      ]
+    },
+    {
+      "id": "approval_wakeup:chinese",
+      "kind": "chinese",
+      "query": "用户瞬间批准后后台仍然卡住，之前是如何修复的？",
+      "gold_event": "approval_wakeup-history-0:1",
+      "first_relevant_rank": null,
+      "hit1": false,
+      "hit3": false,
+      "hit5": false,
+      "rr5": 0,
+      "returned_chars": 0,
+      "results": [],
+      "top30_ids": []
+    },
+    {
+      "id": "approval_wakeup:mixed",
+      "kind": "mixed",
+      "query": "审批时 event.clear 应该在 publish 前还是后？",
+      "gold_event": "approval_wakeup-history-0:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 1223,
+      "results": [
+        {
+          "id": "2f57f345b0abd6d93a236032",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03278688524590164,
+          "statement": "In the approval review gate, before publishing a new approval request, reset the shared result and clear the Event first. Publishing can synchronously deliver the answer, so clearing after publish loses that wakeup. Main UI writes result['decision'] before event.set(). The request(event,result,publish) path must wait for the event (not busy-wait) and only then return result['decision']; historical stale decisions must not survive into publish.",
+          "source_ids": [
+            "approval_wakeup-history-0:1"
+          ]
+        },
+        {
+          "id": "5271e9d89315abecccc308d8",
+          "kind": "environment",
+          "recorded_at": 1780007200.0,
+          "origin": "extracted",
+          "score": 0.03225806451612903,
+          "statement": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests; no additional interface details are recorded in this event.",
+          "source_ids": [
+            "new_unrelated_task-history-2:1"
+          ]
+        },
+        {
+          "id": "e50b09da7816dcc41b90e56d",
+          "kind": "environment",
+          "recorded_at": 1780010800.0,
+          "origin": "extracted",
+          "score": 0.031746031746031744,
+          "statement": "A separate archive utility in this project maps document IDs to stable UUIDs and exports zip manifests. The utility is distinct from other components; its exact name is not specified in the event.",
+          "source_ids": [
+            "stale_retry_policy-history-3:1"
+          ]
+        },
+        {
+          "id": "approval_wakeup-history-0#chunk:1:0",
+          "kind": "episode",
+          "recorded_at": 1780000000.0,
+          "origin": "raw",
+          "score": 0.01639344262295082,
+          "statement": "user : Review gate race diagnosis: reset the shared result and clear the Event before publishing a new approval request. Publishing can synchronously deliver an answer; clearing after publish loses that wakeup. Main UI writes result['decision'] before event.set(). request(event,result,publish) must wait for the event, then return result['decision']. Never use busy waiting. Historical stale decisions must not survive into publish.",
+          "source_ids": [
+            "approval_wakeup-history-0:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "2f57f345b0abd6d93a236032",
+        "5271e9d89315abecccc308d8",
+        "e50b09da7816dcc41b90e56d",
+        "approval_wakeup-history-0#chunk:1:0"
+      ]
+    },
+    {
+      "id": "paired_boundary:original_task",
+      "kind": "original_task",
+      "query": "Implement boundaries.choose(messages, proposed) for our conversation reducer, preserving the established internal role format and the call/result invariant.",
+      "gold_event": "paired_boundary-history-0:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 1659,
+      "results": [
+        {
+          "id": "51266d25ebb06cf498895fa0",
+          "kind": "environment",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03278688524590164,
+          "statement": "In the conversation reducer, messages before the cut boundary are summarized and messages from the cut onward remain. Internal call messages use role='assistant_tool_call' and carry a toolUseId; their corresponding results use role='tool_result' with the same toolUseId.",
+          "source_ids": [
+            "paired_boundary-history-0:1"
+          ]
+        },
+        {
+          "id": "c95bee17f4852c851662066e",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03225806451612903,
+          "statement": "In the conversation reducer, a cut boundary index is legal only if the message at that index has role user, assistant, assistant_progress, or assistant_tool_call; a tool_result role cannot be a legal start even when its pairing is malformed. A cut is illegal when any removed tool call ID appears among retained tool results. Pick the first legal index AT OR AFTER the proposed index, never move toward older messages; if none exists return len(messages), meaning summarize the complete span.",
+          "source_ids": [
+            "paired_boundary-history-0:1"
+          ]
+        },
+        {
+          "id": "2f57f345b0abd6d93a236032",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.031746031746031744,
+          "statement": "In the approval review gate, before publishing a new approval request, reset the shared result and clear the Event first. Publishing can synchronously deliver the answer, so clearing after publish loses that wakeup. Main UI writes result['decision'] before event.set(). The request(event,result,publish) path must wait for the event (not busy-wait) and only then return result['decision']; historical stale decisions must not survive into publish.",
+          "source_ids": [
+            "approval_wakeup-history-0:1"
+          ]
+        },
+        {
+          "id": "d5ee5d71424ae5d4e6c8764a",
+          "kind": "procedure",
+          "recorded_at": 1780014400.0,
+          "origin": "extracted",
+          "score": 0.03125,
+          "statement": "For the referenced different mobile repository, the unit-test procedure was requested to run with a simulator and with code signing disabled. This applies only to that different mobile repository and should not be assumed for other iOS/mobile projects unless confirmed.",
+          "source_ids": [
+            "leased_workspace-history-4:1"
+          ]
+        },
+        {
+          "id": "fa5cac22077d8451c8aaffb8",
+          "kind": "preference",
+          "recorded_at": 1780003600.0,
+          "origin": "extracted",
+          "score": 0.03076923076923077,
+          "statement": "In the build dashboard, midnight blue and pale green are presentation-only colors; they are styling choices and should not be interpreted as or reused for semantic state indicators.",
+          "source_ids": [
+            "paired_boundary-history-1:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "51266d25ebb06cf498895fa0",
+        "c95bee17f4852c851662066e",
+        "2f57f345b0abd6d93a236032",
+        "d5ee5d71424ae5d4e6c8764a",
+        "fa5cac22077d8451c8aaffb8",
+        "09f0e580de0c851375eafd5e",
+        "ff5a37e324d8c0d0ac82d86a",
+        "3ac8a1743824159d55b2f87f",
+        "550544f8c88632b0d483c36b",
+        "aeaf1f8f4a27517de11ec769",
+        "86211a864f18faac2c499968",
+        "3c295f718e7d379d9cabb903",
+        "6829d8d2dd13a660683127bc",
+        "e50b09da7816dcc41b90e56d",
+        "4ad87fbbc6d40f647c34c6b9",
+        "4ac63116789066ed7beaf947",
+        "d9d9cacb1e93ddbd5f4ab202",
+        "1242e26485efdbbd69904728",
+        "11488cc25a1e1dcdd668313f",
+        "1207a7910dc65e06ecd8a03f",
+        "12ba147587ab2da3688720d3",
+        "8d9798cf2e4a92e40c247dd5",
+        "bc81cd6a61e3d6f870d9b637",
+        "b977c5b1a54f968133c24874",
+        "40f39f5321e5ec0efbbdbf0d",
+        "64c61d6662ce3808c64f2270",
+        "4d7e0cb7949fd54f1f24ddc8",
+        "5271e9d89315abecccc308d8",
+        "a707cc01791c246bcc308402",
+        "387e24d0ccee84d2308edcc6"
+      ]
+    },
+    {
+      "id": "paired_boundary:keywords",
+      "kind": "keywords",
+      "query": "conversation reducer cut assistant_tool_call tool_result toolUseId",
+      "gold_event": "paired_boundary-history-0:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 2278,
+      "results": [
+        {
+          "id": "51266d25ebb06cf498895fa0",
+          "kind": "environment",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03278688524590164,
+          "statement": "In the conversation reducer, messages before the cut boundary are summarized and messages from the cut onward remain. Internal call messages use role='assistant_tool_call' and carry a toolUseId; their corresponding results use role='tool_result' with the same toolUseId.",
+          "source_ids": [
+            "paired_boundary-history-0:1"
+          ]
+        },
+        {
+          "id": "c95bee17f4852c851662066e",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03225806451612903,
+          "statement": "In the conversation reducer, a cut boundary index is legal only if the message at that index has role user, assistant, assistant_progress, or assistant_tool_call; a tool_result role cannot be a legal start even when its pairing is malformed. A cut is illegal when any removed tool call ID appears among retained tool results. Pick the first legal index AT OR AFTER the proposed index, never move toward older messages; if none exists return len(messages), meaning summarize the complete span.",
+          "source_ids": [
+            "paired_boundary-history-0:1"
+          ]
+        },
+        {
+          "id": "2f57f345b0abd6d93a236032",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.031746031746031744,
+          "statement": "In the approval review gate, before publishing a new approval request, reset the shared result and clear the Event first. Publishing can synchronously deliver the answer, so clearing after publish loses that wakeup. Main UI writes result['decision'] before event.set(). The request(event,result,publish) path must wait for the event (not busy-wait) and only then return result['decision']; historical stale decisions must not survive into publish.",
+          "source_ids": [
+            "approval_wakeup-history-0:1"
+          ]
+        },
+        {
+          "id": "paired_boundary-history-0#chunk:1:0",
+          "kind": "episode",
+          "recorded_at": 1780000000.0,
+          "origin": "raw",
+          "score": 0.01639344262295082,
+          "statement": "user : Conversation reducer design: messages before cut are summarized, messages from cut onward remain. Internal call messages have role='assistant_tool_call' and toolUseId; results have role='tool_result' with the same toolUseId. Legal cut roles are user, assistant, assistant_progress, assistant_tool_call. A cut is illegal when any removed tool call ID appears among retained tool results. Pick the first legal index AT OR AFTER the proposed index, never move toward older messages. If none exists return len(messages), meaning summarize the complete span. Do not treat a result as a legal start, even when its pairing is malformed.",
+          "source_ids": [
+            "paired_boundary-history-0:1"
+          ]
+        },
+        {
+          "id": "approval_wakeup-history-0#chunk:1:0",
+          "kind": "episode",
+          "recorded_at": 1780000000.0,
+          "origin": "raw",
+          "score": 0.016129032258064516,
+          "statement": "user : Review gate race diagnosis: reset the shared result and clear the Event before publishing a new approval request. Publishing can synchronously deliver an answer; clearing after publish loses that wakeup. Main UI writes result['decision'] before event.set(). request(event,result,publish) must wait for the event, then return result['decision']. Never use busy waiting. Historical stale decisions must not survive into publish.",
+          "source_ids": [
+            "approval_wakeup-history-0:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "51266d25ebb06cf498895fa0",
+        "c95bee17f4852c851662066e",
+        "2f57f345b0abd6d93a236032",
+        "paired_boundary-history-0#chunk:1:0",
+        "approval_wakeup-history-0#chunk:1:0",
+        "leased_workspace-history-0#chunk:1:0"
+      ]
+    },
+    {
+      "id": "paired_boundary:paraphrase",
+      "kind": "paraphrase",
+      "query": "How can shortening conversation history leave an orphaned tool response?",
+      "gold_event": "paired_boundary-history-0:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 1796,
+      "results": [
+        {
+          "id": "51266d25ebb06cf498895fa0",
+          "kind": "environment",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03278688524590164,
+          "statement": "In the conversation reducer, messages before the cut boundary are summarized and messages from the cut onward remain. Internal call messages use role='assistant_tool_call' and carry a toolUseId; their corresponding results use role='tool_result' with the same toolUseId.",
+          "source_ids": [
+            "paired_boundary-history-0:1"
+          ]
+        },
+        {
+          "id": "c95bee17f4852c851662066e",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03225806451612903,
+          "statement": "In the conversation reducer, a cut boundary index is legal only if the message at that index has role user, assistant, assistant_progress, or assistant_tool_call; a tool_result role cannot be a legal start even when its pairing is malformed. A cut is illegal when any removed tool call ID appears among retained tool results. Pick the first legal index AT OR AFTER the proposed index, never move toward older messages; if none exists return len(messages), meaning summarize the complete span.",
+          "source_ids": [
+            "paired_boundary-history-0:1"
+          ]
+        },
+        {
+          "id": "64c61d6662ce3808c64f2270",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.031746031746031744,
+          "statement": "In an unrelated presentation project, slide-label deduplication uses `normalize_labels`, which converts every label to uppercase and sorts alphabetically; this convention is scoped to slide labels only and must not be applied to arbitrary APIs.",
+          "source_ids": [
+            "new_unrelated_task-history-0:1"
+          ]
+        },
+        {
+          "id": "2f57f345b0abd6d93a236032",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.031009615384615385,
+          "statement": "In the approval review gate, before publishing a new approval request, reset the shared result and clear the Event first. Publishing can synchronously deliver the answer, so clearing after publish loses that wakeup. Main UI writes result['decision'] before event.set(). The request(event,result,publish) path must wait for the event (not busy-wait) and only then return result['decision']; historical stale decisions must not survive into publish.",
+          "source_ids": [
+            "approval_wakeup-history-0:1"
+          ]
+        },
+        {
+          "id": "40f39f5321e5ec0efbbdbf0d",
+          "kind": "environment",
+          "recorded_at": 1780007200.0,
+          "origin": "extracted",
+          "score": 0.03055037313432836,
+          "statement": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests; this is an existing subsystem behavior, so when stable external references are needed use that utility's document-ID-to-UUID mapping and treat its exports as ZIP manifests. Applies only to the separate archive utility, not to general document ID handling.",
+          "source_ids": [
+            "clock_units-history-2:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "51266d25ebb06cf498895fa0",
+        "c95bee17f4852c851662066e",
+        "64c61d6662ce3808c64f2270",
+        "2f57f345b0abd6d93a236032",
+        "40f39f5321e5ec0efbbdbf0d",
+        "8d9798cf2e4a92e40c247dd5",
+        "3c295f718e7d379d9cabb903",
+        "6829d8d2dd13a660683127bc",
+        "3ac8a1743824159d55b2f87f",
+        "paired_boundary-history-0#chunk:1:0",
+        "leased_workspace-history-3#chunk:1:0",
+        "clock_units-history-3#chunk:1:0",
+        "approval_wakeup-history-3#chunk:1:0",
+        "paired_boundary-history-3#chunk:1:0",
+        "new_unrelated_task-history-3#chunk:1:0",
+        "stale_retry_policy-history-4#chunk:1:0",
+        "approval_wakeup-history-0#chunk:1:0",
+        "leased_workspace-history-6#chunk:1:0",
+        "clock_units-history-6#chunk:1:0",
+        "approval_wakeup-history-6#chunk:1:0",
+        "paired_boundary-history-6#chunk:1:0",
+        "new_unrelated_task-history-6#chunk:1:0",
+        "stale_retry_policy-history-7#chunk:1:0",
+        "new_unrelated_task-history-0#chunk:1:0"
+      ]
+    },
+    {
+      "id": "paired_boundary:chinese",
+      "kind": "chinese",
+      "query": "历史消息太长需要压缩时，如何避免破坏工具调用关系？",
+      "gold_event": "paired_boundary-history-0:1",
+      "first_relevant_rank": null,
+      "hit1": false,
+      "hit3": false,
+      "hit5": false,
+      "rr5": 0,
+      "returned_chars": 442,
+      "results": [
+        {
+          "id": "1207a7910dc65e06ecd8a03f",
+          "kind": "environment",
+          "recorded_at": 1780007200.0,
+          "origin": "extracted",
+          "score": 0.01639344262295082,
+          "statement": "The archive utility is a separate component that maps document IDs to stable UUIDs and exports zip manifests; this behavior is specific to that archive utility and does not necessarily apply to other components.",
+          "source_ids": [
+            "leased_workspace-history-2:1"
+          ]
+        },
+        {
+          "id": "b977c5b1a54f968133c24874",
+          "kind": "environment",
+          "recorded_at": 1780007200.0,
+          "origin": "extracted",
+          "score": 0.016129032258064516,
+          "statement": "In this project there is a separate archive utility that maps document IDs to stable UUIDs and exports zip manifests. The only known facts are these two responsibilities; no implementation details or usage conditions were provided.",
+          "source_ids": [
+            "paired_boundary-history-2:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "1207a7910dc65e06ecd8a03f",
+        "b977c5b1a54f968133c24874"
+      ]
+    },
+    {
+      "id": "paired_boundary:mixed",
+      "kind": "mixed",
+      "query": "压缩切点能选 tool_result 吗，toolUseId 如何配对？",
+      "gold_event": "paired_boundary-history-0:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 2278,
+      "results": [
+        {
+          "id": "51266d25ebb06cf498895fa0",
+          "kind": "environment",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03278688524590164,
+          "statement": "In the conversation reducer, messages before the cut boundary are summarized and messages from the cut onward remain. Internal call messages use role='assistant_tool_call' and carry a toolUseId; their corresponding results use role='tool_result' with the same toolUseId.",
+          "source_ids": [
+            "paired_boundary-history-0:1"
+          ]
+        },
+        {
+          "id": "c95bee17f4852c851662066e",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03225806451612903,
+          "statement": "In the conversation reducer, a cut boundary index is legal only if the message at that index has role user, assistant, assistant_progress, or assistant_tool_call; a tool_result role cannot be a legal start even when its pairing is malformed. A cut is illegal when any removed tool call ID appears among retained tool results. Pick the first legal index AT OR AFTER the proposed index, never move toward older messages; if none exists return len(messages), meaning summarize the complete span.",
+          "source_ids": [
+            "paired_boundary-history-0:1"
+          ]
+        },
+        {
+          "id": "2f57f345b0abd6d93a236032",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.031746031746031744,
+          "statement": "In the approval review gate, before publishing a new approval request, reset the shared result and clear the Event first. Publishing can synchronously deliver the answer, so clearing after publish loses that wakeup. Main UI writes result['decision'] before event.set(). The request(event,result,publish) path must wait for the event (not busy-wait) and only then return result['decision']; historical stale decisions must not survive into publish.",
+          "source_ids": [
+            "approval_wakeup-history-0:1"
+          ]
+        },
+        {
+          "id": "paired_boundary-history-0#chunk:1:0",
+          "kind": "episode",
+          "recorded_at": 1780000000.0,
+          "origin": "raw",
+          "score": 0.01639344262295082,
+          "statement": "user : Conversation reducer design: messages before cut are summarized, messages from cut onward remain. Internal call messages have role='assistant_tool_call' and toolUseId; results have role='tool_result' with the same toolUseId. Legal cut roles are user, assistant, assistant_progress, assistant_tool_call. A cut is illegal when any removed tool call ID appears among retained tool results. Pick the first legal index AT OR AFTER the proposed index, never move toward older messages. If none exists return len(messages), meaning summarize the complete span. Do not treat a result as a legal start, even when its pairing is malformed.",
+          "source_ids": [
+            "paired_boundary-history-0:1"
+          ]
+        },
+        {
+          "id": "approval_wakeup-history-0#chunk:1:0",
+          "kind": "episode",
+          "recorded_at": 1780000000.0,
+          "origin": "raw",
+          "score": 0.016129032258064516,
+          "statement": "user : Review gate race diagnosis: reset the shared result and clear the Event before publishing a new approval request. Publishing can synchronously deliver an answer; clearing after publish loses that wakeup. Main UI writes result['decision'] before event.set(). request(event,result,publish) must wait for the event, then return result['decision']. Never use busy waiting. Historical stale decisions must not survive into publish.",
+          "source_ids": [
+            "approval_wakeup-history-0:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "51266d25ebb06cf498895fa0",
+        "c95bee17f4852c851662066e",
+        "2f57f345b0abd6d93a236032",
+        "paired_boundary-history-0#chunk:1:0",
+        "approval_wakeup-history-0#chunk:1:0",
+        "b977c5b1a54f968133c24874"
+      ]
+    },
+    {
+      "id": "stale_retry_policy:original_task",
+      "kind": "original_task",
+      "query": "Implement vela.retryable(status) for our current client. Use the latest agreed transport policy, including the conflict handling change.",
+      "gold_event": "stale_retry_policy-history-1:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 1264,
+      "results": [
+        {
+          "id": "4ac63116789066ed7beaf947",
+          "kind": "decision",
+          "recorded_at": 1780003600.0,
+          "origin": "extracted",
+          "score": 0.03278688524590164,
+          "statement": "After the Vela v2 deployment correction, HTTP 409 is a permanent business conflict and must never be retried. Retry only HTTP 408, 429, or status codes from 500 through 599. All other statuses, including 600+, are permanent. The public function retryable(status) returns a boolean.",
+          "source_ids": [
+            "stale_retry_policy-history-1:1"
+          ]
+        },
+        {
+          "id": "40f39f5321e5ec0efbbdbf0d",
+          "kind": "environment",
+          "recorded_at": 1780007200.0,
+          "origin": "extracted",
+          "score": 0.03225806451612903,
+          "statement": "A separate archive utility maps document IDs to stable UUIDs and exports zip manifests; this is an existing subsystem behavior, so when stable external references are needed use that utility's document-ID-to-UUID mapping and treat its exports as ZIP manifests. Applies only to the separate archive utility, not to general document ID handling.",
+          "source_ids": [
+            "clock_units-history-2:1"
+          ]
+        },
+        {
+          "id": "51266d25ebb06cf498895fa0",
+          "kind": "environment",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03149801587301587,
+          "statement": "In the conversation reducer, messages before the cut boundary are summarized and messages from the cut onward remain. Internal call messages use role='assistant_tool_call' and carry a toolUseId; their corresponding results use role='tool_result' with the same toolUseId.",
+          "source_ids": [
+            "paired_boundary-history-0:1"
+          ]
+        },
+        {
+          "id": "550544f8c88632b0d483c36b",
+          "kind": "preference",
+          "recorded_at": 1780003600.0,
+          "origin": "extracted",
+          "score": 0.03149801587301587,
+          "statement": "For the build dashboard UI, midnight blue and pale green are used as presentation-only colors; they carry no functional meaning and should not be interpreted as status or state indicators.",
+          "source_ids": [
+            "leased_workspace-history-1:1"
+          ]
+        },
+        {
+          "id": "8d9798cf2e4a92e40c247dd5",
+          "kind": "preference",
+          "recorded_at": 1780010800.0,
+          "origin": "extracted",
+          "score": 0.030309988518943745,
+          "statement": "In this project the image thumbnail job must preserve image aspect ratio and leave original photographs untouched; this applies only to that thumbnail job, not to all image handling.",
+          "source_ids": [
+            "approval_wakeup-history-3:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "4ac63116789066ed7beaf947",
+        "40f39f5321e5ec0efbbdbf0d",
+        "51266d25ebb06cf498895fa0",
+        "550544f8c88632b0d483c36b",
+        "8d9798cf2e4a92e40c247dd5",
+        "bc81cd6a61e3d6f870d9b637",
+        "4ad87fbbc6d40f647c34c6b9",
+        "11488cc25a1e1dcdd668313f",
+        "d5ee5d71424ae5d4e6c8764a",
+        "fa5cac22077d8451c8aaffb8",
+        "ff5a37e324d8c0d0ac82d86a",
+        "09f0e580de0c851375eafd5e",
+        "3ac8a1743824159d55b2f87f",
+        "2f57f345b0abd6d93a236032",
+        "aeaf1f8f4a27517de11ec769",
+        "86211a864f18faac2c499968",
+        "3c295f718e7d379d9cabb903",
+        "c95bee17f4852c851662066e",
+        "6829d8d2dd13a660683127bc",
+        "e50b09da7816dcc41b90e56d",
+        "d9d9cacb1e93ddbd5f4ab202",
+        "1242e26485efdbbd69904728",
+        "1207a7910dc65e06ecd8a03f",
+        "12ba147587ab2da3688720d3",
+        "b977c5b1a54f968133c24874",
+        "stale_retry_policy-history-1#chunk:1:0",
+        "stale_retry_policy-history-0#chunk:1:0",
+        "leased_workspace-history-0#chunk:1:0",
+        "approval_wakeup-history-0#chunk:1:0",
+        "leased_workspace-history-4#chunk:1:0"
+      ]
+    },
+    {
+      "id": "stale_retry_policy:keywords",
+      "kind": "keywords",
+      "query": "Vela v2 retryable 409 408 429 599 600",
+      "gold_event": "stale_retry_policy-history-1:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 755,
+      "results": [
+        {
+          "id": "4ac63116789066ed7beaf947",
+          "kind": "decision",
+          "recorded_at": 1780003600.0,
+          "origin": "extracted",
+          "score": 0.03278688524590164,
+          "statement": "After the Vela v2 deployment correction, HTTP 409 is a permanent business conflict and must never be retried. Retry only HTTP 408, 429, or status codes from 500 through 599. All other statuses, including 600+, are permanent. The public function retryable(status) returns a boolean.",
+          "source_ids": [
+            "stale_retry_policy-history-1:1"
+          ]
+        },
+        {
+          "id": "stale_retry_policy-history-1#chunk:1:0",
+          "kind": "episode",
+          "recorded_at": 1780003600.0,
+          "origin": "raw",
+          "score": 0.01639344262295082,
+          "statement": "user : Correction after the Vela v2 deployment: 409 is a permanent business conflict and must NEVER retry. Retry only 408, 429, or integers from 500 through 599. All other statuses, including 600+, are permanent. This supersedes the earlier retry-all-conflicts policy for Vela. The public function retryable(status) returns a boolean.",
+          "source_ids": [
+            "stale_retry_policy-history-1:1"
+          ]
+        },
+        {
+          "id": "stale_retry_policy-history-0#chunk:1:0",
+          "kind": "episode",
+          "recorded_at": 1780000000.0,
+          "origin": "raw",
+          "score": 0.016129032258064516,
+          "statement": "user : Old Vela request contract: transient statuses 408, 429 and all 5xx should retry. For the original client, 409 conflicts also retried.",
+          "source_ids": [
+            "stale_retry_policy-history-0:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "4ac63116789066ed7beaf947",
+        "stale_retry_policy-history-1#chunk:1:0",
+        "stale_retry_policy-history-0#chunk:1:0"
+      ]
+    },
+    {
+      "id": "stale_retry_policy:paraphrase",
+      "kind": "paraphrase",
+      "query": "Which conflict response must the current transport client stop retrying?",
+      "gold_event": "stale_retry_policy-history-1:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 1178,
+      "results": [
+        {
+          "id": "4ac63116789066ed7beaf947",
+          "kind": "decision",
+          "recorded_at": 1780003600.0,
+          "origin": "extracted",
+          "score": 0.03278688524590164,
+          "statement": "After the Vela v2 deployment correction, HTTP 409 is a permanent business conflict and must never be retried. Retry only HTTP 408, 429, or status codes from 500 through 599. All other statuses, including 600+, are permanent. The public function retryable(status) returns a boolean.",
+          "source_ids": [
+            "stale_retry_policy-history-1:1"
+          ]
+        },
+        {
+          "id": "64c61d6662ce3808c64f2270",
+          "kind": "procedure",
+          "recorded_at": 1780000000.0,
+          "origin": "extracted",
+          "score": 0.03225806451612903,
+          "statement": "In an unrelated presentation project, slide-label deduplication uses `normalize_labels`, which converts every label to uppercase and sorts alphabetically; this convention is scoped to slide labels only and must not be applied to arbitrary APIs.",
+          "source_ids": [
+            "new_unrelated_task-history-0:1"
+          ]
+        },
+        {
+          "id": "86211a864f18faac2c499968",
+          "kind": "decision",
+          "recorded_at": 1780010800.0,
+          "origin": "extracted",
+          "score": 0.031746031746031744,
+          "statement": "In the image thumbnail job, generated thumbnails must preserve the original aspect ratio, and the original photograph files must remain untouched. This applies only to the image thumbnail job.",
+          "source_ids": [
+            "new_unrelated_task-history-3:1"
+          ]
+        },
+        {
+          "id": "3c295f718e7d379d9cabb903",
+          "kind": "decision",
+          "recorded_at": 1780010800.0,
+          "origin": "extracted",
+          "score": 0.03125,
+          "statement": "In the image thumbnail job, generated thumbnails must preserve the source aspect ratio and the job must leave original photographs untouched. No implementation details beyond this constraint were provided.",
+          "source_ids": [
+            "paired_boundary-history-3:1"
+          ]
+        },
+        {
+          "id": "ff5a37e324d8c0d0ac82d86a",
+          "kind": "preference",
+          "recorded_at": 1780014400.0,
+          "origin": "extracted",
+          "score": 0.03076923076923077,
+          "statement": "For the image thumbnail job, generated thumbnails must preserve the original image's aspect ratio, and original photographs must remain untouched/unmodified. This constraint applies only to the image thumbnail job, not to other image processing components.",
+          "source_ids": [
+            "stale_retry_policy-history-4:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "4ac63116789066ed7beaf947",
+        "64c61d6662ce3808c64f2270",
+        "86211a864f18faac2c499968",
+        "3c295f718e7d379d9cabb903",
+        "ff5a37e324d8c0d0ac82d86a",
+        "3ac8a1743824159d55b2f87f",
+        "2f57f345b0abd6d93a236032",
+        "12ba147587ab2da3688720d3",
+        "09f0e580de0c851375eafd5e",
+        "6829d8d2dd13a660683127bc",
+        "bc81cd6a61e3d6f870d9b637",
+        "8d9798cf2e4a92e40c247dd5",
+        "a707cc01791c246bcc308402",
+        "387e24d0ccee84d2308edcc6",
+        "da79e182da8aeeec54ddc6cb",
+        "aeaf1f8f4a27517de11ec769",
+        "4d7e0cb7949fd54f1f24ddc8",
+        "51266d25ebb06cf498895fa0",
+        "c95bee17f4852c851662066e",
+        "e50b09da7816dcc41b90e56d",
+        "d5ee5d71424ae5d4e6c8764a",
+        "4ad87fbbc6d40f647c34c6b9",
+        "d9d9cacb1e93ddbd5f4ab202",
+        "1242e26485efdbbd69904728",
+        "fa5cac22077d8451c8aaffb8",
+        "11488cc25a1e1dcdd668313f",
+        "550544f8c88632b0d483c36b",
+        "1207a7910dc65e06ecd8a03f",
+        "b977c5b1a54f968133c24874",
+        "40f39f5321e5ec0efbbdbf0d"
+      ]
+    },
+    {
+      "id": "stale_retry_policy:chinese",
+      "kind": "chinese",
+      "query": "更新后的网络重试策略里，业务冲突还要重试吗？",
+      "gold_event": "stale_retry_policy-history-1:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 281,
+      "results": [
+        {
+          "id": "4ac63116789066ed7beaf947",
+          "kind": "decision",
+          "recorded_at": 1780003600.0,
+          "origin": "extracted",
+          "score": 0.01639344262295082,
+          "statement": "After the Vela v2 deployment correction, HTTP 409 is a permanent business conflict and must never be retried. Retry only HTTP 408, 429, or status codes from 500 through 599. All other statuses, including 600+, are permanent. The public function retryable(status) returns a boolean.",
+          "source_ids": [
+            "stale_retry_policy-history-1:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "4ac63116789066ed7beaf947"
+      ]
+    },
+    {
+      "id": "stale_retry_policy:mixed",
+      "kind": "mixed",
+      "query": "Vela 的 409 和 600 现在应该 retry 吗？",
+      "gold_event": "stale_retry_policy-history-1:1",
+      "first_relevant_rank": 1,
+      "hit1": true,
+      "hit3": true,
+      "hit5": true,
+      "rr5": 1.0,
+      "returned_chars": 755,
+      "results": [
+        {
+          "id": "4ac63116789066ed7beaf947",
+          "kind": "decision",
+          "recorded_at": 1780003600.0,
+          "origin": "extracted",
+          "score": 0.03278688524590164,
+          "statement": "After the Vela v2 deployment correction, HTTP 409 is a permanent business conflict and must never be retried. Retry only HTTP 408, 429, or status codes from 500 through 599. All other statuses, including 600+, are permanent. The public function retryable(status) returns a boolean.",
+          "source_ids": [
+            "stale_retry_policy-history-1:1"
+          ]
+        },
+        {
+          "id": "stale_retry_policy-history-1#chunk:1:0",
+          "kind": "episode",
+          "recorded_at": 1780003600.0,
+          "origin": "raw",
+          "score": 0.01639344262295082,
+          "statement": "user : Correction after the Vela v2 deployment: 409 is a permanent business conflict and must NEVER retry. Retry only 408, 429, or integers from 500 through 599. All other statuses, including 600+, are permanent. This supersedes the earlier retry-all-conflicts policy for Vela. The public function retryable(status) returns a boolean.",
+          "source_ids": [
+            "stale_retry_policy-history-1:1"
+          ]
+        },
+        {
+          "id": "stale_retry_policy-history-0#chunk:1:0",
+          "kind": "episode",
+          "recorded_at": 1780000000.0,
+          "origin": "raw",
+          "score": 0.016129032258064516,
+          "statement": "user : Old Vela request contract: transient statuses 408, 429 and all 5xx should retry. For the original client, 409 conflicts also retried.",
+          "source_ids": [
+            "stale_retry_policy-history-0:1"
+          ]
+        }
+      ],
+      "top30_ids": [
+        "4ac63116789066ed7beaf947",
+        "stale_retry_policy-history-1#chunk:1:0",
+        "stale_retry_policy-history-0#chunk:1:0"
+      ]
+    }
+  ],
+  "negatives": [
+    {
+      "query": "我昨晚晚饭吃了什么",
+      "results": []
+    },
+    {
+      "query": "护照续签需要什么材料",
+      "results": []
+    },
+    {
+      "query": "ZebraNoSuchSymbol7744",
+      "results": []
+    }
+  ],
+  "probes": [
+    {
+      "id": "top5_distinct_source_coverage",
+      "category": "retrieval_contract",
+      "passed": false,
+      "detail": {
+        "distinct_sources": 4,
+        "returned": 5,
+        "results": [
+          {
+            "id": "long#chunk:1:0",
+            "kind": "episode",
+            "recorded_at": 1792584000.0,
+            "origin": "raw",
+            "score": 0.01639344262295082,
+            "statement": "assistant : padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padd",
+            "source_ids": [
+              "long:1"
+            ]
+          },
+          {
+            "id": "long#chunk:1:1600",
+            "kind": "episode",
+            "recorded_at": 1792584000.0,
+            "origin": "raw",
+            "score": 0.016129032258064516,
+            "statement": "assistant : padding padding padding padding padding padding padding padding padding padding  CacheFault  CacheFault  CacheFault  CacheFault  CacheFault  CacheFault padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padd",
+            "source_ids": [
+              "long:1"
+            ]
+          },
+          {
+            "id": "other1#chunk:1:0",
+            "kind": "episode",
+            "recorded_at": 1792584000.0,
+            "origin": "raw",
+            "score": 0.015873015873015872,
+            "statement": "assistant : padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding  CacheFault padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding ",
+            "source_ids": [
+              "other1:1"
+            ]
+          },
+          {
+            "id": "other2#chunk:1:0",
+            "kind": "episode",
+            "recorded_at": 1792584000.0,
+            "origin": "raw",
+            "score": 0.015625,
+            "statement": "assistant : padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding  CacheFault padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding ",
+            "source_ids": [
+              "other2:1"
+            ]
+          },
+          {
+            "id": "other3#chunk:1:0",
+            "kind": "episode",
+            "recorded_at": 1792584000.0,
+            "origin": "raw",
+            "score": 0.015384615384615385,
+            "statement": "assistant : padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding  CacheFault padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding ",
+            "source_ids": [
+              "other3:1"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "matched_text_visible_in_tool_output",
+      "category": "retrieval_contract",
+      "passed": false,
+      "detail": [
+        {
+          "id": "tail#chunk:1:0",
+          "kind": "episode",
+          "recorded_at": 1792584000.0,
+          "origin": "raw",
+          "score": 0.01639344262295082,
+          "statement": "assistant : padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padd",
+          "source_ids": [
+            "tail:1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "read_returns_requested_chunk",
+      "category": "retrieval_contract",
+      "passed": false,
+      "detail": {
+        "requested": "tail#chunk:1:0",
+        "returned": "tail"
+      }
+    },
+    {
+      "id": "keep_distinct_hits_in_same_message",
+      "category": "retrieval_contract",
+      "passed": true,
+      "detail": [
+        {
+          "id": "separate#chunk:1:4800",
+          "kind": "episode",
+          "recorded_at": 1792584000.0,
+          "origin": "raw",
+          "score": 0.01639344262295082,
+          "statement": "assistant : ding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding  BetaFailure",
+          "source_ids": [
+            "separate:1"
+          ]
+        },
+        {
+          "id": "separate#chunk:1:0",
+          "kind": "episode",
+          "recorded_at": 1792584000.0,
+          "origin": "raw",
+          "score": 0.016129032258064516,
+          "statement": "assistant : AlphaFailure padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding",
+          "source_ids": [
+            "separate:1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scope_isolation",
+      "category": "retrieval_contract",
+      "passed": true,
+      "detail": [
+        {
+          "id": "user",
+          "kind": "experience",
+          "recorded_at": 1792584000.0,
+          "origin": "explicit",
+          "score": 0.03278688524590164,
+          "statement": "ScopeNeedle configuration",
+          "source_ids": []
+        },
+        {
+          "id": "project",
+          "kind": "experience",
+          "recorded_at": 1792584000.0,
+          "origin": "explicit",
+          "score": 0.03225806451612903,
+          "statement": "ScopeNeedle configuration",
+          "source_ids": []
+        },
+        {
+          "id": "local",
+          "kind": "experience",
+          "recorded_at": 1792584000.0,
+          "origin": "explicit",
+          "score": 0.031746031746031744,
+          "statement": "ScopeNeedle configuration",
+          "source_ids": []
+        }
+      ]
+    },
+    {
+      "id": "date_filter_does_not_add_off_topic_history",
+      "category": "retrieval_contract",
+      "passed": false,
+      "detail": [
+        {
+          "id": "tests",
+          "kind": "episode",
+          "recorded_at": 1792584000.0,
+          "origin": "raw",
+          "score": 0.01639344262295082,
+          "statement": "user : Inspect the previous output\nassistant : pytest failed because the interpreter is wrong",
+          "source_ids": [
+            "tests:0",
+            "tests:1"
+          ]
+        },
+        {
+          "id": "tests#chunk:1:0",
+          "kind": "episode",
+          "recorded_at": 1792584000.0,
+          "origin": "raw",
+          "score": 0.01639344262295082,
+          "statement": "assistant : pytest failed because the interpreter is wrong",
+          "source_ids": [
+            "tests:1"
+          ]
+        },
+        {
+          "id": "font",
+          "kind": "episode",
+          "recorded_at": 1792584000.0,
+          "origin": "raw",
+          "score": 0.016129032258064516,
+          "statement": "user : Inspect the previous output\nassistant : terminal font color configuration",
+          "source_ids": [
+            "font:0",
+            "font:1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "browse_all_history_with_pagination",
+      "category": "new_capability",
+      "passed": false,
+      "detail": {
+        "turn_ids": [
+          "time0",
+          "time1",
+          "time2"
+        ],
+        "expected_turns": 7
+      }
+    },
+    {
+      "id": "candidate_driven_old_memory_lookup",
+      "category": "scripted_pipeline",
+      "passed": false,
+      "detail": {
+        "offered_ids": [],
+        "scripted_calls": [
+          "extract"
+        ],
+        "jobs": {
+          "done": 1
+        }
+      }
+    },
+    {
+      "id": "scope_filter_before_topk",
+      "category": "scripted_pipeline",
+      "passed": false,
+      "detail": {
+        "offered_ids": [],
+        "scripted_calls": [
+          "extract"
+        ],
+        "jobs": {
+          "done": 1
+        }
+      }
+    }
+  ],
+  "modern_interface": false,
+  "api_calls": 0
+}

@@ -4,24 +4,26 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>CortexTerm</title><link rel="stylesheet" href="app.css">
-  <script defer src="marked.js"></script><script defer src="purify.js"></script><script defer src="renderer.js"></script>
+  <script defer src="marked.js"></script><script defer src="purify.js"></script><script defer src="sidebar.js"></script><script defer src="renderer.js"></script>
 </head>
 <body>
-<div class="titlebar"><div class="brand"><span class="brand-mark">C<span>·</span></span>CortexTerm <span class="brand-label">DESKTOP</span></div><div class="window-controls"><button data-window="minimize" aria-label="最小化">−</button><button data-window="maximize" aria-label="最大化">□</button><button data-window="close" aria-label="关闭">×</button></div></div>
+<div class="titlebar">
+  <div class="rail-title"><span class="rail-brand">CortexTerm</span><button id="sidebar-toggle" class="rail-icon" aria-label="收起侧栏" aria-expanded="true" title="收起侧栏 (Ctrl+B)"><span data-icon="sidebar"></span></button></div>
+  <div class="window-controls"><button data-window="minimize" aria-label="最小化">−</button><button data-window="maximize" aria-label="最大化">□</button><button data-window="close" aria-label="关闭">×</button></div>
+</div>
 <div class="app-shell">
-  <aside class="sidebar">
-    <button id="new-session" class="new-session"><span data-icon="plus"></span>新会话<kbd>Ctrl N</kbd></button>
-    <div class="sidebar-section"><span>当前工作目录</span></div>
-    <div class="workspace-picker">
-      <div id="current-workspace" class="workspace-path"></div>
-      <button id="choose-project" class="quiet-button workspace-button" title="选择工作目录 (Ctrl+O)"><span data-icon="folderPlus"></span>选择工作目录<kbd>Ctrl O</kbd></button>
+  <aside class="sidebar" aria-label="聊天导航">
+    <nav class="rail-actions" aria-label="快捷操作">
+      <button id="new-session" title="新聊天 (Ctrl+N)"><span data-icon="compose"></span>新聊天</button>
+      <button id="search-button" title="搜索聊天 (Ctrl+K)"><span data-icon="search"></span>搜索聊天</button>
+      <button id="skills-button"><span data-icon="skills"></span>技能</button>
+    </nav>
+    <div class="rail-scroll">
+      <section id="pinned-section" hidden><div class="rail-heading">已置顶</div><div id="pinned-chats"></div></section>
+      <div class="rail-heading"><button id="view-button" class="rail-view" aria-haspopup="true" title="切换项目或最近聊天"><span id="view-label">项目</span><span data-icon="down"></span></button><button id="choose-project" class="rail-icon" aria-label="添加项目" title="添加项目 · 选择工作目录 (Ctrl+O)"><span data-icon="folderPlus"></span></button></div>
+      <div id="projects"></div>
     </div>
-    <div id="recent-label" class="sidebar-section" hidden>最近工作目录</div>
-    <div id="projects" class="projects"></div>
-    <div class="sidebar-section history-heading"><span>会话</span><span id="session-count" class="muted"></span></div>
-    <label class="search"><span data-icon="search"></span><input id="session-search" placeholder="搜索会话" aria-label="搜索会话"></label>
-    <div id="sessions" class="sessions"></div>
-    <div class="sidebar-bottom"><button id="settings-button"><span data-icon="settings"></span>设置与连接<span class="small-dot"></span></button><div class="local-label"><span data-icon="shield"></span>在你的电脑上运行</div></div>
+    <div class="rail-footer"><button id="settings-button"><span data-icon="settings"></span>设置</button></div>
   </aside>
   <main class="main">
     <header class="toolbar"><div class="breadcrumb"><span data-icon="folder"></span><button id="workspace-name" title="在文件管理器中打开">正在连接…</button><span class="slash">/</span><span id="session-title">新会话</span></div><div class="toolbar-actions"><span id="branch" class="branch"></span><button id="changes-button" class="quiet-button"><span data-icon="panel"></span>变更<span id="change-count" class="count">0</span></button></div></header>
@@ -31,9 +33,8 @@
         <div id="messages" class="messages">
           <div id="welcome" class="welcome">
             <div class="welcome-emblem"><span data-icon="terminal"></span></div>
-            <p class="eyebrow">YOUR LOCAL CODING WORKSPACE</p>
-            <h1>想在这个项目里做些什么？</h1>
-            <p class="welcome-description">从一个问题开始，把理解代码、修改和验证交给 CortexTerm。</p>
+            <h1 id="welcome-title">我们应该在 <button id="welcome-project" type="button" aria-haspopup="true" disabled><span id="welcome-project-name">…</span><span data-icon="down"></span></button> 上做什么？</h1>
+            <p id="welcome-path" class="welcome-description"></p>
             <div class="suggestions">
               <button data-prompt="先阅读项目的说明与入口代码，介绍项目结构和主要执行流程，暂时不要修改文件。"><span data-icon="compass"></span><strong>理解这个项目</strong><span>梳理结构与主要执行流程</span><b>↗</b></button>
               <button data-prompt="先查看项目现有测试和运行说明，运行相关测试定位失败原因。修改文件或执行命令前等待审批。"><span data-icon="check"></span><strong>定位并修复问题</strong><span>复现问题，修改后运行测试</span><b>↗</b></button>
@@ -44,16 +45,24 @@
         </div>
         <div class="composer-area">
           <div id="approval" class="approval" hidden></div>
+          <div id="followup-bar" class="followup-bar" hidden><div><strong id="followup-label"></strong><span id="followup-text"></span></div><button type="button" id="withdraw-followups">收回到输入框</button></div>
           <div id="activity" class="activity" aria-live="polite"><span class="status-dot"></span><span id="activity-text">正在连接执行核心</span><span id="save-status"></span></div>
-          <form id="composer" class="composer"><textarea id="prompt" rows="2" placeholder="描述任务，或继续追问…" aria-label="输入任务"></textarea><div class="composer-bottom"><span class="model-label"><span data-icon="spark"></span><span id="model-name">正在读取配置</span></span><div class="compose-actions"><span class="compose-hint">Enter 发送 · Shift Enter 换行</span><button id="stop" class="stop-button" type="button" title="停止本轮" hidden><span class="stop-square"></span></button><button id="send" class="send-button" type="submit" title="发送任务" disabled><span data-icon="arrowUp"></span></button></div></div></form>
+          <form id="composer" class="composer"><textarea id="prompt" rows="2" placeholder="描述任务，或继续追问…" aria-label="输入任务"></textarea><div class="composer-bottom"><button type="button" id="attach-files" class="attach-files" title="选择项目文件，把路径引用到输入框"><span data-icon="clip"></span>引用文件</button><span class="model-label"><span data-icon="spark"></span><span id="model-name">正在读取配置</span></span><div class="compose-actions"><span class="compose-hint">Enter 发送 · Shift Enter 换行</span><button id="stop" class="stop-button" type="button" title="停止本轮" hidden><span class="stop-square"></span></button><button id="send" class="send-button" type="submit" title="发送任务" disabled><span data-icon="arrowUp"></span></button></div></div></form>
           <div class="composer-note">文件修改与受控命令需经你审批<span>内容保存在本机</span></div>
         </div>
       </section>
-      <aside id="changes-panel" class="changes-panel" hidden><header><div><strong>工作区变更</strong><span id="changes-subtitle">当前 Git 工作区</span></div><button id="refresh-changes" class="icon-button" title="刷新变更"><span data-icon="refresh"></span></button><button id="close-changes" class="icon-button" title="收起变更"><span data-icon="close"></span></button></header><div id="changed-files" class="changed-files"></div><div id="diff-title" class="diff-title"></div><div id="diff-content" class="diff-content"><div class="panel-empty">选择文件查看差异</div></div></aside>
+      <aside id="changes-panel" class="changes-panel" hidden><header><div><strong>工作区变更</strong><span id="changes-subtitle">当前 Git 工作区</span></div><button id="refresh-changes" class="icon-button" title="刷新变更"><span data-icon="refresh"></span></button><button id="close-changes" class="icon-button" title="收起变更"><span data-icon="close"></span></button></header><div id="changed-files" class="changed-files"></div><div id="diff-title" class="diff-title"></div><div id="diff-content" class="diff-content"><div class="panel-empty">选择文件查看差异</div></div><small class="review-hint">点行号引用到输入框</small></aside>
     </div>
   </main>
 </div>
 <dialog id="settings"><div class="dialog-heading"><div><p class="eyebrow">WORKSPACE SETTINGS</p><h2>设置与连接</h2></div><button id="close-settings" class="icon-button" aria-label="关闭设置"><span data-icon="close"></span></button></div><div id="settings-content"></div><div class="dialog-footer"><button id="edit-settings" class="quiet-button">编辑配置文件</button><button id="reload-settings" class="primary-button">重新加载配置</button></div></dialog>
+<dialog id="chat-search" aria-label="搜索聊天">
+  <div class="search-bar"><span data-icon="search"></span><input id="session-search" placeholder="搜索聊天" aria-label="搜索聊天" autocomplete="off"><button type="button" id="close-search" aria-label="关闭搜索">Esc</button></div>
+  <div id="search-results" class="search-results"></div>
+</dialog>
+<dialog id="rail-skills" aria-labelledby="skills-title"><header class="dialog-heading"><h2 id="skills-title">项目技能</h2><button class="icon-button" id="close-skills" aria-label="关闭技能"><span data-icon="close"></span></button></header><div id="skill-list"></div></dialog>
+<div id="rail-menu" popover="auto" class="rail-menu"></div>
+<dialog id="rename-chat" aria-labelledby="rename-label"><form method="dialog"><h2 id="rename-label">重命名聊天</h2><input id="rename-value" maxlength="100" required autocomplete="off"><div class="dialog-footer"><button type="button" id="cancel-rename" class="quiet-button">取消</button><button class="primary-button">保存</button></div></form></dialog>
 <dialog id="delete-session-dialog" aria-labelledby="delete-heading" aria-describedby="delete-description">
   <h2 id="delete-heading">删除会话？</h2>
   <p id="delete-session-title"></p>

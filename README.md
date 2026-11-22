@@ -15,6 +15,14 @@
 
 ---
 
+## 桌面版预览
+
+用一句话给本地待办网页加上搜索框。视频展示了从提出需求、审阅文件修改，到在网页中验证搜索和清空的全过程。
+
+[![CortexTerm 桌面版演示，点击查看视频](docs/media/cortexterm-desktop-demo.jpg)](docs/media/cortexterm-desktop-demo.mp4)
+
+[查看 60 秒演示](docs/media/cortexterm-desktop-demo.mp4) · [下载 MP4](https://github.com/Toge-1/CortexTerm/raw/refs/heads/main/docs/media/cortexterm-desktop-demo.mp4) · [启动桌面版](desktop/README.md#启动)
+
 ## 🚀 快速开始
 
 要求 Python 3.11 或更高版本。

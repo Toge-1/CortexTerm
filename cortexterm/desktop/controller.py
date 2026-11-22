@@ -71,6 +71,7 @@ class DesktopController:
                 "title": next((m.get("content", "")[:70] for m in self.session.messages
                                if m.get("role") == "user"), "新会话") if self.session else "新会话",
                 "entries": self.session.transcript_entries if self.session else [],
+                "followups": self.session.desktop_followups if self.session else [],
                 "sessions": self.sessions, "busy": self.busy, "status": self.status,
                 "stopping": self.cancel_event.is_set() and self.busy,
                 "approval": self.approval, "configured": self.services.get("model") is not None,
@@ -149,14 +150,14 @@ class DesktopController:
             if entry.get("status") == "running":
                 entry.update(status="error", body=entry.get("body", "") + "\n上一进程已结束，未自动重新执行。")
 
-    def remove_session(self, session_id):
+    def remove_session(self, session_id, workspace=None):
         if not isinstance(session_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", session_id):
             raise ValueError("无效的会话 ID。")
         with self.lock, ExitStack() as cleanup:
             current = self.session is not None and self.session.session_id == session_id
-            if not any(s["session_id"] == session_id and Path(s["workspace"]) == Path(self.cwd)
+            if not any(s["session_id"] == session_id and Path(s["workspace"]) == Path(workspace or self.cwd)
                        for s in self.sessions):
-                raise ValueError("在当前工作目录中找不到这条会话。")
+                raise ValueError("在指定项目中找不到这条会话。")
             if current:
                 self.require_idle()
                 owner = self.session_lock
@@ -235,7 +236,6 @@ class DesktopController:
         return {"accepted": True}
 
     def send(self, text):
-        self.require_idle()
         if self.session is None:
             raise ValueError("请先打开一个项目。")
         if not self.services.get("model"):
@@ -244,20 +244,76 @@ class DesktopController:
         if not text or len(text) > 200000:
             raise ValueError("消息不能为空，且不能超过 200000 字符。")
         with self.lock:
-            self.cancel_event.clear()
-            self.busy, self.status = True, "正在思考"
-            self.session.messages.append({"role": "user", "content": text})
-            self.session.history.append(text)
-        self.append("user", text)
+            if self.busy and self.cancel_event.is_set():
+                raise ValueError("正在停止任务，请稍后发送。")
+            self.session.desktop_followups.append(text)
+            start = not self.busy
+            if start:
+                self.cancel_event.clear()
+                self.busy, self.status = True, "正在思考"
+                self._consume_followups(first_only=True)
+        self.publish()
         try:
             self.save()
         except OSError as exc:
             self.append("progress", f"暂时无法保存会话：{exc}。任务仍会继续，结束时再次尝试保存。", status="error")
-        self.worker = threading.Thread(target=self.run_turn, daemon=True, name="desktop-agent")
-        self.worker.start()
+        if start:
+            self.worker = threading.Thread(target=self.run_turn, daemon=True, name="desktop-agent")
+            self.worker.start()
         return {"accepted": True}
 
+    def _consume_followups(self, *, first_only=False):
+        # Update saved model context and transcript together, including during a turn.
+        queue = self.session.desktop_followups
+        if not queue:
+            return []
+        count = 1 if first_only else len(queue)
+        texts = queue[:count]
+        del queue[:count]
+        next_id = max((e["id"] for e in self.session.transcript_entries), default=0) + 1
+        for index, text in enumerate(texts):
+            self.session.messages.append({"role": "user", "content": text})
+            self.session.history.append(text)
+            self.session.transcript_entries.append({"id": next_id + index, "kind": "user", "body": text})
+        return texts
+
+    def take_followups(self):
+        with self.lock:
+            texts = [] if self.cancel_event.is_set() else self._consume_followups()
+        if texts:
+            self.publish()
+        return texts
+
+    def withdraw_followups(self):
+        with self.lock:
+            texts = self.session.desktop_followups[:]
+            self.session.desktop_followups.clear()
+            try:
+                self.save()
+            except Exception:
+                self.session.desktop_followups[:] = texts
+                raise
+        self.publish()
+        return texts
+
     def run_turn(self):
+        while True:
+            self._run_one_turn()
+            with self.lock:
+                stopped = self.cancel_event.is_set()
+                if self.session.desktop_followups and not stopped:
+                    # The previous request already returned its final answer.
+                    self._consume_followups(first_only=True)
+                    self.status = "正在思考"
+                    again = True
+                else:
+                    self.busy, self.status = False, "已停止" if stopped else "就绪"
+                    again = False
+            self.publish()
+            if not again:
+                return
+
+    def _run_one_turn(self):
         pending = {}
         def tool_start(name, tool_input):
             self.status = f"正在执行 {name}"
@@ -298,7 +354,7 @@ class DesktopController:
                 on_assistant_message=lambda text: self.append("assistant", text),
                 on_progress_message=lambda text: self.append("progress", text), on_context_event=context_event,
                 memory_service=getattr(memory, "v2", None), memory_session=self.session.session_id,
-                cancel_event=self.cancel_event, on_checkpoint=checkpoint)
+                cancel_event=self.cancel_event, on_checkpoint=checkpoint, take_followups=self.take_followups)
             checkpoint(result)
         except Exception as exc:
             self.append("progress", f"任务执行失败：{exc}", status="error")
@@ -313,9 +369,6 @@ class DesktopController:
                 self.save()
             except Exception as exc:
                 self.append("progress", f"会话保存失败：{exc}", status="error")
-            with self.lock:
-                self.busy, self.status = False, "已停止" if self.cancel_event.is_set() else "就绪"
-            self.publish()
 
     def cancel(self):
         with self.lock:
@@ -359,7 +412,7 @@ class DesktopController:
             if root.returncode:
                 return {"files": [], "branch": "", "isRepository": False}
             branch = git("branch", "--show-current").stdout.strip() or "detached HEAD"
-            raw = git("status", "--porcelain=v1", "-z", "--", ".").stdout.split("\0")
+            raw = git("status", "--porcelain=v1", "--untracked-files=all", "-z", "--", ".").stdout.split("\0")
             files = []
             skip = False
             for row in raw:
@@ -385,11 +438,16 @@ class DesktopController:
                                 capture_output=True, encoding="utf8", errors="replace", timeout=12,
                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         content = result.stdout
+        kind = "diff"
         if not content and target.is_file():
             with target.open("rb") as stream:
-                data = stream.read(180000)
-            content = "二进制文件，不展示文本预览。" if b"\0" in data else data.decode("utf8", errors="replace")
-        return {"path": path, "content": content[:180000], "truncated": len(content) >= 180000}
+                data = stream.read(180001)
+            kind = "binary" if b"\0" in data else "text"
+            content = "二进制文件，不展示文本预览。" if kind == "binary" else data.decode("utf8", errors="replace")
+            truncated = len(data) > 180000
+        else:
+            truncated = len(content) > 180000
+        return {"path": path, "content": content[:180000], "kind": kind, "truncated": truncated}
 
     def dispose_services(self):
         memory = self.services.get("memory")

@@ -744,9 +744,9 @@ def render_permission_prompt(
         if details:
             flat = flatten_detail_lines(details)
             if not expanded:
+                preview = "diff" if request.get("kind") == "edit" else "details"
                 lines.append(
-                    f"{t.subtle}  {ICON_ARROW} {len(flat)} lines hidden "
-                    f"{t.subtle}│{t.reset} {t.dim}press 'v' to expand │ Ctrl+O toggle{t.reset}"
+                    f"{t.subtle}  Press v to show {preview} ({len(flat)} lines){t.reset}"
                 )
             else:
                 colorized = colorize_edit_permission_details(flat)

@@ -130,6 +130,41 @@ def test_snapshot_does_not_expose_api_key(desktop):
     assert 'PRIVATE_TEST_VALUE' not in str(controller.snapshot())
 
 
+def test_followup_arriving_during_final_request_runs_once_in_next_turn(desktop):
+    controller, _, _, _ = desktop
+    started, finish = threading.Event(), threading.Event()
+    seen = []
+
+    class FinalModel:
+        def next(self, messages):
+            seen.append([m["content"] for m in messages if m["role"] == "user"])
+            started.set()
+            assert finish.wait(3)
+            return AgentStep(type="assistant", content="已完成。")
+
+    controller.services["model"] = FinalModel()
+    controller.send("任务 A")
+    assert started.wait(3)
+    controller.send("补充 B")
+    assert load_session(controller.session.session_id).desktop_followups == ["补充 B"]
+    finish.set()
+    controller.worker.join(3)
+    assert seen == [["任务 A"], ["任务 A", "补充 B"]]
+    assert load_session(controller.session.session_id).desktop_followups == []
+
+
+def test_stopping_during_approval_keeps_unconsumed_followup_editable(desktop):
+    controller, pending, _, _ = desktop
+    controller.send("写文件")
+    assert pending.wait(3)
+    controller.send("等我确认")
+    controller.cancel()
+    controller.worker.join(3)
+    assert controller.withdraw_followups() == ["等我确认"]
+    assert not any(m.get("content") == "等我确认" for m in controller.session.messages)
+    assert load_session(controller.session.session_id).desktop_followups == []
+
+
 def test_unconfigured_desktop_does_not_silently_mock(desktop):
     controller, _, _, _ = desktop
     controller.services['model'] = None

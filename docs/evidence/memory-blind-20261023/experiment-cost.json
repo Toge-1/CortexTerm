@@ -1,0 +1,21 @@
+{
+  "total_reserved_request_attempts": 178,
+  "ceiling": 180,
+  "formal_api_requests": 115,
+  "pilot_api_started": 59,
+  "sandbox_denied_attempts": 4,
+  "pilot_successful_responses": 58,
+  "pilot_interrupted_request_without_usage": 1,
+  "formal_usage": {
+    "uncached_input": 110902,
+    "cache_read_input": 62720,
+    "output": 14759
+  },
+  "pilot_known_usage": {
+    "uncached_input": 106862,
+    "cache_read_input": 59136,
+    "output": 6070
+  },
+  "authors": "3 GPT-6.1-Sol blind generation tasks; their token usage not available here and excluded from API token ledger",
+  "no_monetary_cost_claim": "Provider billing not queried; one interrupted request has unknown billed usage."
+}

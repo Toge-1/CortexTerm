@@ -1,0 +1,6 @@
+{
+  "cortexterm/tui/transcript.py": "e9e28c70b0a0a85a73ffe0ce6db2e37062801d1e992b877757048bd873d0bde3",
+  "cortexterm/tools/read_file.py": "fa2fb2e42568b6b1624f30645e8868ca0a941f9781656efb0167c4c2e94f9527",
+  "cortexterm/tools/grep_files.py": "8607031e293ef828d0add8ba9c55d35ad54ddb9749bf47d7bce059829e076da6",
+  "cortexterm/mcp.py": "4a8e8fd99bc2a85d5f93670dc8636683699f7ca4bc3cc6fd7a45bd3823b59722"
+}

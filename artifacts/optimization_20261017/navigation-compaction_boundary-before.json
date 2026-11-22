@@ -1,0 +1,172 @@
+{
+  "task": "compaction_boundary",
+  "arm": "before",
+  "model": "deepseek-v4-pro",
+  "tools": [
+    {
+      "name": "grep_files",
+      "input": {
+        "pattern": "_compact_messages_pi"
+      },
+      "ok": true,
+      "output_chars": 161,
+      "output": "cortexterm/context_manager.py:492:            return self._compact_messages_pi(stats, summarizer)\ncortexterm/context_manager.py:495:    def _compact_messages_pi("
+    },
+    {
+      "name": "grep_files",
+      "input": {
+        "pattern": "_to_anthropic_messages"
+      },
+      "ok": true,
+      "output_chars": 245,
+      "output": "cortexterm/anthropic_adapter.py:140:def _to_anthropic_messages(messages: list[dict[str, Any]]) -> tuple[str, list[dict[str, Any]]]:\ncortexterm/anthropic_adapter.py:268:        system_message, converted_messages = _to_anthropic_messages(messages)"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/context_manager.py",
+        "offset": 430,
+        "limit": 130
+      },
+      "ok": true,
+      "output_chars": 260,
+      "output": "FILE: cortexterm/context_manager.py\nOFFSET: 430\nEND: 560\nTOTAL_CHARS: 26326\nTRUNCATED: yes - call read_file again with offset 560\n-----------------------------------------------------------\n# Constants\n# --------------------------------------------------------"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/anthropic_adapter.py",
+        "offset": 120,
+        "limit": 120
+      },
+      "ok": true,
+      "output_chars": 252,
+      "output": "FILE: cortexterm/anthropic_adapter.py\nOFFSET: 120\nEND: 240\nTOTAL_CHARS: 12023\nTRUNCATED: yes - call read_file again with offset 240\n typing import Any\n\nfrom cortexterm.config import get_env\nfrom cortexterm.types import AgentStep, StepDiagnostics\n\nDEFAU"
+    },
+    {
+      "name": "grep_files",
+      "input": {
+        "pattern": "compactedMessages|isCompactionSummary|archived|compacted_messages"
+      },
+      "ok": true,
+      "output_chars": 1458,
+      "output": "cortexterm/anthropic_adapter.py:144:        if message[\"role\"] == \"system\" and not message.get(\"isCompactionSummary\")\ncortexterm/anthropic_adapter.py:154:        if message.get(\"isCompactionSummary\"):\ncortexterm/context_manager.py:300:    previously_archived_messages: list[dict[str, Any]]\ncortexterm/context_manager.py:312:        if message.get(\"role\") == \"system\" and not message.get(\"isCompactionSummary\")\ncortexterm/context_manager.py:318:            if message.get(\"role\") == \"system\" and message.get(\"isCompactionSummary\")\ncortexterm/context_manager.py:327:    previously_archived_messages = (\ncortexterm/context_manager.py:328:        list(previous_summary_message.get(\"compactedMessages\", []))\ncortexterm/context_manager.py:330:        and isinstance(previous_summary_message.get(\"compactedMessages\"), list)\ncortexterm/context_manager.py:374:        previously_archived_messages=previously_archived_messages,\ncortexterm/context_manager.py:520:        archived_messages = (\ncortexterm/context_manager.py:521:            preparation.previously_archived_messages\ncortexterm/context_manager.py:525:        read_files, modified_files = _extract_file_operations(archived_messages)\ncortexterm/context_manager.py:531:            \"isCompactionSummary\": True,\ncortexterm/context_manager.py:533:            \"compactedMessages\": archived_messages,\ncortexterm/context_manager.py:549:                \"archived_messages\": len(summary_message[\"compactedMessages\"]),"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/context_manager.py",
+        "offset": 495,
+        "limit": 80
+      },
+      "ok": true,
+      "output_chars": 210,
+      "output": "FILE: cortexterm/context_manager.py\nOFFSET: 495\nEND: 575\nTOTAL_CHARS: 26326\nTRUNCATED: yes - call read_file again with offset 575\nstants\n# -----------------------------------------------------------------------"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/context_manager.py",
+        "offset": 1,
+        "limit": 40
+      },
+      "ok": true,
+      "output_chars": 166,
+      "output": "FILE: cortexterm/context_manager.py\nOFFSET: 1\nEND: 41\nTOTAL_CHARS: 26326\nTRUNCATED: yes - call read_file again with offset 41\n\"\"Context window management for LLM conv"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/context_manager.py",
+        "offset": 20000,
+        "limit": 3000
+      },
+      "ok": true,
+      "output_chars": 3136,
+      "output": "FILE: cortexterm/context_manager.py\nOFFSET: 20000\nEND: 23000\nTOTAL_CHARS: 26326\nTRUNCATED: yes - call read_file again with offset 23000\n/tool-result pairs first, then plain\n        # assistant/user messages.  Always keep the most recent messages.\n        while estimate_messages_tokens(filtered) > target_tokens and len(filtered) > MIN_MESSAGES_TO_KEEP:\n            removed = False\n            for i in range(len(filtered) - MIN_MESSAGES_TO_KEEP):\n                role = filtered[i].get(\"role\")\n                # Drop tool-call + its result as a pair\n                if role == \"assistant_tool_call\":\n                    if (i + 1 < len(filtered) and\n                            filtered[i + 1].get(\"role\") == \"tool_result\"):\n                        del filtered[i:i + 2]\n                    else:\n                        del filtered[i]\n                    removed = True\n                    break\n                # Drop standalone tool_result (orphaned)\n                if role == \"tool_result\":\n                    del filtered[i]\n                    removed = True\n                    break\n                # Drop plain user/assistant messages\n                if role in (\"user\", \"assistant\"):\n                    del filtered[i]\n                    removed = True\n                    break\n\n            if not removed:\n                break\n        \n        # Add compaction marker\n        compaction_marker = {\n            \"role\": \"system\",\n            \"content\": (\n                f\"[Context compacted at {time.strftime('%H:%M:%S')}. \"\n                f\"Previous {stats.messages_count - len(filtered) - len(system_messages)} messages summarized. \"\n                f\"Token usage reduced from {stats.usage_percentage:.0f}% to \"\n                f\"{estimate_messages_tokens(filtered) / self.context_window * 100:.0f}%]\"\n            ),\n        }\n        \n        # Build final message list\n        compacted = system_messages + [compaction_marker] + filtered\n        \n        # Record compaction\n        self.compaction_history.append({\n            \"timestamp\": time.time(),\n            \"strategy\": \"legacy\",\n            \"before_tokens\": stats.total_tokens,\n            \"after_tokens\": estimate_messages_tokens(compacted),\n            \"messages_removed\": stats.messages_count - len(compacted),\n        })\n        \n        self.messages = compacted\n        return compacted\n    \n    def get_context_summary(self) -> str:\n        \"\"\"Get a human-readable context usage summary.\"\"\"\n        stats = self.get_stats()\n        \n        if stats.messages_count == 0:\n            return \"Context: empty\"\n        \n        status = \"✓\"\n        if stats.is_near_limit:\n            status = \"⚠\"\n        if stats.should_compact:\n            status = \"🔴\"\n        \n        return (\n            f\"Context: {status} {stats.usage_percentage:.0f}% \"\n            f\"({stats.total_tokens:,}/{stats.context_window:,} tokens, \"\n            f\"{stats.messages_count} msgs, {stats.tool_calls_count} tools)\"\n        )\n    \n    def format_context_details(self) -> str:\n        \"\"\"Get detailed context information for /context command.\"\"\"\n        stats = self.get_st"
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "path": "cortexterm/context_manager.py",
+        "offset": 23000,
+        "limit": 3400
+      },
+      "ok": true,
+      "output_chars": 3420,
+      "output": "FILE: cortexterm/context_manager.py\nOFFSET: 23000\nEND: 26326\nTOTAL_CHARS: 26326\nTRUNCATED: no\nats()\n        \n        lines = [\n            \"Context Window Usage\",\n            \"=\" * 50,\n            f\"Model: {self.model}\",\n            f\"Compaction strategy: {self.strategy}\",\n            f\"Reserve tokens: {self.reserve_tokens:,}\",\n            f\"Keep recent tokens: {self.keep_recent_tokens:,}\",\n            f\"Context window: {stats.context_window:,} tokens\",\n            \"\",\n            f\"Total tokens: {stats.total_tokens:,}\",\n            f\"Usage: {stats.usage_percentage:.1f}%\",\n            f\"Messages: {stats.messages_count}\",\n            f\"Tool calls: {stats.tool_calls_count}\",\n            \"\",\n        ]\n        \n        if stats.should_compact:\n            lines.append(\"⚠️  WARNING: Context is near capacity!\")\n            lines.append(\"Auto-compaction will trigger soon.\")\n            lines.append(\"\")\n        \n        if self.compaction_history:\n            lines.append(\"Compaction History:\")\n            for comp in self.compaction_history[-3:]:  # Last 3\n                ts = time.strftime(\"%H:%M:%S\", time.localtime(comp[\"timestamp\"]))\n                lines.append(\n                    f\"  {ts} [{comp.get('strategy', 'legacy')}]: \"\n                    f\"{comp['messages_removed']} messages removed, \"\n                    f\"{comp['before_tokens']:,} → {comp['after_tokens']:,} tokens\"\n                )\n        \n        return \"\\n\".join(lines)\n\n\n# ---------------------------------------------------------------------------\n# Persistence\n# ---------------------------------------------------------------------------\n\ndef save_context_state(manager: ContextManager) -> None:\n    \"\"\"Save context manager state to disk.\"\"\"\n    state_path = CORTEXTERM_DIR / \"context_state.json\"\n    CORTEXTERM_DIR.mkdir(parents=True, exist_ok=True)\n    \n    state = {\n        \"model\": manager.model,\n        \"context_window\": manager.context_window,\n        \"messages\": manager.messages,\n        \"compaction_history\": manager.compaction_history[-10:],  # Keep last 10\n        \"strategy\": manager.strategy,\n        \"enabled\": manager.enabled,\n        \"reserve_tokens\": manager.reserve_tokens,\n        \"keep_recent_tokens\": manager.keep_recent_tokens,\n    }\n    \n    state_path.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding=\"utf-8\")\n\n\ndef load_context_state() -> ContextManager | None:\n    \"\"\"Load context manager state from disk.\"\"\"\n    state_path = CORTEXTERM_DIR / \"context_state.json\"\n    if not state_path.exists():\n        return None\n    \n    try:\n        state = json.loads(state_path.read_text(encoding=\"utf-8\"))\n        return ContextManager(\n            model=state.get(\"model\", \"default\"),\n            context_window=state.get(\"context_window\", 0),\n            messages=state.get(\"messages\", []),\n            compaction_history=state.get(\"compaction_history\", []),\n            strategy=state.get(\"strategy\", \"pi\"),\n            enabled=state.get(\"enabled\", True),\n            reserve_tokens=state.get(\"reserve_tokens\", DEFAULT_RESERVE_TOKENS),\n            keep_recent_tokens=state.get(\"keep_recent_tokens\", DEFAULT_KEEP_RECENT_TOKENS),\n        )\n    except (json.JSONDecodeError, KeyError):\n        return None\n\n\ndef clear_context_state() -> None:\n    \"\"\"Clear saved context state.\"\"\"\n    state_path = CORTEXTERM_DIR / \"context_state.json\"\n    if state_path.exists():\n        state_path.unlink()\n"
+    }
+  ],
+  "usage": [
+    {
+      "seconds": 5.110215499997139,
+      "usage": {
+        "input_tokens": 190,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 384,
+        "output_tokens": 108,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 4.58390209999925,
+      "usage": {
+        "input_tokens": 177,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 640,
+        "output_tokens": 152,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 6.5323447999981,
+      "usage": {
+        "input_tokens": 220,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 896,
+        "output_tokens": 238,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 8.675617900000361,
+      "usage": {
+        "input_tokens": 767,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 1024,
+        "output_tokens": 313,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 8.393591200001538,
+      "usage": {
+        "input_tokens": 120,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2048,
+        "output_tokens": 339,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    },
+    {
+      "seconds": 6.744407600002887,
+      "usage": {
+        "input_tokens": 775,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2432,
+        "output_tokens": 123,
+        "service_tier": "standard"
+      },
+      "stop_reason": "tool_use"
+    }
+  ],
+  "answer": "",
+  "correct": false,
+  "error": "model round budget exhausted",
+  "wall_seconds": 40.05467810000118
+}

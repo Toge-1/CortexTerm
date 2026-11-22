@@ -1,0 +1,19 @@
+{
+  "runtime": {
+    "ready": true,
+    "model": "intfloat/multilingual-e5-small@614241f622f53c4eeff9890bdc4f31cfecc418b3:e5-prefix:window448-overlap64-mean:v1",
+    "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "torch": "2.7.1+cu118",
+    "cuda": "11.8",
+    "batch_size": 8,
+    "sentence_transformers": "5.1.2",
+    "transformers": "4.57.6",
+    "python": "3.9.24 (main, Oct 21 2025, 20:14:38) [MSC v.1929 64 bit (AMD64)]"
+  },
+  "sample_documents": 24,
+  "cold_seconds": 18.532065699999748,
+  "warm_seconds": 0.216629500000181,
+  "min_cpu_gpu_cosine": 0.9999999999997935,
+  "max_component_difference": 1.0492709406895173e-07,
+  "passed": true
+}

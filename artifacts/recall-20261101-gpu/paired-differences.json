@@ -1,0 +1,632 @@
+[
+  {
+    "question_id": "07741c44",
+    "question": "Where do I initially keep my old sneakers?",
+    "bm25_recall": 1.0,
+    "hybrid_recall": 0.5,
+    "delta": -0.5
+  },
+  {
+    "question_id": "07741c45",
+    "question": "Where do I currently keep my old sneakers?",
+    "bm25_recall": 1.0,
+    "hybrid_recall": 0.5,
+    "delta": -0.5
+  },
+  {
+    "question_id": "07b6f563",
+    "question": "Can you suggest some useful accessories for my phone?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 0.0,
+    "delta": -0.5
+  },
+  {
+    "question_id": "4f54b7c9",
+    "question": "How many antique items did I inherit or acquire from my family members?",
+    "bm25_recall": 1.0,
+    "hybrid_recall": 0.5,
+    "delta": -0.5
+  },
+  {
+    "question_id": "50635ada",
+    "question": "What was my previous frequent flyer status on United Airlines before I got the current status?",
+    "bm25_recall": 1.0,
+    "hybrid_recall": 0.5,
+    "delta": -0.5
+  },
+  {
+    "question_id": "60472f9c",
+    "question": "How many projects have I been working on simultaneously, excluding my thesis?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 0.0,
+    "delta": -0.5
+  },
+  {
+    "question_id": "618f13b2",
+    "question": "How many times have I worn my new black Converse Chuck Taylor All Star sneakers?",
+    "bm25_recall": 1.0,
+    "hybrid_recall": 0.5,
+    "delta": -0.5
+  },
+  {
+    "question_id": "993da5e2",
+    "question": "How long had I been using the new area rug when I rearranged my living room furniture?",
+    "bm25_recall": 1.0,
+    "hybrid_recall": 0.5,
+    "delta": -0.5
+  },
+  {
+    "question_id": "bbf86515",
+    "question": "How many days before the 'Rack Fest' did I participate in the 'Turbocharged Tuesdays' event?",
+    "bm25_recall": 1.0,
+    "hybrid_recall": 0.5,
+    "delta": -0.5
+  },
+  {
+    "question_id": "cc6d1ec1",
+    "question": "How long had I been bird watching when I attended the bird watching workshop?",
+    "bm25_recall": 1.0,
+    "hybrid_recall": 0.5,
+    "delta": -0.5
+  },
+  {
+    "question_id": "ce6d2d27",
+    "question": "What day of the week do I take a cocktail-making class?",
+    "bm25_recall": 1.0,
+    "hybrid_recall": 0.5,
+    "delta": -0.5
+  },
+  {
+    "question_id": "dad224aa",
+    "question": "What time do I wake up on Saturday mornings?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 0.0,
+    "delta": -0.5
+  },
+  {
+    "question_id": "gpt4_1e4a8aeb",
+    "question": "How many days passed between the day I attended the gardening workshop and the day I planted the tomato saplings?",
+    "bm25_recall": 1.0,
+    "hybrid_recall": 0.5,
+    "delta": -0.5
+  },
+  {
+    "question_id": "gpt4_21adecb5",
+    "question": "How many months passed between the completion of my undergraduate degree and the submission of my master's thesis?",
+    "bm25_recall": 1.0,
+    "hybrid_recall": 0.5,
+    "delta": -0.5
+  },
+  {
+    "question_id": "gpt4_2f584639",
+    "question": "Which gift did I buy first, the necklace for my sister or the photo album for my mom?",
+    "bm25_recall": 1.0,
+    "hybrid_recall": 0.5,
+    "delta": -0.5
+  },
+  {
+    "question_id": "gpt4_f420262c",
+    "question": "What is the order of airlines I flew with from earliest to latest before today?",
+    "bm25_recall": 0.4,
+    "hybrid_recall": 0.0,
+    "delta": -0.4
+  },
+  {
+    "question_id": "gpt4_f49edff3",
+    "question": "Which three events happened in the order from first to last: the day I helped my friend prepare the nursery, the day I helped my cousin pick out stuff for her baby shower, and the day I ordered a customized phone case for my friend's birthday?",
+    "bm25_recall": 1.0,
+    "hybrid_recall": 0.6666666666666666,
+    "delta": -0.33333333333333337
+  },
+  {
+    "question_id": "0a995998",
+    "question": "How many items of clothing do I need to pick up or return from a store?",
+    "bm25_recall": 0.6666666666666666,
+    "hybrid_recall": 0.3333333333333333,
+    "delta": -0.3333333333333333
+  },
+  {
+    "question_id": "35a27287",
+    "question": "Can you recommend some interesting cultural events happening around me this weekend?",
+    "bm25_recall": 0.6666666666666666,
+    "hybrid_recall": 0.3333333333333333,
+    "delta": -0.3333333333333333
+  },
+  {
+    "question_id": "gpt4_7abb270c",
+    "question": "What is the order of the six museums I visited from earliest to latest?",
+    "bm25_recall": 0.16666666666666666,
+    "hybrid_recall": 0.0,
+    "delta": -0.16666666666666666
+  },
+  {
+    "question_id": "gpt4_a1b77f9c",
+    "question": "How many weeks in total do I spent on reading 'The Nightingale' and listening to 'Sapiens: A Brief History of Humankind' and 'The Power'?",
+    "bm25_recall": 0.3333333333333333,
+    "hybrid_recall": 0.5,
+    "delta": 0.16666666666666669
+  },
+  {
+    "question_id": "28dc39ac",
+    "question": "How many hours have I spent playing games in total?",
+    "bm25_recall": 0.4,
+    "hybrid_recall": 0.6,
+    "delta": 0.19999999999999996
+  },
+  {
+    "question_id": "9d25d4e0",
+    "question": "How many pieces of jewelry did I acquire in the last two months?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 0.2,
+    "delta": 0.2
+  },
+  {
+    "question_id": "gpt4_59c863d7",
+    "question": "How many model kits have I worked on or bought?",
+    "bm25_recall": 0.2,
+    "hybrid_recall": 0.4,
+    "delta": 0.2
+  },
+  {
+    "question_id": "gpt4_ab202e7f",
+    "question": "How many kitchen items did I replace or fix?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 0.2,
+    "delta": 0.2
+  },
+  {
+    "question_id": "2ce6a0f2",
+    "question": "How many different art-related events did I attend in the past month?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 0.25,
+    "delta": 0.25
+  },
+  {
+    "question_id": "a9f6b44c",
+    "question": "How many bikes did I service or plan to service in March?",
+    "bm25_recall": 0.25,
+    "hybrid_recall": 0.5,
+    "delta": 0.25
+  },
+  {
+    "question_id": "d23cf73b",
+    "question": "How many different cuisines have I learned to cook or tried out in the past few months?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 0.75,
+    "delta": 0.25
+  },
+  {
+    "question_id": "gpt4_d84a3211",
+    "question": "How much total money have I spent on bike-related expenses since the start of the year?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 0.25,
+    "delta": 0.25
+  },
+  {
+    "question_id": "gpt4_e05b82a6",
+    "question": "How many times did I ride rollercoasters across all the events I attended from July to October?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 0.75,
+    "delta": 0.25
+  },
+  {
+    "question_id": "06878be2",
+    "question": "Can you suggest some accessories that would complement my current photography setup?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 0.3333333333333333,
+    "delta": 0.3333333333333333
+  },
+  {
+    "question_id": "36b9f61e",
+    "question": "What is the total amount I spent on luxury items in the past few months?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 0.3333333333333333,
+    "delta": 0.3333333333333333
+  },
+  {
+    "question_id": "830ce83f",
+    "question": "Where did Rachel move to after her recent relocation?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 0.3333333333333333,
+    "delta": 0.3333333333333333
+  },
+  {
+    "question_id": "gpt4_2f8be40d",
+    "question": "How many weddings have I attended in this year?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 0.3333333333333333,
+    "delta": 0.3333333333333333
+  },
+  {
+    "question_id": "gpt4_2f91af09",
+    "question": "How many total pieces of writing have I completed since I started writing again three weeks ago, including short stories, poems, and pieces for the writing challenge?",
+    "bm25_recall": 0.3333333333333333,
+    "hybrid_recall": 0.6666666666666666,
+    "delta": 0.3333333333333333
+  },
+  {
+    "question_id": "gpt4_45189cb4",
+    "question": "What is the order of the sports events I watched in January?",
+    "bm25_recall": 0.3333333333333333,
+    "hybrid_recall": 0.6666666666666666,
+    "delta": 0.3333333333333333
+  },
+  {
+    "question_id": "gpt4_d12ceb0e",
+    "question": "What is the average age of me, my parents, and my grandparents?",
+    "bm25_recall": 0.3333333333333333,
+    "hybrid_recall": 0.6666666666666666,
+    "delta": 0.3333333333333333
+  },
+  {
+    "question_id": "078150f1",
+    "question": "How much more money did I raise than my initial goal in the charity cycling event?",
+    "bm25_recall": 0.6666666666666666,
+    "hybrid_recall": 1.0,
+    "delta": 0.33333333333333337
+  },
+  {
+    "question_id": "8fb83627",
+    "question": "How many issues of National Geographic have I finished reading?",
+    "bm25_recall": 0.6666666666666666,
+    "hybrid_recall": 1.0,
+    "delta": 0.33333333333333337
+  },
+  {
+    "question_id": "0100672e",
+    "question": "How much did I spend on each coffee mug for my coworkers?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "099778bb",
+    "question": "What percentage of leadership positions do women hold in the my company?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "0bb5a684",
+    "question": "How many days before the team meeting I was preparing for did I attend the workshop on 'Effective Communication in the Workplace'?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "1c549ce4",
+    "question": "What is the total cost of the car cover and detailing spray I purchased?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "1cea1afa",
+    "question": "How many Instagram followers do I currently have?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 0.5,
+    "delta": 0.5
+  },
+  {
+    "question_id": "1da05512",
+    "question": "I'm trying to decide whether to buy a NAS device now or wait. What do you think?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 0.5,
+    "delta": 0.5
+  },
+  {
+    "question_id": "2318644b",
+    "question": "How much more did I spend on accommodations per night in Hawaii compared to Tokyo?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "2a1811e2",
+    "question": "How many days had passed between the Hindu festival of Holi and the Sunday mass at St. Mary's Church?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "2ebe6c92",
+    "question": "Which book did I finish a week ago?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 0.5,
+    "delta": 0.5
+  },
+  {
+    "question_id": "3ba21379",
+    "question": "What type of vehicle model am I currently working on?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 0.5,
+    "delta": 0.5
+  },
+  {
+    "question_id": "60036106",
+    "question": "What was the total number of people reached by my Facebook ad campaign and Instagram influencer collaboration?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "6cb6f249",
+    "question": "How many days did I take social media breaks in total?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 0.5,
+    "delta": 0.5
+  },
+  {
+    "question_id": "720133ac",
+    "question": "What is the total cost of Lola's vet visit and flea medication?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "7405e8b1",
+    "question": "Did I receive a higher percentage discount on my first order from HelloFresh, compared to my first UberEats order?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "89941a93",
+    "question": "How many bikes do I currently own?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "945e3d21",
+    "question": "How often do I attend yoga classes to help with my anxiety?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "a2f3aa27",
+    "question": "How many followers do I have on Instagram now?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "a346bb18",
+    "question": "How many minutes did I exceed my target time by in the marathon?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "b5ef892d",
+    "question": "How many days did I spend on camping trips in the United States this year?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "b9cfe692",
+    "question": "How long did I take to finish 'The Seven Husbands of Evelyn Hugo' and 'The Nightingale' combined?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "c18a7dc8",
+    "question": "How many years older am I than when I graduated from college?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 0.5,
+    "delta": 0.5
+  },
+  {
+    "question_id": "c6853660",
+    "question": "Did I mostly recently increase or decrease the limit on the number of cups of coffee in the morning?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "d6062bb9",
+    "question": "What is the total number of views on my most popular videos on YouTube and TikTok?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "eeda8a6d",
+    "question": "How many fish are there in total in both of my aquariums?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 0.5,
+    "delta": 0.5
+  },
+  {
+    "question_id": "ef66a6e5",
+    "question": "How many sports have I played competitively in the past?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 0.5,
+    "delta": 0.5
+  },
+  {
+    "question_id": "f35224e0",
+    "question": "What is the total number of episodes I've listened to from 'How I Built This' and 'My Favorite Murder'?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "gpt4_0b2f1d21",
+    "question": "Which event happened first, the purchase of the coffee maker or the malfunction of the stand mixer?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 0.5,
+    "delta": 0.5
+  },
+  {
+    "question_id": "gpt4_2655b836",
+    "question": "What was the first issue I had with my new car after its first service?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "gpt4_2ba83207",
+    "question": "Which grocery store did I spend the most money at in the past month?",
+    "bm25_recall": 0.25,
+    "hybrid_recall": 0.75,
+    "delta": 0.5
+  },
+  {
+    "question_id": "gpt4_68e94287",
+    "question": "Which event happened first, my participation in the #PlankChallenge or my post about vegan chili recipe?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "gpt4_76048e76",
+    "question": "Which vehicle did I take care of first in February, the bike or the car?",
+    "bm25_recall": 0.5,
+    "hybrid_recall": 1.0,
+    "delta": 0.5
+  },
+  {
+    "question_id": "gpt4_2f56ae70",
+    "question": "Which streaming service did I start using most recently?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 0.6666666666666666,
+    "delta": 0.6666666666666666
+  },
+  {
+    "question_id": "2b8f3739",
+    "question": "What is the total amount of money I earned from selling my products at the markets?",
+    "bm25_recall": 0.3333333333333333,
+    "hybrid_recall": 1.0,
+    "delta": 0.6666666666666667
+  },
+  {
+    "question_id": "00ca467f",
+    "question": "How many doctor's appointments did I go to in March?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  },
+  {
+    "question_id": "10d9b85a",
+    "question": "How many days did I spend attending workshops, lectures, and conferences in April?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  },
+  {
+    "question_id": "1903aded",
+    "question": "I think we discussed work from home jobs for seniors earlier. Can you remind me what was the 7th job in the list you provided?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  },
+  {
+    "question_id": "22d2cb42",
+    "question": "Where did I get my guitar serviced?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  },
+  {
+    "question_id": "4c36ccef",
+    "question": "Can you remind me of the name of the romantic Italian restaurant in Rome you recommended for dinner?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  },
+  {
+    "question_id": "4dfccbf8",
+    "question": "What did I do with Rachel on the Wednesday two months ago?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  },
+  {
+    "question_id": "505af2f5",
+    "question": "I was thinking of trying a new coffee creamer recipe. Any recommendations?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  },
+  {
+    "question_id": "58bf7951",
+    "question": "What play did I attend at the local community theater?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  },
+  {
+    "question_id": "66f24dbb",
+    "question": "What did I buy for my sister's birthday gift?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  },
+  {
+    "question_id": "6b7dfb22",
+    "question": "I've been feeling a bit stuck with my paintings lately. Do you have any ideas on how I can find new inspiration?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  },
+  {
+    "question_id": "73d42213",
+    "question": "What time did I reach the clinic on Monday?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  },
+  {
+    "question_id": "75f70248",
+    "question": "I've been sneezing quite a bit lately. Do you think it might be my living room?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  },
+  {
+    "question_id": "eace081b",
+    "question": "Where am I planning to stay for my birthday trip to Hawaii?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  },
+  {
+    "question_id": "ef9cf60a",
+    "question": "How much did I spend on gifts for my sister?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  },
+  {
+    "question_id": "gpt4_5dcc0aab",
+    "question": "Which pair of shoes did I clean last month?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  },
+  {
+    "question_id": "gpt4_8279ba02",
+    "question": "How many days ago did I buy a smoker?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  },
+  {
+    "question_id": "gpt4_9a159967",
+    "question": "Which airline did I fly with the most in March and April?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  },
+  {
+    "question_id": "gpt4_b5700ca0",
+    "question": "Where did I attend the religious activity last week?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  }
+]

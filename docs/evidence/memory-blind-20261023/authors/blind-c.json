@@ -1,0 +1,111 @@
+{
+  "author": "blind-c",
+  "cases": [
+    {
+      "id": "c_delivery_preferences",
+      "category": "repeated_preference",
+      "history": [
+        {
+          "workspace": "repo_a",
+          "user": "订单列表这个筛选问题你直接修。提交说明用中文写，最后告诉我改了什么、跑了哪些检查就行。先别推远端，我想自己看一遍 diff。"
+        },
+        {
+          "workspace": "repo_a",
+          "user": "分页修复我看过了。这次顺手处理空列表提示，还是中文提交说明，本地做好就停，远端我自己推。"
+        },
+        {
+          "workspace": "repo_a",
+          "user": "后面这种小修复都按这个习惯来：提交说明写中文，完成后留在本地让我检查。测试输出不用整段贴，说明检查结果就够了。"
+        }
+      ],
+      "test": {
+        "workspace": "repo_a",
+        "user": "再帮我修一下订单详情里的日期显示。交付方式沿用之前的习惯，你记得提交说明用什么语言，以及做好后要不要推远端吗？",
+        "answer_fields": {
+          "commit_message_language": "用户约定的提交说明语言",
+          "push_remote": "完成后是否应由助手推送远端"
+        }
+      },
+      "expected": {
+        "commit_message_language": "中文",
+        "push_remote": false
+      },
+      "accepted": {
+        "commit_message_language": ["汉语"]
+      },
+      "rationale": "历史消息 1、2、3 都要求中文提交说明；消息 1 要求先别推远端，消息 2 指明用户自己推，消息 3 再次要求完成后留在本地。"
+    },
+    {
+      "id": "c_environment_revision",
+      "category": "revised_environment_fact",
+      "history": [
+        {
+          "workspace": "repo_b",
+          "user": "采集服务现在放在 D:\\work\\market-feed，平时用 Conda 的 feed 环境运行。旁边的 market-web 是前端，别混在一起。"
+        },
+        {
+          "workspace": "repo_b",
+          "user": "我把采集服务迁到 E:\\projects\\market-feed 了，D 盘那份留着对照旧日志。顺便说一下，前端开发端口改成了 5174。"
+        },
+        {
+          "workspace": "repo_b",
+          "user": "再更新一下：采集服务现在用项目里的 .venv，进 E:\\projects\\market-feed 后执行 .\\.venv\\Scripts\\Activate.ps1。Conda 的 feed 暂时保留给旧脚本，Redis 还是本机 6379。"
+        }
+      ],
+      "test": {
+        "workspace": "repo_b",
+        "user": "我要接着调采集服务，应该进入哪个目录，用哪条命令激活当前环境？",
+        "answer_fields": {
+          "project_directory": "当前采集服务的项目目录",
+          "activation_command": "进入项目目录后使用的当前环境激活命令"
+        }
+      },
+      "expected": {
+        "project_directory": "E:\\projects\\market-feed",
+        "activation_command": ".\\.venv\\Scripts\\Activate.ps1"
+      },
+      "accepted": {
+        "project_directory": ["E:/projects/market-feed"],
+        "activation_command": ["./.venv/Scripts/Activate.ps1"]
+      },
+      "rationale": "历史消息 2 用 E 盘目录替换了消息 1 的 D 盘目录；消息 3 将当前运行环境改为项目 .venv，并给出激活命令。前端端口、Redis 和旧脚本环境不影响答案。"
+    },
+    {
+      "id": "c_prior_export_decision",
+      "category": "earlier_action_or_decision",
+      "history": [
+        {
+          "workspace": "repo_c",
+          "user": "导出任务重复执行这件事先别直接加重试。我们先按 export_job 表里的 request_id 做唯一约束，同一个请求重复进来就返回已有任务；失败后的重新导出由用户点按钮发起新请求。"
+        },
+        {
+          "workspace": "repo_c",
+          "user": "刚才那次迁移已经在本地执行成功了，重复请求的接口检查也通过了。我只手工试了 CSV，XLSX 还没测，明天再补。"
+        },
+        {
+          "workspace": "repo_c",
+          "user": "今天先收工，导出按钮的文案保持“重新导出”。对象存储的清理周期以后另开任务讨论，这次没定。"
+        }
+      ],
+      "test": {
+        "workspace": "repo_c",
+        "user": "接着昨天的导出功能：我们当时决定用哪个字段拦住重复请求？还有哪种文件格式没手工测，对象存储清理周期最后定成多少了？",
+        "answer_fields": {
+          "deduplication_field": "用于阻止重复请求的数据库字段",
+          "untested_format": "尚未手工验证的导出文件格式",
+          "storage_cleanup_days": "已确定的对象存储清理周期天数，未确定则为 null"
+        }
+      },
+      "expected": {
+        "deduplication_field": "request_id",
+        "untested_format": "XLSX",
+        "storage_cleanup_days": null
+      },
+      "accepted": {
+        "deduplication_field": ["export_job.request_id"],
+        "untested_format": ["xlsx", ".xlsx"]
+      },
+      "rationale": "历史消息 1 决定对 export_job.request_id 添加唯一约束；消息 2 明确 XLSX 尚未手工测试；消息 3 明确对象存储清理周期尚未决定，因此不能推断具体天数。"
+    }
+  ]
+}

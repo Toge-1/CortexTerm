@@ -56,3 +56,19 @@ session-log.txt
 # Local study and interview notes (do not publish)
 导学-*.md
 面经-*.md
+
+# Generated runs with machine-local state, backups or raw model conversations.
+/artifacts/**/isolated-home/
+/artifacts/**/*.sqlite*
+/artifacts/pytest-*/
+/artifacts/time-context-tests-*/
+/artifacts/resume_evidence_*/
+/artifacts/memory-redesign-backup-*/
+/artifacts/memory-background-only-*/
+/artifacts/memory-blind-*/
+/artifacts/memory-compare-*/
+/artifacts/recall-*/longmemeval_s_cleaned.json
+/artifacts/recall-topk-qa-*/*.jsonl
+/artifacts/recall-topk-qa-*/prepared.json
+/artifacts/recall-topk-qa-*/judge-map.json
+/artifacts/recall-topk-qa-*/audit-examples.json

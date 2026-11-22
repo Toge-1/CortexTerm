@@ -1,0 +1,9 @@
+[
+  {
+    "question_id": "00ca467f",
+    "question": "How many doctor's appointments did I go to in March?",
+    "bm25_recall": 0.0,
+    "hybrid_recall": 1.0,
+    "delta": 1.0
+  }
+]

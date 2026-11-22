@@ -1,0 +1,41 @@
+[
+  {
+    "id": "autosave_failure",
+    "file": "cortexterm/session.py",
+    "symbol": "save_if_needed",
+    "question": "AutosaveManager is dirty and the interval has elapsed, but save_session returns False. In save_if_needed, does it clear dirty or advance last-save time? Return exactly {\"clears_dirty\":boolean,\"advances_time\":boolean}.",
+    "expected": {
+      "clears_dirty": false,
+      "advances_time": false
+    }
+  },
+  {
+    "id": "broken_latest",
+    "file": "cortexterm/session.py",
+    "symbol": "get_latest_session",
+    "question": "The newest matching workspace session is corrupt and load_session returns None. Does get_latest_session try an older matching session? Return exactly {\"tries_older\":boolean}.",
+    "expected": {
+      "tries_older": false
+    }
+  },
+  {
+    "id": "compaction_boundary",
+    "file": "cortexterm/context_manager.py",
+    "symbol": "_compact_messages_pi",
+    "question": "In _compact_messages_pi, is the archived full conversation stored under compactedMessages? In anthropic_adapter.py _to_anthropic_messages, is that archived list sent to the model when processing an isCompactionSummary message? Return exactly {\"stores_archive\":boolean,\"sends_archive\":boolean}.",
+    "expected": {
+      "stores_archive": true,
+      "sends_archive": false
+    }
+  },
+  {
+    "id": "edit_once_scope",
+    "file": "cortexterm/permissions.py",
+    "symbol": "ensure_edit",
+    "question": "In ensure_edit, after a user chooses allow_once for a file, does editing the same file again in the same session require another prompt? Does this choice persist to disk via _persist? Return exactly {\"prompts_again\":boolean,\"persists_to_disk\":boolean}.",
+    "expected": {
+      "prompts_again": false,
+      "persists_to_disk": false
+    }
+  }
+]

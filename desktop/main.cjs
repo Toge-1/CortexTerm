@@ -9,8 +9,14 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'cortex', privileges: { standard
 const root = path.resolve(__dirname, '..');
 const smoke = process.argv.includes('--smoke');
 let win, backend, latest, closing = false, reallyClose = false, serial = 0;
+let launchWorkspace = null, workspacePickerReady = false;
+function forwardLaunchWorkspace() {
+  if (!workspacePickerReady || !launchWorkspace || !win || win.isDestroyed()) return;
+  win.webContents.send('desktop:event', { event: 'open_project', data: launchWorkspace });
+  launchWorkspace = null;
+}
 const pending = new Map();
-const methods = new Set(['snapshot', 'open_workspace', 'delete_session', 'send', 'approve', 'cancel', 'refresh_config', 'changes', 'diff']);
+const methods = new Set(['snapshot', 'open_workspace', 'delete_session', 'send', 'approve', 'cancel', 'withdraw_followups', 'refresh_config', 'changes', 'diff']);
 
 function rpc(method, params = {}) {
   return new Promise((resolve, reject) => {
@@ -38,9 +44,10 @@ function deliver(message) {
     message.error ? p.reject(new Error(message.error)) : p.resolve(message.result);
   } else if (message.event) {
     if (message.event === 'state') {
+      const previous = latest?.workspace;
       latest = message.data;
-      rememberProject(latest.workspace);
-      if (closing && !latest.busy) finishClose();
+      if (latest.workspace !== previous) rememberProject(latest.workspace);
+      if (closing && !latest.anyBusy) finishClose();
     }
     if (win && !win.isDestroyed()) win.webContents.send('desktop:event', message);
   }
@@ -79,9 +86,10 @@ function validateSender(event) {
 app.setName('CortexTerm');
 app.setAppUserModelId('com.cortexterm.desktop');
 if (smoke) app.setPath('userData', path.join(__dirname, '.smoke', 'electron-profile'));
-if (!smoke && !app.requestSingleInstanceLock()) app.quit();
+if (!smoke && !app.requestSingleInstanceLock({ workspace: process.env.CORTEXTERM_WORKSPACE || null })) app.quit();
 else app.whenReady().then(async () => {
   const assets = { '/index.html': 'index.html', '/app.css': 'app.css', '/renderer.js': 'renderer.js',
+    '/sidebar.js': 'sidebar.js',
     '/marked.js': 'node_modules/marked/lib/marked.umd.js', '/purify.js': 'node_modules/dompurify/dist/purify.min.js' };
   protocol.handle('cortex', request => {
     const url = new URL(request.url);
@@ -103,7 +111,25 @@ else app.whenReady().then(async () => {
   });
   ipcMain.handle('desktop:native', async (event, action, value) => {
     validateSender(event);
+    if (action === 'workspace-picker-ready') {
+      workspacePickerReady = true;
+      forwardLaunchWorkspace();
+      return;
+    }
     if (action === 'projects') return readProjects();
+    if (action === 'choose-files') {
+      const workspace = latest?.workspace;
+      if (!workspace || value !== latest.sessionId) throw new Error('请先选择会话。');
+      const picked = await dialog.showOpenDialog(win, {
+        title: '引用项目文件', defaultPath: workspace, properties: ['openFile', 'multiSelections'],
+      });
+      if (picked.canceled) return [];
+      const paths = picked.filePaths.map(file => path.relative(workspace, file));
+      if (paths.some(file => file === '..' || file.startsWith('..' + path.sep) || path.isAbsolute(file))) {
+        throw new Error('请选择当前工作目录内的文件。');
+      }
+      return paths.map(file => file.split(path.sep).join('/'));
+    }
     if (action === 'choose-project') {
       const result = await dialog.showOpenDialog(win, {
         title: '选择工作目录', buttonLabel: '选择此目录',
@@ -131,11 +157,11 @@ else app.whenReady().then(async () => {
   win.on('close', async event => {
     if (reallyClose) return;
     event.preventDefault();
-    if (latest?.busy) {
+    if (latest?.anyBusy) {
       const result = await dialog.showMessageBox(win, { type: 'question', title: '任务仍在运行',
-        message: '停止当前任务后关闭？', detail: '将保留已完成的操作与会话。正在执行的请求或工具返回后，窗口会自动关闭。',
+        message: '停止所有运行中的会话后关闭？', detail: '将保存各会话。正在执行的请求或工具返回后，窗口会自动关闭。',
         buttons: ['返回任务', '停止后关闭'], defaultId: 0, cancelId: 0 });
-      if (result.response === 1) { closing = true; await rpc('cancel'); }
+      if (result.response === 1) { closing = true; await rpc('cancel_all'); if (!latest.anyBusy) await finishClose(); }
     } else await finishClose();
   });
   startBackend();
@@ -145,6 +171,12 @@ else app.whenReady().then(async () => {
     catch (error) { console.error(error); process.exitCode = 1; await finishClose(); }
   }
 });
-app.on('second-instance', () => { if (win) { win.restore(); win.focus(); } });
+app.on('second-instance', (_event, _args, _cwd, extra) => {
+  if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+  if (typeof extra?.workspace === 'string' && path.isAbsolute(extra.workspace)) {
+    launchWorkspace = extra.workspace;
+    forwardLaunchWorkspace();
+  }
+});
 app.on('window-all-closed', () => app.quit());
 app.on('will-quit', () => backend?.kill());

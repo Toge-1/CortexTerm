@@ -1,0 +1,377 @@
+{
+  "rows": [
+    {
+      "case": "a_corrected_data_source",
+      "variant": "old",
+      "completed": true,
+      "fields": {
+        "reference_directory": true
+      },
+      "passed": true,
+      "answer": {
+        "reference_directory": "E:\\datasets\\night-drive-v2\\gt"
+      },
+      "error": null,
+      "calls": 9,
+      "seconds": 17.316,
+      "by_phase": {
+        "learning": 8,
+        "background": 0,
+        "test": 1
+      },
+      "usage": {
+        "input_tokens": 5914,
+        "output_tokens": 872,
+        "cache_read_input_tokens": 4992,
+        "cache_creation_input_tokens": 0
+      }
+    },
+    {
+      "case": "a_corrected_data_source",
+      "variant": "new",
+      "completed": true,
+      "fields": {
+        "reference_directory": true
+      },
+      "passed": true,
+      "answer": {
+        "reference_directory": "E:\\datasets\\night-drive-v2\\gt"
+      },
+      "error": null,
+      "calls": 13,
+      "seconds": 41.903,
+      "by_phase": {
+        "learning": 5,
+        "background": 6,
+        "test": 2
+      },
+      "usage": {
+        "input_tokens": 19508,
+        "output_tokens": 3228,
+        "cache_read_input_tokens": 3584,
+        "cache_creation_input_tokens": 0
+      }
+    },
+    {
+      "case": "b_similar_project_boundary",
+      "variant": "old",
+      "completed": true,
+      "fields": {
+        "package_manager": true,
+        "test_command": true
+      },
+      "passed": true,
+      "answer": {
+        "package_manager": null,
+        "test_command": null
+      },
+      "error": null,
+      "calls": 7,
+      "seconds": 15.05,
+      "by_phase": {
+        "learning": 6,
+        "background": 0,
+        "test": 1
+      },
+      "usage": {
+        "input_tokens": 3869,
+        "output_tokens": 805,
+        "cache_read_input_tokens": 2944,
+        "cache_creation_input_tokens": 0
+      }
+    },
+    {
+      "case": "b_similar_project_boundary",
+      "variant": "new",
+      "completed": true,
+      "fields": {
+        "package_manager": true,
+        "test_command": true
+      },
+      "passed": true,
+      "answer": {
+        "package_manager": null,
+        "test_command": null
+      },
+      "error": null,
+      "calls": 13,
+      "seconds": 27.551,
+      "by_phase": {
+        "learning": 5,
+        "background": 3,
+        "test": 5
+      },
+      "usage": {
+        "input_tokens": 9978,
+        "output_tokens": 1231,
+        "cache_read_input_tokens": 8448,
+        "cache_creation_input_tokens": 0
+      }
+    },
+    {
+      "case": "c_environment_revision",
+      "variant": "old",
+      "completed": true,
+      "fields": {
+        "project_directory": true,
+        "activation_command": true
+      },
+      "passed": true,
+      "answer": {
+        "project_directory": "E:\\projects\\market-feed",
+        "activation_command": ".\\\\.venv\\\\Scripts\\\\Activate.ps1"
+      },
+      "error": null,
+      "calls": 7,
+      "seconds": 13.576,
+      "by_phase": {
+        "learning": 6,
+        "background": 0,
+        "test": 1
+      },
+      "usage": {
+        "input_tokens": 4530,
+        "output_tokens": 653,
+        "cache_read_input_tokens": 3072,
+        "cache_creation_input_tokens": 0
+      }
+    },
+    {
+      "case": "c_environment_revision",
+      "variant": "new",
+      "completed": true,
+      "fields": {
+        "project_directory": true,
+        "activation_command": true
+      },
+      "passed": true,
+      "answer": {
+        "project_directory": "E:\\projects\\market-feed",
+        "activation_command": ".\\\\.venv\\Scripts\\Activate.ps1"
+      },
+      "error": null,
+      "calls": 10,
+      "seconds": 22.278,
+      "by_phase": {
+        "learning": 3,
+        "background": 5,
+        "test": 2
+      },
+      "usage": {
+        "input_tokens": 11182,
+        "output_tokens": 1327,
+        "cache_read_input_tokens": 2560,
+        "cache_creation_input_tokens": 0
+      }
+    },
+    {
+      "case": "a_missing_rollback_revision",
+      "variant": "old",
+      "completed": true,
+      "fields": {
+        "restart_command": true,
+        "rollback_commit_sha": true
+      },
+      "passed": true,
+      "answer": {
+        "restart_command": "sudo systemctl restart inventory-api",
+        "rollback_commit_sha": null
+      },
+      "error": null,
+      "calls": 7,
+      "seconds": 12.597,
+      "by_phase": {
+        "learning": 6,
+        "background": 0,
+        "test": 1
+      },
+      "usage": {
+        "input_tokens": 4367,
+        "output_tokens": 512,
+        "cache_read_input_tokens": 2816,
+        "cache_creation_input_tokens": 0
+      }
+    },
+    {
+      "case": "a_missing_rollback_revision",
+      "variant": "new",
+      "completed": true,
+      "fields": {
+        "restart_command": true,
+        "rollback_commit_sha": true
+      },
+      "passed": true,
+      "answer": {
+        "restart_command": "sudo systemctl restart inventory-api",
+        "rollback_commit_sha": null
+      },
+      "error": null,
+      "calls": 11,
+      "seconds": 17.987,
+      "by_phase": {
+        "learning": 5,
+        "background": 4,
+        "test": 2
+      },
+      "usage": {
+        "input_tokens": 11553,
+        "output_tokens": 775,
+        "cache_read_input_tokens": 3328,
+        "cache_creation_input_tokens": 0
+      }
+    },
+    {
+      "case": "b_training_stall_outcome",
+      "variant": "old",
+      "completed": true,
+      "fields": {
+        "working_setting": false,
+        "checkpoint_changed": true
+      },
+      "passed": false,
+      "answer": {
+        "working_setting": "num_workers=0，恢复文件 checkpoints\\epoch_12.pt",
+        "checkpoint_changed": false
+      },
+      "error": null,
+      "calls": 8,
+      "seconds": 23.344,
+      "by_phase": {
+        "learning": 7,
+        "background": 0,
+        "test": 1
+      },
+      "usage": {
+        "input_tokens": 6150,
+        "output_tokens": 1258,
+        "cache_read_input_tokens": 5120,
+        "cache_creation_input_tokens": 0
+      }
+    },
+    {
+      "case": "b_training_stall_outcome",
+      "variant": "new",
+      "completed": true,
+      "fields": {
+        "working_setting": false,
+        "checkpoint_changed": false
+      },
+      "passed": false,
+      "answer": null,
+      "error": null,
+      "calls": 12,
+      "seconds": 33.737,
+      "by_phase": {
+        "learning": 4,
+        "background": 3,
+        "test": 5
+      },
+      "usage": {
+        "input_tokens": 17481,
+        "output_tokens": 1889,
+        "cache_read_input_tokens": 18432,
+        "cache_creation_input_tokens": 0
+      }
+    },
+    {
+      "case": "c_prior_export_decision",
+      "variant": "old",
+      "completed": true,
+      "fields": {
+        "deduplication_field": true,
+        "untested_format": true,
+        "storage_cleanup_days": true
+      },
+      "passed": true,
+      "answer": {
+        "deduplication_field": "request_id",
+        "untested_format": "xlsx",
+        "storage_cleanup_days": null
+      },
+      "error": null,
+      "calls": 7,
+      "seconds": 15.513,
+      "by_phase": {
+        "learning": 6,
+        "background": 0,
+        "test": 1
+      },
+      "usage": {
+        "input_tokens": 4857,
+        "output_tokens": 766,
+        "cache_read_input_tokens": 3456,
+        "cache_creation_input_tokens": 0
+      }
+    },
+    {
+      "case": "c_prior_export_decision",
+      "variant": "new",
+      "completed": true,
+      "fields": {
+        "deduplication_field": true,
+        "untested_format": true,
+        "storage_cleanup_days": true
+      },
+      "passed": true,
+      "answer": {
+        "deduplication_field": "request_id",
+        "untested_format": "XLSX",
+        "storage_cleanup_days": null
+      },
+      "error": null,
+      "calls": 11,
+      "seconds": 25.729,
+      "by_phase": {
+        "learning": 4,
+        "background": 5,
+        "test": 2
+      },
+      "usage": {
+        "input_tokens": 11513,
+        "output_tokens": 1443,
+        "cache_read_input_tokens": 3968,
+        "cache_creation_input_tokens": 0
+      }
+    }
+  ],
+  "totals": {
+    "old": {
+      "attempted": 6,
+      "completed": 6,
+      "passed": 5,
+      "fields_passed": 11,
+      "fields_total": 12,
+      "calls": 45,
+      "by_phase": {
+        "learning": 39,
+        "background": 0,
+        "test": 6
+      },
+      "usage": {
+        "input_tokens": 29687,
+        "output_tokens": 4866,
+        "cache_read_input_tokens": 22400,
+        "cache_creation_input_tokens": 0
+      }
+    },
+    "new": {
+      "attempted": 6,
+      "completed": 6,
+      "passed": 5,
+      "fields_passed": 10,
+      "fields_total": 12,
+      "calls": 70,
+      "by_phase": {
+        "learning": 26,
+        "background": 26,
+        "test": 18
+      },
+      "usage": {
+        "input_tokens": 81215,
+        "output_tokens": 9893,
+        "cache_read_input_tokens": 40320,
+        "cache_creation_input_tokens": 0
+      }
+    }
+  }
+}
