@@ -4,11 +4,12 @@
 
 ## 启动
 
-在 CortexTerm 仓库中安装一次：
+准备好 Python 3.11+ 和 Node.js 22.12+ 后，在 CortexTerm 仓库中安装依赖并配置模型。
 
 ```powershell
 python -m pip install -e .
-npm install --prefix desktop
+npm ci --prefix desktop
+cortexterm --install
 ```
 
 之后可以从任意项目目录启动：

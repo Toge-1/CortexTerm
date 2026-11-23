@@ -1,4 +1,4 @@
-"""CortexTerm terminal coding agent."""
+"""CortexTerm desktop AI coding assistant."""
 
 __version__ = "0.1.0"
 

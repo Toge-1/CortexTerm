@@ -2,12 +2,12 @@
 
 # CortexTerm
 
-### 具备上下文、记忆、工具编排和权限控制的终端 AI 编程助手
+### 面向本地代码项目的桌面 AI 编程助手
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge)](LICENSE)
-[![Core Dependencies: 0](https://img.shields.io/badge/core_dependencies-0-f97316?style=for-the-badge)](pyproject.toml)
-[![Tests: 357 passed](https://img.shields.io/badge/tests-357%20passed-22c55e?style=for-the-badge)](tests/)
+[![Electron](https://img.shields.io/badge/desktop-Electron-47848F?style=for-the-badge&logo=electron&logoColor=white)](desktop/README.md)
+[![Tests](https://github.com/Toge-1/CortexTerm/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Toge-1/CortexTerm/actions/workflows/tests.yml)
 
 **🇨🇳 中文 | 🇺🇸 [English](README.en.md)**
 
@@ -15,39 +15,30 @@
 
 ---
 
-## 桌面版预览
+## 桌面演示
 
-用一句话给本地待办网页加上搜索框。视频展示了从提出需求、审阅文件修改，到在网页中验证搜索和清空的全过程。
+用一分钟看 CortexTerm 给待办网页加上搜索框。你可以看到用户提出需求、审阅代码差异并批准写入，最后在网页里输入关键词、清空搜索，验证修改生效。
 
-[![CortexTerm 桌面版演示，点击查看视频](docs/media/cortexterm-desktop-demo.jpg)](docs/media/cortexterm-desktop-demo.mp4)
+https://github.com/user-attachments/assets/b823922f-4fe6-4764-bb3f-acf219aaf07f
 
-[查看 60 秒演示](docs/media/cortexterm-desktop-demo.mp4) · [下载 MP4](https://github.com/Toge-1/CortexTerm/raw/refs/heads/main/docs/media/cortexterm-desktop-demo.mp4) · [启动桌面版](desktop/README.md#启动)
+[下载 MP4](https://github.com/Toge-1/CortexTerm/raw/refs/heads/main/docs/media/cortexterm-desktop-demo.mp4) · [启动桌面版](desktop/README.md#启动)
 
 ## 🚀 快速开始
 
-要求 Python 3.11 或更高版本。
+桌面版从源码运行，需要 Python 3.11+ 和 Node.js 22.12+。首次使用时安装依赖并配置模型。
 
 ```bash
-# 1. 获取源码
 git clone https://github.com/Toge-1/CortexTerm.git
 cd CortexTerm
-
-# 2. 安装 CortexTerm 包
-python -m pip install .
-
-# 3. 配置模型和 API
+python -m pip install -e .
+npm ci --prefix desktop
 cortexterm --install
-
-# 4. 在任意目录启动
-cortexterm
 ```
 
-`python -m pip install .` 会根据 `pyproject.toml` 安装项目并注册 `cortexterm` 命令。`cortexterm --install` 运行配置向导，负责保存模型/API 配置并创建启动器。
-
-如果需要修改源码并立即看到效果，第二步改用开发模式：
+配置向导会保存模型和 API 设置。之后用下面的命令打开桌面窗口，在侧栏选择项目目录并新建对话。
 
 ```bash
-python -m pip install -e .
+cortexterm-desktop
 ```
 
 启用本地语义检索，在仓库目录执行一次：
@@ -59,14 +50,15 @@ python -m cortexterm.memory_v2 setup-semantic
 
 它使用 `intfloat/multilingual-e5-small` 在 CPU 上生成向量，与 BM25 双路召回后按 RRF 排序；数据和向量仍存 SQLite，不需另开数据库服务。模型下载后查询离线运行，不消耗聊天 API token。**基础包零第三方运行依赖；语义检索额外依赖 sentence-transformers / PyTorch。** 未安装模型时明确回退 BM25。缓存、耗时及检索边界见 [语义检索说明](docs/memory-semantic-retrieval.md)。
 
-安装完成后的正常入口就是 `cortexterm`。只有 Python 的 Scripts/bin 目录没有加入 `PATH`、系统提示找不到该命令时，才使用备用方式：
+如果系统找不到启动命令，可以用安装时的 Python 打开桌面版。
 
 ```bash
-python -m cortexterm.main --install
-python -m cortexterm.main
+python -m cortexterm.desktop.launcher
 ```
 
-### 配置启动器 PATH
+### 可选的命令行入口
+
+`cortexterm` 打开交互式终端。需要手动配置该入口时，展开对应系统的说明。
 
 <details>
 <summary><strong>Windows</strong></summary>
@@ -105,7 +97,7 @@ cortexterm
 
 ## 🎯 核心功能
 
-- **终端交互界面**：备用屏幕 TUI、面板渲染、滚动和工具卡片折叠。
+- **桌面工作区**支持在侧栏切换项目和会话。提问时可以引用文件，写入前可以审阅逐行差异并决定是否放行。
 - **Agent 工具循环**：模型可以连续调用工具、读取结果并继续推理，直到给出最终回复。
 - **上下文管理**：默认采用 Pi 式结构化摘要，保留最近 token、完整工具调用关系和旧消息归档；支持压缩失败重试、超预算暂停，以及按需搜索和读取压缩前的原文。也可切回原删除式策略。详见 [压缩机制](docs/context-compaction.md)。
 - **长期记忆**：跨会话历史留档、后台提取带出处的经验、按需搜索和时间分页浏览。话题检索支持 BM25 + 本地语义双路召回、按记录 ID 融合排名；旧经验更新保留来源与替代关系。后台整理共用有上限的模型调用预算。无需选择记忆模式。详见 [功能说明](docs/memory-v2.md) 与 [实验边界](docs/memory-v2-evaluation.md)。
@@ -197,7 +189,9 @@ cortexterm
 
 ## 📖 使用
 
-### 斜杠命令
+在桌面窗口选择项目，点击 **新聊天** 输入任务。需要代码上下文时点击 **引用文件**，要检查工作区差异时点击右上角的 **变更**。
+
+### 终端模式的斜杠命令
 
 | 命令 | 功能 |
 |------|------|
@@ -209,7 +203,7 @@ cortexterm
 | `/memory` | 显示记忆系统状态 |
 | `/exit` | 退出 CortexTerm |
 
-### 快捷键
+### 终端模式的快捷键
 
 | 按键 | 功能 |
 |------|------|

@@ -2,12 +2,12 @@
 
 # CortexTerm
 
-### A terminal AI coding assistant with context, memory, tool orchestration, and permission controls
+### A desktop AI coding assistant for local projects
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge)](LICENSE)
-[![Core Dependencies: 0](https://img.shields.io/badge/core_dependencies-0-f97316?style=for-the-badge)](pyproject.toml)
-[![Tests: 228 passed](https://img.shields.io/badge/tests-228%20passed-22c55e?style=for-the-badge)](tests/)
+[![Electron](https://img.shields.io/badge/desktop-Electron-47848F?style=for-the-badge&logo=electron&logoColor=white)](desktop/README.md)
+[![Tests](https://github.com/Toge-1/CortexTerm/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Toge-1/CortexTerm/actions/workflows/tests.yml)
 
 **🇨🇳 [中文](README.md) | 🇺🇸 English**
 
@@ -15,39 +15,30 @@
 
 ---
 
-## Desktop preview
+## Desktop demo
 
 Watch CortexTerm add search to a local task list. Follow the request, review the proposed edit, then try the search box and clear it to restore all six tasks.
 
-[![CortexTerm desktop demo. Open the video.](docs/media/cortexterm-desktop-demo.jpg)](docs/media/cortexterm-desktop-demo.mp4)
+https://github.com/user-attachments/assets/b823922f-4fe6-4764-bb3f-acf219aaf07f
 
-[View the 60-second demo](docs/media/cortexterm-desktop-demo.mp4) · [Download the MP4](https://github.com/Toge-1/CortexTerm/raw/refs/heads/main/docs/media/cortexterm-desktop-demo.mp4) · Chinese on-screen captions · [Desktop setup](desktop/README.md#启动)
+60 seconds · Chinese on-screen captions · [Download the MP4](https://github.com/Toge-1/CortexTerm/raw/refs/heads/main/docs/media/cortexterm-desktop-demo.mp4) · [Desktop setup](desktop/README.md#启动)
 
 ## 🚀 Quick Start
 
-Python 3.11 or later is required.
+The desktop app runs from a source checkout and requires Python 3.11+ and Node.js 22.12+. Run the setup once.
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/Toge-1/CortexTerm.git
 cd CortexTerm
-
-# 2. Install the CortexTerm package
-python -m pip install .
-
-# 3. Configure the model and API
+python -m pip install -e .
+npm ci --prefix desktop
 cortexterm --install
-
-# 4. Start CortexTerm from any directory
-cortexterm
 ```
 
-`python -m pip install .` installs the project and registers the `cortexterm` command from `pyproject.toml`. `cortexterm --install` runs the configuration wizard, which saves model/API settings and creates a launcher.
-
-For source development, install in editable mode instead:
+The wizard saves your model and API settings. To open the desktop app, run the command below, choose a project in the sidebar, and start a chat.
 
 ```bash
-python -m pip install -e .
+cortexterm-desktop
 ```
 
 For local semantic memory retrieval, run once from the checkout:
@@ -59,14 +50,15 @@ python -m cortexterm.memory_v2 setup-semantic
 
 This adds CPU embeddings from `intfloat/multilingual-e5-small`, fused with BM25 using RRF. SQLite stores vectors; no vector database server is required. Searches run offline after setup, with an explicit BM25 fallback if the encoder is unavailable. The base package has no third-party runtime dependencies; this optional feature uses sentence-transformers / PyTorch. See [retrieval details](docs/memory-semantic-retrieval.md).
 
-After installation, the normal entry point is `cortexterm`. Use the module form only if the Python Scripts/bin directory is missing from `PATH` and the shell cannot find that command:
+If the shell cannot find the launcher, open the desktop app with the same Python installation.
 
 ```bash
-python -m cortexterm.main --install
-python -m cortexterm.main
+python -m cortexterm.desktop.launcher
 ```
 
-### Add the Launcher to PATH
+### Optional command-line interface
+
+`cortexterm` opens the interactive terminal. Expand the instructions for your system if you need to configure its launcher.
 
 <details>
 <summary><strong>Windows</strong></summary>
@@ -105,7 +97,7 @@ cortexterm
 
 ## 🎯 Core Features
 
-- **Terminal UI:** alternate-screen TUI, panel rendering, scrolling, and collapsible tool cards.
+- **Desktop workspace.** Switch between projects and chats in the sidebar, reference local files, and review line-by-line changes before approving a write.
 - **Agent tool loop:** the model can call tools, consume their results, and continue until it produces a final response.
 - **Context management:** uses Pi-style structured summaries by default, retains recent messages and valid tool-call relationships, retries failed compaction, and pauses requests that still exceed the estimated budget. Archived originals can be searched and read on demand. The original deletion strategy remains configurable; see [context compaction](docs/context-compaction.md).
 - **Long-term memory:** stores preferences, conventions, architecture, commands, environment facts, and decisions by scope.
@@ -190,7 +182,9 @@ Common environment variables:
 
 ## 📖 Usage
 
-### Slash Commands
+In the desktop window, choose a project and start a chat. Use the file picker to reference code and the changes panel to inspect the working tree.
+
+### Terminal Slash Commands
 
 | Command | Purpose |
 |---------|---------|
@@ -202,7 +196,7 @@ Common environment variables:
 | `/memory` | Show memory-system status |
 | `/exit` | Exit CortexTerm |
 
-### Keyboard Shortcuts
+### Terminal Keyboard Shortcuts
 
 | Key | Action |
 |-----|--------|

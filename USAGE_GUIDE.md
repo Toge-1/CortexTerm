@@ -1,4 +1,6 @@
-# CortexTerm - 使用指南
+# CortexTerm 终端模式使用指南
+
+图形界面的安装与操作见 [桌面版使用说明](desktop/README.md)。
 
 > 版本: v0.2.0
 > 更新时间: 2026-04-05
@@ -466,7 +468,7 @@ cat ~/.cortexterm/sessions_index.json
 
 ## 🎉 享受使用！
 
-CortexTerm 是一个轻量级但功能完整的终端编码助手。
+从项目目录运行 `cortexterm` 可以进入本指南所述的终端模式。
 
 **主要特性**:
 - ✅ 完整的 Agent Loop

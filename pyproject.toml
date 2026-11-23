@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cortexterm"
 version = "0.1.0"
-description = "A terminal coding agent with context management, long-term memory, tool orchestration, and permission controls."
+description = "A desktop AI coding assistant for local projects with code review, tool approvals, and cross-session memory."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []

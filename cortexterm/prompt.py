@@ -105,7 +105,7 @@ def build_system_prompt(
     project_claude_md = _maybe_read(cwd_path / "CLAUDE.md")
 
     parts = [
-        "You are cortexterm, a terminal coding assistant.",
+        "You are CortexTerm, an AI coding assistant for local projects.",
         "Default behavior: inspect the repository, use tools, make code changes when appropriate, and explain results clearly.",
         "Prefer reading files, searching code, editing files, and running verification commands over giving purely theoretical advice.",
         f"Current cwd: {cwd}",

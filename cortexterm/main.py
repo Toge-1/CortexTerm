@@ -131,7 +131,7 @@ def main() -> None:
     _configure_stdio()
 
     parser = argparse.ArgumentParser(
-        description="CortexTerm - A lightweight terminal coding assistant",
+        description="CortexTerm - An AI coding assistant for local projects",
         add_help=True,
     )
     parser.add_argument(
