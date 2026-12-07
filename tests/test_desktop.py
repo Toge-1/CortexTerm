@@ -146,11 +146,15 @@ def test_followup_arriving_during_final_request_runs_once_in_next_turn(desktop):
     controller.send("任务 A")
     assert started.wait(3)
     controller.send("补充 B")
-    assert load_session(controller.session.session_id).desktop_followups == ["补充 B"]
+    queued, = load_session(controller.session.session_id).desktop_followups
+    assert queued["content"] == "补充 B" and queued["sentAt"]
+    assert controller.snapshot()["followups"] == ["补充 B"]
     finish.set()
     controller.worker.join(3)
     assert seen == [["任务 A"], ["任务 A", "补充 B"]]
-    assert load_session(controller.session.session_id).desktop_followups == []
+    saved = load_session(controller.session.session_id)
+    assert saved.desktop_followups == []
+    assert queued in saved.messages
 
 
 def test_stopping_during_approval_keeps_unconsumed_followup_editable(desktop):

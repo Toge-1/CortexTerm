@@ -14,7 +14,7 @@ from cortexterm.local_tool_shortcuts import parse_local_tool_shortcut
 from cortexterm.manage_cli import maybe_handle_management_command
 from cortexterm.mock_model import MockModelAdapter
 from cortexterm.permissions import PermissionManager
-from cortexterm.prompt import build_system_prompt
+from cortexterm.prompt import build_system_prompt, new_user_message
 from cortexterm.tools import create_default_tool_registry
 from cortexterm.tooling import ToolContext
 from cortexterm.tui.transcript import format_transcript_text
@@ -331,7 +331,7 @@ def main() -> None:
                     print(result.output)
                     continue
                 _append_transcript(transcript, kind="user", body=user_input)
-                messages.append({"role": "user", "content": user_input})
+                messages.append(new_user_message(user_input))
                 history.append(user_input)
                 save_history_entries(history)
                 messages[0] = {

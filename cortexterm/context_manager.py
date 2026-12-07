@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, Callable, Literal
 
 from cortexterm.config import CORTEXTERM_DIR
+from cortexterm.prompt import user_prompt_text
 
 
 # ---------------------------------------------------------------------------
@@ -148,7 +149,7 @@ def estimate_message_tokens(message: dict[str, Any]) -> int:
         tokens += 3
     
     # Content tokens
-    content = message.get("content", "")
+    content = user_prompt_text(message) if role == "user" else message.get("content", "")
     if isinstance(content, str):
         tokens += estimate_tokens(content)
     
@@ -170,7 +171,7 @@ def _serialize_message(message: dict[str, Any]) -> str:
     role = message.get("role", "unknown")
     content = str(message.get("content", ""))
     if role == "user":
-        return f"[User]: {content}"
+        return f"[User]: {user_prompt_text(message)}"
     if role == "assistant":
         return f"[Assistant]: {content}"
     if role == "assistant_progress":
@@ -543,6 +544,14 @@ class ContextManager:
             + preparation.messages_to_summarize
             + preparation.turn_prefix_messages
         )
+        # A cut inside a turn can archive the request that defines "yesterday".
+        if preparation.kept_messages[0].get("role") != "user":
+            sent_at = next((m["sentAt"] for m in reversed(archived_messages)
+                            if m.get("role") == "user" and m.get("sentAt")), None)
+            if sent_at:
+                anchor = f"[Last dated user message in archive sent at {sent_at}]"
+                if anchor not in summary:
+                    summary += f"\n\n{anchor}"
         read_files, modified_files = _extract_file_operations(archived_messages)
         summary += _format_file_operations(read_files, modified_files)
 

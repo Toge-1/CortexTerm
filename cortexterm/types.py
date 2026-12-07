@@ -14,6 +14,7 @@ class ChatMessage(TypedDict, total=False):
         "tool_result",
     ]
     content: str
+    sentAt: str  # ISO 8601 submission time of a user message, including its UTC offset.
     toolUseId: str
     toolName: str
     input: Any

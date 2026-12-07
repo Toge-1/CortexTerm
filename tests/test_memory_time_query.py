@@ -207,9 +207,8 @@ def test_time_only_search_keeps_local_workspace_scope(memory, tmp_path, monkeypa
         assert not registry.execute("memory_read", {"id": identity}, context).ok
 
 
-def test_offline_agent_receives_clock_and_passes_explicit_range_to_real_memory(memory, monkeypatch):
-    runtime_clock = "Current local time (default zone for relative dates): 2026-10-21T20:00:00+08:00"
-    monkeypatch.setattr(agent_loop, "build_runtime_time_context", lambda: runtime_clock)
+def test_offline_agent_receives_clock_and_passes_explicit_range_to_real_memory(memory):
+    request = {"role": "user", "content": "昨晚我叫你干什么？", "sentAt": "2026-10-21T20:00:00+08:00"}
     bounds = {"start_time": START, "end_time": "2026-10-21T00:00:00+08:00"}
     original = "昨晚你让我修复上传线程停止后无法重启的问题。"
     capture(memory, "last-night-original", original, START_STAMP + 7200)
@@ -222,8 +221,7 @@ def test_offline_agent_receives_clock_and_passes_explicit_range_to_real_memory(m
 
         def next(self, messages):
             self.calls += 1
-            assert any(message["role"] == "system" and message["content"] == runtime_clock
-                       for message in messages)
+            assert request in messages
             if self.calls == 1:
                 assert messages[-1]["content"] == "昨晚我叫你干什么？"
                 return AgentStep(type="tool_calls", calls=[{
@@ -246,7 +244,7 @@ def test_offline_agent_receives_clock_and_passes_explicit_range_to_real_memory(m
     model = ScriptedModel()
     messages = agent_loop.run_agent_turn(
         model=model, tools=ToolRegistry([memory_search_tool]),
-        messages=[{"role": "user", "content": "昨晚我叫你干什么？"}],
+        messages=[request],
         cwd=str(memory.root), memory_service=memory,
     )
     assert model.calls == 2

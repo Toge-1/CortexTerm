@@ -71,7 +71,7 @@ memory_search_tool = ToolDefinition(
     name="memory_search",
     description="Search previous coding experiences and saved facts in this project's memory. "
                 "Use when past decisions, recurring failures or previous sessions may help. Returns evidence IDs. "
-                "Interpret the user's time intent using the current local timestamp in runtime context, then "
+                "Resolve relative dates against the local timestamp on the user's message, then "
                 "pass BOTH start_time and end_time as ISO 8601 timestamps with explicit timezone offsets or Z. "
                 "Bounds filter when conversations/facts were RECORDED, not event dates mentioned in their text. "
                 "The start is inclusive; the end is exclusive. The tool does not infer dates from query. "

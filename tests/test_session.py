@@ -95,6 +95,19 @@ def test_system_only_session_is_not_saved(temp_session_dir):
     assert load_session(session.session_id) is None
 
 
+def test_load_legacy_queued_text_preserves_unknown_submission_time(temp_session_dir):
+    session = create_new_session(workspace="/tmp/test")
+    session.messages = [{"role": "user", "content": "original"}]
+    assert save_session(session)
+    path = temp_session_dir / f"{session.session_id}.json"
+    snapshot = json.loads(path.read_text(encoding="utf-8"))
+    snapshot["desktop_followups"] = ["from an older desktop session"]
+    path.write_text(json.dumps(snapshot), encoding="utf-8")
+    restored = load_session(session.session_id)
+    assert restored.messages == session.messages
+    assert restored.desktop_followups == [{"role": "user", "content": "from an older desktop session"}]
+
+
 def test_metadata_uses_transcript_when_messages_are_sparse(temp_session_dir):
     """Session metadata should describe what the user actually sees."""
     session = create_new_session(workspace="/tmp/test")

@@ -16,6 +16,7 @@ from typing import Any
 
 from cortexterm.config import CORTEXTERM_DIR
 from cortexterm.session_lock import SessionLock
+from cortexterm.types import ChatMessage
 
 
 # ---------------------------------------------------------------------------
@@ -56,7 +57,7 @@ class SessionData:
     skills: list[dict[str, Any]] = field(default_factory=list)
     mcp_servers: list[dict[str, Any]] = field(default_factory=list)
     metadata: SessionMetadata = field(default=None)
-    desktop_followups: list[str] = field(default_factory=list)
+    desktop_followups: list[ChatMessage] = field(default_factory=list)
 
     def __post_init__(self):
         if self.metadata is None:
@@ -362,6 +363,21 @@ def _save_session_snapshot(session: SessionData) -> bool:
         return False
 
 
+def _load_followups(items: object) -> list[ChatMessage]:
+    if not isinstance(items, list):
+        return []
+    messages: list[ChatMessage] = []
+    for item in items:
+        if isinstance(item, str):  # Sessions saved before submission times were recorded.
+            messages.append({"role": "user", "content": item})
+        elif isinstance(item, dict) and item.get("role") == "user" and isinstance(item.get("content"), str):
+            message: ChatMessage = {"role": "user", "content": item["content"]}
+            if isinstance(item.get("sentAt"), str):
+                message["sentAt"] = item["sentAt"]
+            messages.append(message)
+    return messages
+
+
 def load_session(session_id: str) -> SessionData | None:
     """Load a session from disk. Returns None if not found."""
     session_path = _session_file(session_id)
@@ -390,7 +406,7 @@ def load_session(session_id: str) -> SessionData | None:
             messages=messages,
             transcript_entries=transcript_entries,
             history=data.get("history", []),
-            desktop_followups=[s for s in (data.get("desktop_followups") or []) if isinstance(s, str)],
+            desktop_followups=_load_followups(data.get("desktop_followups")),
             permissions_summary=data.get("permissions_summary", {}),
             skills=data.get("skills", []),
             mcp_servers=data.get("mcp_servers", []),

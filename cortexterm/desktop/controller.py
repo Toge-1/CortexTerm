@@ -17,7 +17,7 @@ from cortexterm.config import load_runtime_config
 from cortexterm.context_manager import ContextManager
 from cortexterm.memory_v2.runtime import create_memory_manager
 from cortexterm.permissions import PermissionManager
-from cortexterm.prompt import build_system_prompt
+from cortexterm.prompt import build_system_prompt, new_user_message
 from cortexterm.session import acquire_session_lock, create_new_session, delete_session, list_sessions, load_session, save_session
 from cortexterm.session_lock import SessionInUseError
 from cortexterm.tools import create_default_tool_registry
@@ -71,7 +71,7 @@ class DesktopController:
                 "title": next((m.get("content", "")[:70] for m in self.session.messages
                                if m.get("role") == "user"), "新会话") if self.session else "新会话",
                 "entries": self.session.transcript_entries if self.session else [],
-                "followups": self.session.desktop_followups if self.session else [],
+                "followups": [m["content"] for m in self.session.desktop_followups] if self.session else [],
                 "sessions": self.sessions, "busy": self.busy, "status": self.status,
                 "stopping": self.cancel_event.is_set() and self.busy,
                 "approval": self.approval, "configured": self.services.get("model") is not None,
@@ -246,7 +246,7 @@ class DesktopController:
         with self.lock:
             if self.busy and self.cancel_event.is_set():
                 raise ValueError("正在停止任务，请稍后发送。")
-            self.session.desktop_followups.append(text)
+            self.session.desktop_followups.append(new_user_message(text))
             start = not self.busy
             if start:
                 self.cancel_event.clear()
@@ -268,33 +268,34 @@ class DesktopController:
         if not queue:
             return []
         count = 1 if first_only else len(queue)
-        texts = queue[:count]
+        messages = queue[:count]
         del queue[:count]
         next_id = max((e["id"] for e in self.session.transcript_entries), default=0) + 1
-        for index, text in enumerate(texts):
-            self.session.messages.append({"role": "user", "content": text})
+        for index, message in enumerate(messages):
+            self.session.messages.append(message)
+            text = message["content"]
             self.session.history.append(text)
             self.session.transcript_entries.append({"id": next_id + index, "kind": "user", "body": text})
-        return texts
+        return messages
 
     def take_followups(self):
         with self.lock:
-            texts = [] if self.cancel_event.is_set() else self._consume_followups()
-        if texts:
+            messages = [] if self.cancel_event.is_set() else self._consume_followups()
+        if messages:
             self.publish()
-        return texts
+        return messages
 
     def withdraw_followups(self):
         with self.lock:
-            texts = self.session.desktop_followups[:]
+            messages = self.session.desktop_followups[:]
             self.session.desktop_followups.clear()
             try:
                 self.save()
             except Exception:
-                self.session.desktop_followups[:] = texts
+                self.session.desktop_followups[:] = messages
                 raise
         self.publish()
-        return texts
+        return [message["content"] for message in messages]
 
     def run_turn(self):
         while True:

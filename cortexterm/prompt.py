@@ -3,11 +3,20 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
+from cortexterm.types import ChatMessage
 
-def build_runtime_time_context() -> str:
-    """Return an aware local clock snapshot for the next model request."""
-    now = datetime.now().astimezone()
-    return f"Current local time (default zone for relative dates): {now.isoformat(timespec='seconds')}"
+
+def new_user_message(content: str) -> ChatMessage:
+    """Capture the sender's local date and offset when the input is accepted."""
+    return {"role": "user", "content": content,
+            "sentAt": datetime.now().astimezone().isoformat(timespec="seconds")}
+
+
+def user_prompt_text(message: ChatMessage) -> str:
+    """Render the time alongside this request while preserving the user's original text."""
+    content = message.get("content", "")
+    sent_at = message.get("sentAt")
+    return f"[Message sent at {sent_at}]\n{content}" if sent_at else content
 
 
 def _maybe_read(path: Path) -> str | None:

@@ -6,14 +6,13 @@ from cortexterm.context_manager import CompactionBoundaryError, ContextManager, 
 from cortexterm.conversation_history import get_archived_messages
 from cortexterm.logging_config import get_logger
 from cortexterm.permissions import PermissionManager
-from cortexterm.prompt import build_runtime_time_context
+from cortexterm.prompt import new_user_message
 from cortexterm.tooling import ToolContext, ToolRegistry
 from cortexterm.types import AgentStep, ChatMessage, ModelAdapter
 
 logger = get_logger("agent_loop")
 
 MAX_COMPACTION_ATTEMPTS = 3
-_RUNTIME_TIME_CONTEXT = "isRuntimeTimeContext"
 _RUNTIME_MEMORY_CONTEXT = "isRuntimeMemoryContext"
 
 # 常量：避免重复的提示文本
@@ -85,9 +84,9 @@ def _should_treat_assistant_as_progress(*, kind: str | None, content: str, saw_t
     return False
 
 
-def _without_runtime_time_context(messages: list[ChatMessage]) -> list[ChatMessage]:
+def _without_runtime_context(messages: list[ChatMessage]) -> list[ChatMessage]:
     return [message for message in messages
-            if not message.get(_RUNTIME_TIME_CONTEXT) and not message.get(_RUNTIME_MEMORY_CONTEXT)]
+            if not message.get(_RUNTIME_MEMORY_CONTEXT) and not message.get("isRuntimeTimeContext")]
 
 
 def _refresh_runtime_memory_context(messages: list[ChatMessage], service, recorder) -> None:
@@ -104,18 +103,8 @@ def _refresh_runtime_memory_context(messages: list[ChatMessage], service, record
         messages.insert(0, {"role": "system", "content": content, _RUNTIME_MEMORY_CONTEXT: True})
 
 
-def _refresh_runtime_time_context(messages: list[ChatMessage]) -> None:
-    context = {"role": "system", "content": build_runtime_time_context(),
-               _RUNTIME_TIME_CONTEXT: True}
-    for index, message in enumerate(messages):
-        if message.get(_RUNTIME_TIME_CONTEXT):
-            messages[index] = context
-            return
-    messages.insert(0, context)
-
-
 def run_agent_turn(*, memory_service=None, memory_session: str = "", **kwargs) -> list[ChatMessage]:
-    """Run a turn; runtime clock context never becomes saved conversation evidence."""
+    """Run a turn and capture its public events."""
     recorder = None
     if memory_service is not None:
         from cortexterm.memory_v2.service import TurnRecorder
@@ -126,11 +115,11 @@ def run_agent_turn(*, memory_service=None, memory_session: str = "", **kwargs) -
         result = _run_agent_turn_impl(
             **kwargs, memory_service=memory_service, memory_recorder=recorder,
         )
-        return _without_runtime_time_context(result)
+        return _without_runtime_context(result)
     finally:
         context_manager = kwargs.get("context_manager")
         if context_manager is not None:
-            context_manager.messages = _without_runtime_time_context(context_manager.messages)
+            context_manager.messages = _without_runtime_context(context_manager.messages)
         if recorder is not None:
             try:
                 memory_service.capture(recorder)
@@ -156,10 +145,12 @@ def _run_agent_turn_impl(
     memory_recorder=None,
     cancel_event=None,
     on_checkpoint: Callable[[list[ChatMessage]], None] | None = None,
-    take_followups: Callable[[], list[str]] | None = None,
+    take_followups: Callable[[], list[str | ChatMessage]] | None = None,
 ) -> list[ChatMessage]:
     from cortexterm.memory_v2.service import RecordedMessages
-    current_messages = RecordedMessages(messages, memory_recorder) if memory_recorder else list(messages)
+    current_messages = _without_runtime_context(messages)
+    if memory_recorder:
+        current_messages = RecordedMessages(current_messages, memory_recorder)
     saw_tool_result = False
     empty_response_retry_count = 0
     recoverable_thinking_retry_count = 0
@@ -270,19 +261,17 @@ def _run_agent_turn_impl(
         if cancelled():
             return current_messages
         if on_checkpoint:
-            on_checkpoint(_without_runtime_time_context(current_messages))
+            on_checkpoint(_without_runtime_context(current_messages))
         if take_followups:
             # A complete tool batch already has all its results at this boundary.
-            for text in take_followups():
-                message = {"role": "user", "content": text}
+            for followup in take_followups():
+                message = new_user_message(followup) if isinstance(followup, str) else followup
                 current_messages.append(message)
                 if memory_recorder:
                     memory_recorder.append(message)
         # Observe committed background work without blocking for extraction.
         # Refresh before compaction so this bounded status is included in the budget.
         _refresh_runtime_memory_context(current_messages, memory_service, memory_recorder)
-        # Replace one transient system message, counted in the request budget.
-        _refresh_runtime_time_context(current_messages)
         # This also runs after tool results are appended, before the next model call.
         pause_reason = _compact_if_needed()
         if pause_reason is not None:
@@ -300,9 +289,6 @@ def _run_agent_turn_impl(
         step += 1
         next_step: AgentStep
         try:
-            # Compaction may have taken time. The timestamp has fixed length, so
-            # refreshing it here does not change the already-checked budget.
-            _refresh_runtime_time_context(current_messages)
             if cancelled():
                 return current_messages
             next_step = model.next(current_messages)

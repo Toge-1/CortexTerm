@@ -7,7 +7,7 @@ from collections import defaultdict
 from typing import Any, Callable
 
 from cortexterm.agent_loop import run_agent_turn
-from cortexterm.prompt import build_system_prompt
+from cortexterm.prompt import build_system_prompt, new_user_message
 from cortexterm.state import set_busy
 from cortexterm.tui.agent_tool_events import handle_tool_result, handle_tool_start
 from cortexterm.tui.state import AggregatedEditProgress, ScreenState, TtyAppArgs
@@ -36,7 +36,7 @@ def start_agent_turn(
     aggregated_edit_by_key: dict[str, AggregatedEditProgress] = {}
     aggregated_edit_by_entry_id: dict[int, AggregatedEditProgress] = {}
 
-    args.messages.append({"role": "user", "content": input_text})
+    args.messages.append(new_user_message(input_text))
 
     def on_assistant_message(content: str) -> None:
         push_transcript_entry(state, kind="assistant", body=content)

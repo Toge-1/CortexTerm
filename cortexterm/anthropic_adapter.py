@@ -8,6 +8,7 @@ import urllib.request
 from typing import Any
 
 from cortexterm.config import get_env
+from cortexterm.prompt import user_prompt_text
 from cortexterm.types import AgentStep, StepDiagnostics
 
 DEFAULT_MAX_RETRIES = 4
@@ -161,7 +162,7 @@ def _to_anthropic_messages(messages: list[dict[str, Any]]) -> tuple[str, list[di
         if role == "system":
             continue
         if role == "user":
-            _push_anthropic_message(converted, "user", _to_text_block(message["content"]))
+            _push_anthropic_message(converted, "user", _to_text_block(user_prompt_text(message)))
             continue
         if role in {"assistant", "assistant_progress"}:
             _push_anthropic_message(converted, "assistant", _to_text_block(_to_assistant_text(message)))
