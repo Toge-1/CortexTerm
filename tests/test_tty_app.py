@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from cortexterm.tty_app import (
     _apply_tool_result_visual_state,
     _format_history,
@@ -92,9 +94,13 @@ def test_completed_turn_clears_busy_only_after_messages_are_harvested(tmp_path) 
 
     assert state.agent_result["done"] is True
     assert state.is_busy is True
-    assert args.messages[-1] == {"role": "user", "content": "hello"}
+    submitted = args.messages[-1].copy()
+    assert submitted["role"] == "user"
+    assert submitted["content"] == "hello"
+    assert datetime.fromisoformat(submitted["sentAt"]).utcoffset() is not None
 
     assert _harvest_completed_agent_turn(args, state) is True
+    assert args.messages[-2] == submitted
     assert args.messages[-1] == {"role": "assistant", "content": "done"}
     assert state.is_busy is False
 
