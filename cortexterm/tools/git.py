@@ -3,6 +3,7 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 from cortexterm.tooling import ToolDefinition, ToolResult
+from cortexterm.tool_process import run_tool_process
 
 
 def _validate(input_data: dict) -> dict:
@@ -49,8 +50,9 @@ def _run(input_data: dict, context) -> ToolResult:
 
 
 def _run_git(args: list[str], cwd: str) -> tuple[int, str, str]:
-    proc = subprocess.run(
+    proc = run_tool_process(
         ["git"] + args,
+        workspace=cwd,
         cwd=cwd,
         capture_output=True,
         text=True,

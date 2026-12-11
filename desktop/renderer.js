@@ -147,6 +147,7 @@ function renderTimeline() {
   if (follow || changedSession) requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
 }
 function choiceLabel(choice, kind) {
+  if (kind === 'sandbox_write') return choice.decision === 'allow_once' ? '仅本次命令可写这些目录' : '拒绝本次写入授权';
   const target = kind === 'edit' ? '此文件' : kind === 'command' ? '此命令' : '此路径';
   // The existing core's allow_once / deny_once are session grants, so show the actual scope.
   const labels = { allow_once: `本会话允许${target}`, deny_once: `本会话拒绝${target}`, allow_turn: '本轮允许修改此文件',
@@ -161,8 +162,9 @@ function renderApproval() {
   if (approvalKey === a.id) return;
   approvalKey = a.id;
   selectedApproval = a.choices[0]?.decision;
-  const title = a.kind === 'edit' ? '审阅文件修改' : a.kind === 'command' ? '确认执行命令' : '确认访问路径';
+  const title = { edit: '审阅文件修改', command: '确认执行命令', sandbox_write: '允许本次命令写入项目外目录？' }[a.kind] || '确认访问路径';
   $('approval').innerHTML = `<div class="approval-header">${icon('shield')}<strong>${title}</strong><small>等待你的决定 · 尚未执行</small></div><div class="approval-body"><p class="approval-summary">${escapeHTML(a.scope || a.summary)}</p><div class="approval-preview">${a.kind === 'edit' ? diffHTML(a.details.join('\n')) : escapeHTML(a.details.join('\n'))}</div><div class="approval-actions"><select id="approval-choice" aria-label="授权范围">${a.choices.map(c => `<option value="${escapeHTML(c.decision)}">${escapeHTML(choiceLabel(c, a.kind))}</option>`).join('')}</select><button id="approve-action" class="primary-button">确认选择</button><button id="reject-action" class="secondary-button">本会话拒绝</button>${a.kind === 'edit' ? '<button id="feedback-toggle" class="secondary-button">拒绝并说明</button>' : ''}</div><textarea id="approval-feedback" class="feedback" placeholder="说明你希望如何修改，反馈将交回模型…" hidden></textarea></div>`;
+  if (a.kind === 'sandbox_write') $('reject-action').textContent = '拒绝本次授权';
   $('approval-choice').addEventListener('change', e => { selectedApproval = e.target.value; $('approval-feedback').hidden = selectedApproval !== 'deny_with_feedback'; });
   $('approve-action').onclick = () => approve(selectedApproval);
   $('reject-action').onclick = () => approve('deny_once');

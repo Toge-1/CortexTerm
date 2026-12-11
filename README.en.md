@@ -1,31 +1,72 @@
-<div align="center">
-
 # CortexTerm
 
-### A desktop AI coding assistant for local projects
+CortexTerm is a desktop AI coding assistant that works in your local repository. Give it a feature to implement, a failing test to investigate, or a question about existing code. It can read source files, make edits, and run tests. You review changes and decide which writes and commands to approve in the same window.
 
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge)](LICENSE)
-[![Electron](https://img.shields.io/badge/desktop-Electron-47848F?style=for-the-badge&logo=electron&logoColor=white)](desktop/README.md)
-[![Tests](https://github.com/Toge-1/CortexTerm/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Toge-1/CortexTerm/actions/workflows/tests.yml)
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Evaluations](#evaluations) · [Desktop demo](#desktop-demo) · [中文](README.md)
 
-**🇨🇳 [中文](README.md) | 🇺🇸 English**
+## In the workspace
 
-</div>
+- **Navigate, edit, and test.** Browse directories, search across files, locate functions and classes with Python’s abstract syntax tree (AST), read a range of lines, and apply a targeted patch. When a test fails, the agent can use the command output to investigate.
+- **Review operations that need approval.** Inspect the lines a file change would add or remove, or see the exact command and working directory before a command runs. Approve, decline with feedback, or select a line in the Git diff and ask the agent to revise it.
+- **Work across tasks.** Chats are grouped by project directory. Switch to another chat while a task runs or waits for approval, or add instructions to a task in progress. Reopening a saved chat restores its messages, tool calls, and results.
+- **Recover earlier work.** During a debugging session the agent can retrieve the original error from an earlier run. In a new chat it can search for past project decisions and follow a result back to the messages that support it.
+- **Bring your own workflows.** Package a team's procedure as a Skill that the agent loads on demand. Register tools from an MCP server to make them available through the same tool registry. [Tools and configuration](docs/reference.en.md)
 
----
+![The CortexTerm desktop with projects and chats on the left, the active task in the middle, and its Git diff on the right](docs/media/desktop-workspace.webp)
+
+## How it works
+
+**Desktop and runtime.** Electron handles projects, chats, and approval controls. It talks to a Python child process over newline-delimited JSON on standard input and output. Python calls the configured model through an Anthropic Messages-compatible API. When the model requests a tool, a registry validates the arguments and executes the call. The result is included in the next model request. A pending approval pauses that chat's agent thread while the window continues to handle input. [Desktop architecture](desktop/README.md) · [Agent loop source](cortexterm/agent_loop.py)
+
+**Long sessions and recovery.** Before each model request, CortexTerm estimates the context size. As it approaches the limit, it keeps recent messages and summarizes older ones, choosing a boundary that keeps tool calls paired with their results. The originals are saved with the session. The agent can use `history_search` and `history_read` to retrieve an exact error even after compaction. The desktop app checkpoints between model steps so a chat can resume from its last save. [Context compaction](docs/context-compaction.md) · [Session ownership](docs/session-ownership.md)
+
+**Cross-session memory.** SQLite stores the original messages after each turn. A background worker extracts reusable lessons and records their scope and sources. When the agent needs a lookup, it calls `memory_search`. BM25 matches exact terms such as symbols and errors. An optional local multilingual E5 encoder also retrieves records phrased differently. Reciprocal rank fusion combines the rankings. Both lessons and history fragments link back to their source messages. [Memory design](docs/memory-v2.md) · [Semantic retrieval](docs/memory-semantic-retrieval.md)
+
+## Evaluations
+
+| Evaluation | What was tested | Result |
+| --- | --- | --- |
+| Repository repair · SWE-bench | 50 selected repository issues. The agent generates a patch from each issue, and the official Docker evaluator checks that the designated failing tests are fixed and the designated passing tests still pass. | **44/50 resolved (88%)** |
+| History QA · LongMemEval_S | The same 378 answerable questions, with up to five excerpts from raw chat history per answer. BM25 alone versus BM25 fused with E5. | Evidence-message recall **66.52% → 75.00%**. Answer accuracy **63.76% → 71.43%**, a net gain of **29 correct answers**. |
+| Source reading | 82 functions with known line ranges in 12 files. We compared default character paging with reading by line range and checked the retrieved functions line by line. | **185 → 82** tool calls and **93.4% fewer characters** returned. |
+
+[Patch generation code](evals/run_swebench_harness.py) · [QA scoring and Top-K comparison](docs/recall-topk-evaluation-20261101.md) · [Per-function measurements](artifacts/optimization_20261017/measurements.json)
+
+Regression tests also cover approval before a write and retrieving the original archived text after two compactions and a session reload. [Approval test](tests/test_desktop.py#L54) · [Archive tests](tests/test_history_tools.py)
+
+<details>
+<summary>See how the answers changed across the 378 questions</summary>
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/retrieval-outcomes-en.png">
+  <img src="docs/media/retrieval-outcomes-en.gif" width="820" alt="One square for each of 378 questions. Both methods answered 229 correctly and missed 96. Adding E5 turned 41 misses into correct answers and 12 correct answers into misses.">
+</picture>
+
+BM25 answered 241 questions correctly and hybrid retrieval answered 270. Of those, 41 answers changed from wrong to right and 12 from right to wrong. DeepSeek V4.1 Flash handled answering and grading in both groups. [Per-question results](docs/evidence/recall-topk-20261101/metrics.jsonl)
+
+</details>
 
 ## Desktop demo
 
-Watch CortexTerm add search to a local task list. Follow the request, review the proposed edit, then try the search box and clear it to restore all six tasks.
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 640px)" srcset="docs/media/search-review-en-compact.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/search-review-en-wide.png">
+  <source media="(max-width: 640px)" srcset="docs/media/search-review-en-compact.gif">
+  <img src="docs/media/search-review-en-wide.gif" width="1080" alt="The user approves a patch in CortexTerm and filters the to-do list by name in the updated page.">
+</picture>
+
+<details>
+<summary>Play the full one-minute recording</summary>
 
 https://github.com/user-attachments/assets/b823922f-4fe6-4764-bb3f-acf219aaf07f
 
-60 seconds · Chinese on-screen captions · [Download the MP4](https://github.com/Toge-1/CortexTerm/raw/refs/heads/main/docs/media/cortexterm-desktop-demo.mp4) · [Desktop setup](desktop/README.md#启动)
+[Download MP4](https://github.com/Toge-1/CortexTerm/raw/refs/heads/main/docs/media/cortexterm-desktop-demo.mp4) · [View the still](docs/media/search-review-en-wide.png)
 
-## 🚀 Quick Start
+</details>
 
-The desktop app runs from a source checkout and requires Python 3.11+ and Node.js 22.12+. Run the setup once.
+## Quick start
+
+Running the desktop app from source requires Python 3.11+, Node.js 22.12+ and credentials for your model provider.
 
 ```bash
 git clone https://github.com/Toge-1/CortexTerm.git
@@ -33,227 +74,13 @@ cd CortexTerm
 python -m pip install -e .
 npm ci --prefix desktop
 cortexterm --install
-```
-
-The wizard saves your model and API settings. To open the desktop app, run the command below, choose a project in the sidebar, and start a chat.
-
-```bash
 cortexterm-desktop
 ```
 
-For local semantic memory retrieval, run once from the checkout:
+The setup wizard saves your model settings. Choose a project folder in the sidebar and start a chat. [Optional semantic search, CLI setup and configuration](docs/reference.en.md)
 
-```bash
-python -m pip install -e ".[semantic]"
-python -m cortexterm.memory_v2 setup-semantic
-```
+On Windows 11 systems with native process isolation, CortexTerm launches commands, tests and debuggers through Microsoft MXC. On first use it downloads the executable for your architecture and verifies its SHA-256. The project and the process's private temporary directory are writable. To export a report elsewhere, tell the agent the destination, for example `D:\reports`. The tool can request it through `write_dirs`. Approval in the desktop or terminal grants that directory to this invocation and its children. Failed work is never automatically replayed.
 
-This adds CPU embeddings from `intfloat/multilingual-e5-small`, fused with BM25 using RRF. SQLite stores vectors; no vector database server is required. Searches run offline after setup, with an explicit BM25 fallback if the encoder is unavailable. The base package has no third-party runtime dependencies; this optional feature uses sentence-transformers / PyTorch. See [retrieval details](docs/memory-semantic-retrieval.md).
+The policy restricts local filesystem writes and permits development network traffic. Git and Docker clients use the same launcher. The Docker daemon and separately configured MCP servers have their own permissions. An unavailable Windows sandbox returns a tool error. [Windows version requirements](https://github.com/microsoft/mxc/blob/v1.2.0/docs/backends/process-container/os-version-support.md)
 
-If the shell cannot find the launcher, open the desktop app with the same Python installation.
-
-```bash
-python -m cortexterm.desktop.launcher
-```
-
-### Optional command-line interface
-
-`cortexterm` opens the interactive terminal. Expand the instructions for your system if you need to configure its launcher.
-
-<details>
-<summary><strong>Windows</strong></summary>
-
-1. Press `Win+R` and enter `sysdm.cpl`.
-2. Open Advanced → Environment Variables.
-3. Edit `Path` under User Variables.
-4. Add `%USERPROFILE%\.cortexterm\bin`.
-5. Restart the terminal and run `cortexterm.bat`.
-
-</details>
-
-<details>
-<summary><strong>macOS (zsh)</strong></summary>
-
-```bash
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
-source ~/.zshrc
-cortexterm
-```
-
-</details>
-
-<details>
-<summary><strong>Linux (bash)</strong></summary>
-
-```bash
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
-source ~/.bashrc
-cortexterm
-```
-
-</details>
-
----
-
-## 🎯 Core Features
-
-- **Desktop workspace.** Switch between projects and chats in the sidebar, reference local files, and review line-by-line changes before approving a write.
-- **Agent tool loop:** the model can call tools, consume their results, and continue until it produces a final response.
-- **Context management:** uses Pi-style structured summaries by default, retains recent messages and valid tool-call relationships, retries failed compaction, and pauses requests that still exceed the estimated budget. Archived originals can be searched and read on demand. The original deletion strategy remains configurable; see [context compaction](docs/context-compaction.md).
-- **Long-term memory:** stores preferences, conventions, architecture, commands, environment facts, and decisions by scope.
-- **Session persistence:** saves and restores conversations with autosave support; process-level ownership prevents multiple instances from resuming and overwriting the same session. See [session ownership](docs/session-ownership.md).
-- **Permission controls:** allows, denies, or asks before tools execute.
-- **MCP integration:** connects configured MCP servers and registers their capabilities as callable tools.
-- **31 built-in tools:** file operations, commands, code analysis, testing, Git, web access, conversation archives, and development utilities.
-
----
-
-## 🛠️ Built-in Tools
-
-These 31 tools come from the default registry. Tools supplied by configured MCP servers are additional.
-
-| Category | Tool | Purpose |
-|----------|------|---------|
-| Interaction and memory | `ask_user` | Ask the user a question during execution |
-| Interaction and memory | Background extraction | Extract scoped experiences after a turn, deduplicate and supersede older records |
-| Interaction and memory | `memory_search` / `memory_read` | Retrieve experiences and history, or read source evidence by ID |
-| Conversation archive | `history_search` | Search compacted original messages in the current session and return IDs/snippets |
-| Conversation archive | `history_read` | Read archived text in bounded chunks with links to associated tool calls/results |
-| Files | `list_files` | List directory contents |
-| Files | `grep_files` | Search files with regular expressions |
-| Files | `read_file` | Read files by line range |
-| Files | `write_file` | Create or overwrite files |
-| Files | `modify_file` | Modify file contents |
-| Files | `edit_file` | Perform structured text edits |
-| Files | `patch_file` | Apply patches |
-| Commands | `run_command` | Execute shell commands |
-| Commands | `run_with_debug` | Execute commands and assist with error analysis |
-| Web and API | `web_fetch` | Fetch web content |
-| Web and API | `web_search` | Call a search provider |
-| Web and API | `api_tester` | Test HTTP APIs |
-| Tasks | `todo_write` | Manage task lists |
-| Git | `git` | Perform Git workflow operations |
-| Notebook | `notebook_edit` | Edit Jupyter notebooks |
-| Code intelligence | `find_symbols` | Find symbols using the AST |
-| Code intelligence | `find_references` | Find symbol references |
-| Code intelligence | `get_ast_info` | Inspect AST structure |
-| Code intelligence | `multi_edit` | Apply multiple edits |
-| Code intelligence | `code_review` | Analyze code quality issues |
-| Visualization | `file_tree` | Render directory trees |
-| Visualization | `diff_viewer` | Display code differences |
-| Testing | `test_runner` | Discover and run tests |
-| Development | `db_explorer` | Query SQLite databases |
-| Development | `docker_helper` | Run Docker and Compose operations |
-| Governance | `governance_audit` | Audit tool and configuration governance |
-| Skills | `load_skill` | Load domain-specific skill instructions |
-
----
-
-## ⚙️ Configuration
-
-User-level settings are stored in `~/.cortexterm/settings.json`:
-
-```json
-{
-  "model": "claude-sonnet-4-20250514",
-  "env": {
-    "ANTHROPIC_BASE_URL": "https://api.anthropic.com",
-    "ANTHROPIC_AUTH_TOKEN": "your-token-here"
-  }
-}
-```
-
-Common environment variables:
-
-| Variable | Purpose | Default |
-|----------|---------|---------|
-| `ANTHROPIC_API_KEY` | Anthropic API key | none |
-| `ANTHROPIC_AUTH_TOKEN` | Alternative authentication token | none |
-| `ANTHROPIC_BASE_URL` | API base URL | `https://api.anthropic.com` |
-| `ANTHROPIC_MODEL` | Anthropic model name | none |
-| `CORTEXTERM_MODEL` | Override the configured model | none |
-| `CORTEXTERM_MAX_OUTPUT_TOKENS` | Maximum model output tokens | provider default |
-| `CORTEXTERM_MAX_RETRIES` | Retry count for retryable API errors | `4` |
-| `CORTEXTERM_REQUEST_TIMEOUT_SECONDS` | Per-request timeout in seconds | `60` |
-| `CORTEXTERM_MODEL_MODE` | Set to `mock` to run without an API | none |
-| `CORTEXTERM_RUN_LIVE_API_TESTS` | Set to `1` to enable live API tests | none |
-
----
-
-## 📖 Usage
-
-In the desktop window, choose a project and start a chat. Use the file picker to reference code and the changes panel to inspect the working tree.
-
-### Terminal Slash Commands
-
-| Command | Purpose |
-|---------|---------|
-| `/help` | Show help |
-| `/tools` | List tools |
-| `/cost` | Show the current session cost |
-| `/config` | Show configuration diagnostics |
-| `/context` | Show context-window usage |
-| `/memory` | Show memory-system status |
-| `/exit` | Exit CortexTerm |
-
-### Terminal Keyboard Shortcuts
-
-| Key | Action |
-|-----|--------|
-| `Enter` | Submit input |
-| `Up` / `Down` | Navigate input history |
-| `PageUp` / `PageDown` | Scroll the transcript |
-| `Ctrl+C` | Cancel the current operation |
-| `Ctrl+U` | Clear the input line |
-
----
-
-## 🧪 Development and Testing
-
-```bash
-git clone https://github.com/Toge-1/CortexTerm.git
-cd CortexTerm
-
-# Install the project and test dependencies in editable mode
-python -m pip install -e ".[dev]"
-
-# Run local tests
-python -m pytest
-
-# Start without an API key
-CORTEXTERM_MODEL_MODE=mock cortexterm
-
-# Optional: explicitly enable live API tests (makes external requests)
-CORTEXTERM_RUN_LIVE_API_TESTS=1 python -m pytest tests/test_integration.py -k LiveAPI
-```
-
-In PowerShell, set a temporary environment variable like this:
-
-```powershell
-$env:CORTEXTERM_MODEL_MODE = "mock"
-cortexterm
-```
-
----
-
-## 📊 Project Statistics
-
-| Metric | Value |
-|--------|-------|
-| Python package files | 89 |
-| Package lines of code | approximately 17,000 |
-| Fixed built-in tools | 31 |
-| Third-party runtime dependencies | Core: 0; optional semantic retrieval: sentence-transformers / PyTorch |
-| Local test result | 217 passed, 3 skipped |
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
-
-<div align="center">
-
-**[中文文档](README.md)**
-
-</div>
+[Tools and configuration](docs/reference.en.md) · [Memory and evidence](docs/memory-v2.md) · [Session ownership](docs/session-ownership.md) · [CI](https://github.com/Toge-1/CortexTerm/actions/workflows/tests.yml) · [MIT license](LICENSE)

@@ -13,6 +13,8 @@ import subprocess
 import threading
 import time
 import uuid
+from array import array
+from collections import OrderedDict
 from datetime import datetime
 from pathlib import Path
 
@@ -22,6 +24,7 @@ from .embeddings import unit_vector
 from .store import MemoryStore, make_record, stable_id
 
 LOG = logging.getLogger(__name__)
+_HOT_VECTOR_LIMIT = 2048  # 6 MiB of float64 data at E5-small's 384 dimensions.
 _SECRET = re.compile(
     r"sk-[A-Za-z0-9_-]{20,}|(?i:bearer)\s+[A-Za-z0-9._-]{12,}|"
     r"(?i:api[_-]?key|password|passwd|secret|auth[_-]?token)\s*[:=]\s*\S+"
@@ -132,6 +135,7 @@ class MemoryService:
         self.semantic_min_similarity = semantic_min_similarity
         self._semantic_warning = False
         self._vector_lock = threading.Lock()
+        self._hot_vectors = OrderedDict()
         if graph:
             LOG.warning("Graph expansion is not used by memory retrieval")
         self.auto_recall = auto_recall
@@ -523,12 +527,20 @@ class MemoryService:
         hashes = {r["id"]: hashlib.sha256(t.encode("utf-8")).hexdigest()
                   for r, t in zip(candidates, documents)}
         with self._vector_lock:
-            cache = self.store.cached_vectors(key, hashes)
-            for identity in list(cache):
+            cache = {}
+            cold = {}
+            for identity, digest in hashes.items():
+                entry = self._hot_vectors.get((key, identity))
+                if entry is not None and entry[0] == digest:
+                    cache[identity] = entry[1]
+                    self._hot_vectors.move_to_end((key, identity))
+                else:
+                    cold[identity] = digest
+            for identity, values in (self.store.cached_vectors(key, cold) if cold else {}).items():
                 try:
-                    cache[identity] = unit_vector(cache[identity])
+                    cache[identity] = array("d", unit_vector(values))
                 except (ValueError, TypeError, OverflowError):
-                    del cache[identity]
+                    continue  # Invalid derived data is re-encoded below.
             missing = [(r, t) for r, t in zip(candidates, documents) if r["id"] not in cache]
             for offset in range(0, len(missing), 32):
                 batch = missing[offset:offset + 32]
@@ -539,7 +551,13 @@ class MemoryService:
                 if len({len(v) for _, _, v in rows}) > 1:
                     raise ValueError("Embedding dimensions differ")
                 self.store.cache_vectors(key, rows)
-                cache.update((identity, vector) for identity, _, vector in rows)
+                cache.update((identity, array("d", vector)) for identity, _, vector in rows)
+            for identity, digest in cold.items():
+                cache_key = (key, identity)
+                self._hot_vectors[cache_key] = (digest, cache[identity])
+                self._hot_vectors.move_to_end(cache_key)
+                if len(self._hot_vectors) > _HOT_VECTOR_LIMIT:
+                    self._hot_vectors.popitem(last=False)
         return [cache[r["id"]] for r in candidates], len(missing), key
 
     def _rank(self, query, candidates, *, limit):

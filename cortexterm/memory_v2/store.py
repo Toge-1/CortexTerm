@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+import struct
 import time
 import uuid
 from contextlib import contextmanager
@@ -61,7 +62,7 @@ class MemoryStore:
             if "content_hash" not in {r[1] for r in db.execute("PRAGMA table_info(vectors)")}:
                 db.execute("ALTER TABLE vectors ADD COLUMN content_hash TEXT NOT NULL DEFAULT ''")
 
-    def cached_vectors(self, model: str, hashes: dict[str, str]) -> dict[str, list]:
+    def cached_vectors(self, model: str, hashes: dict[str, str]) -> dict[str, list | tuple]:
         result = {}
         ids = list(hashes)
         with self.connect() as db:
@@ -73,15 +74,20 @@ class MemoryStore:
                 ):
                     if row["content_hash"] == hashes[row["id"]]:
                         try:
-                            result[row["id"]] = json.loads(row["vector"])
-                        except (ValueError, TypeError):
+                            value = row["vector"]
+                            if isinstance(value, bytes):
+                                result[row["id"]] = struct.unpack(f"<{len(value) // 8}d", value)
+                            else:
+                                result[row["id"]] = json.loads(value)  # Existing JSON caches.
+                        except (ValueError, TypeError, struct.error):
                             pass  # A derived cache can be rebuilt from authoritative text.
         return result
 
     def cache_vectors(self, model: str, rows: list[tuple[str, str, list]]) -> None:
         with self.connect() as db:
             db.executemany("INSERT OR REPLACE INTO vectors(id,model,vector,content_hash) VALUES(?,?,?,?)",
-                [(identity, model, json.dumps(vector, allow_nan=False), digest) for identity, digest, vector in rows])
+                [(identity, model, struct.pack(f"<{len(vector)}d", *vector), digest)
+                 for identity, digest, vector in rows])
 
     @contextmanager
     def connect(self):

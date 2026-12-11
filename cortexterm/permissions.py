@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Callable, Literal
@@ -318,6 +319,30 @@ class PermissionManager:
         else:
             self.session_denied_commands.add(signature)
         raise RuntimeError(f"Command denied: {signature}")
+
+    def ensure_sandbox_writes(self, directories: list[Path], argv: list[str], cwd: Path) -> None:
+        """Authorize these additional writable subtrees for this process tree only."""
+        denied = [Path(p) for p in self.denied_directory_prefixes | self.session_denied_paths]
+        for directory in directories:
+            if any(directory.is_relative_to(p) or p.is_relative_to(directory) for p in denied):
+                raise PermissionError(f"Sandbox write request overlaps a denied path: {directory}")
+        targets = ", ".join(map(str, directories))
+        if self.prompt is None:
+            raise PermissionError(f"Interactive approval required for additional writable directories: {targets}")
+        decision = self.prompt({
+            "kind": "sandbox_write",
+            "summary": f"Allow this command and its children to write in: {targets}?",
+            "scope": targets,
+            "details": [f"Command: {subprocess.list2cmdline(argv)}", f"Working directory: {cwd}",
+                        "Additional writable directories (created if needed):", *map(str, directories),
+                        "Only for this invocation, including any background process it starts."],
+            "choices": [
+                {"key": "y", "label": "allow for this invocation", "decision": "allow_once"},
+                {"key": "n", "label": "deny this invocation", "decision": "deny_once"},
+            ],
+        })
+        if decision.get("decision") != "allow_once":
+            raise PermissionError(f"Additional sandbox writes declined: {targets}")
 
     def ensure_edit(self, target_path: str, diff_preview: str) -> None:
         normalized_target = _normalize_path(target_path)

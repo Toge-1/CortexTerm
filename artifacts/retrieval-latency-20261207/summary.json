@@ -1,0 +1,37 @@
+{
+  "before": {
+    "cold_p50_ms": 447.98845,
+    "cold_p95_ms": 629.5317,
+    "warm_p50_ms": 456.07815,
+    "warm_p95_ms": 666.7519,
+    "session_recall_at_5": 0.8865520282186948,
+    "message_recall_at_5": 0.7471340388007055,
+    "vector_payload_bytes_over_replays": 2035943217
+  },
+  "after": {
+    "cold_p50_ms": 180.05349999999999,
+    "cold_p95_ms": 273.7591,
+    "warm_p50_ms": 112.1599,
+    "warm_p95_ms": 179.6935,
+    "session_recall_at_5": 0.8865520282186948,
+    "message_recall_at_5": 0.7471340388007055,
+    "vector_payload_bytes_over_replays": 745473024
+  },
+  "questions": 378,
+  "median_candidate_chunks": 640.5,
+  "ordered_hits_and_overlap_groups_identical": 378,
+  "baseline_commit": "f1f35d07745256fa72e0dc170085d143996c6c48",
+  "dataset_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "model": "intfloat/multilingual-e5-small@614241f622f53c4eeff9890bdc4f31cfecc418b3:e5-prefix:window448-overlap64-mean:v1",
+  "k": 5,
+  "threshold": 0.8,
+  "chat_api_calls": 0,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.3",
+  "source_sha256": {
+    "service.py": "d09e28a5bae60c68d25fb89f5e84bf5bffa8f736b967e55dd46c239d95d78c4f",
+    "retrieval.py": "7ee902c543431a0bbd84cea9120e73b6f9f26affa6d1b0be1a2df9b3ed3abb9b",
+    "store.py": "fc3105135308ff9f4386b68845e72c2be2e1f77de41e6987e3f3c0a9b36952f7",
+    "embeddings.py": "e222c0214dc7fce2f2ade715dca5fad6112c0bfb0e55773f2b7a14817bec4aed"
+  }
+}

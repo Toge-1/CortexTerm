@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import subprocess
 import sys
 import time
 import uuid
@@ -10,6 +11,7 @@ from cortexterm.tooling import BackgroundTaskResult
 
 # In-memory registry of background tasks
 _background_tasks: dict[str, dict[str, Any]] = {}
+_background_processes: dict[str, subprocess.Popen] = {}
 
 
 def _is_process_alive(pid: int) -> bool | None:
@@ -61,6 +63,13 @@ def _refresh_record(record: dict[str, Any]) -> dict[str, Any]:
     """Check if a running process is still alive and update status."""
     if record.get("status") != "running":
         return record
+    process = _background_processes.get(record["taskId"])
+    if process is not None:
+        exit_code = process.poll()
+        if exit_code is not None:
+            record.update(status="completed" if exit_code == 0 else "failed", exitCode=exit_code)
+            _background_processes.pop(record["taskId"], None)
+        return record
     pid = record.get("pid")
     if pid is None:
         return record
@@ -75,7 +84,7 @@ def _refresh_record(record: dict[str, Any]) -> dict[str, Any]:
     return record
 
 
-def register_background_shell_task(command: str, pid: int, cwd: str) -> BackgroundTaskResult:
+def register_background_shell_task(command: str, pid: int, cwd: str, process: subprocess.Popen | None = None) -> BackgroundTaskResult:
     del cwd
     result = BackgroundTaskResult(
         taskId=f"task_{uuid.uuid4().hex[:8]}",
@@ -94,6 +103,8 @@ def register_background_shell_task(command: str, pid: int, cwd: str) -> Backgrou
         "startedAt": result.startedAt,
         "label": command[:60],
     }
+    if process is not None:
+        _background_processes[result.taskId] = process
     return result
 
 

@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from pathlib import Path
-from typing import Any
+from cortexterm.file_review import FileSnapshot, apply_reviewed_file_change
 from cortexterm.tooling import ToolDefinition, ToolResult
+from cortexterm.workspace import resolve_tool_path
 
 
 def _validate(input_data: dict) -> dict:
@@ -31,7 +31,6 @@ def _run(input_data: dict, context) -> ToolResult:
     """Execute multi-file edit."""
     changes = input_data["changes"]
     dry_run = input_data["dry_run"]
-    cwd = Path(context.cwd)
 
     results = []
     success_count = 0
@@ -39,22 +38,15 @@ def _run(input_data: dict, context) -> ToolResult:
     total_changes = 0
 
     for i, change in enumerate(changes):
-        file_path = cwd / change["file"]
         old_text = change["old"]
         new_text = change["new"]
 
-        # Validate file exists
-        if not file_path.exists():
-            results.append({
-                "file": change["file"],
-                "status": "error",
-                "message": f"File not found: {file_path}",
-            })
-            error_count += 1
-            continue
-
         try:
-            content = file_path.read_text(encoding="utf-8")
+            file_path = resolve_tool_path(context, change["file"], "read" if dry_run else "write")
+            base = FileSnapshot.read(file_path)
+            if base.raw is None:
+                raise FileNotFoundError(file_path)
+            content = base.text
         except Exception as e:
             results.append({
                 "file": change["file"],
@@ -91,7 +83,9 @@ def _run(input_data: dict, context) -> ToolResult:
         new_content = content.replace(old_text, new_text)
 
         try:
-            file_path.write_text(new_content, encoding="utf-8")
+            result = apply_reviewed_file_change(context, change["file"], file_path, new_content, base=base)
+            if not result.ok:
+                raise ValueError(result.output)
             results.append({
                 "file": change["file"],
                 "status": "success",

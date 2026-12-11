@@ -1,5 +1,6 @@
 from pathlib import Path
 from types import SimpleNamespace
+import sys
 import threading
 
 import pytest
@@ -70,6 +71,37 @@ def test_approval_write_save_and_terminal_compatible_resume(desktop):
     controller.open_workspace(str(workspace), session_id)
     assert controller.session.messages == saved.messages
     assert any(e['kind'] == 'assistant' for e in controller.snapshot()['entries'])
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows process permission handoff")
+def test_desktop_approves_one_external_report_before_launch(desktop):
+    from cortexterm.tools.test_runner import test_runner_tool
+
+    controller, pending, _, workspace = desktop
+    output = workspace.parent / "new reports"
+    report = output / "report.txt"
+    (workspace / "test_report.py").write_text(
+        "from pathlib import Path\nimport unittest\n"
+        "class Report(unittest.TestCase):\n"
+        f"    def test_export(self): Path({str(report)!r}).write_text('done')\n",
+        encoding="utf-8",
+    )
+    call = {"id": "report", "toolName": "test_runner",
+            "input": {"framework": "unittest", "path": "test_report.py", "write_dirs": [str(output)]}}
+
+    def next_step(messages):
+        if any(message["role"] == "tool_result" for message in messages):
+            return AgentStep(type="assistant", content="Done.")
+        return AgentStep(type="tool_calls", calls=[call])
+
+    controller.services.update(model=SimpleNamespace(next=next_step), tools=ToolRegistry([test_runner_tool]))
+    controller.send("Export the test report")
+    assert pending.wait(5) and not output.exists()
+    approval = controller.snapshot()["approval"]
+    assert approval["kind"] == "sandbox_write" and approval["scope"] == str(output)
+    controller.approve(approval["id"], "allow_once")
+    controller.worker.join(10)
+    assert not controller.busy and report.read_text() == "done"
 
 
 def test_stale_approval_and_busy_switch_do_not_execute(desktop):

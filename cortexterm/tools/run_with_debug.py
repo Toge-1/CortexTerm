@@ -6,6 +6,8 @@ import re
 from pathlib import Path
 from typing import Any
 from cortexterm.tooling import ToolDefinition, ToolResult
+from cortexterm.tool_process import SANDBOX_PROPERTIES, run_tool_process, sandbox_write_hint, validate_write_dirs
+from cortexterm.workspace import resolve_tool_path
 
 
 # ---------------------------------------------------------------------------
@@ -182,13 +184,14 @@ def _validate(input_data: dict) -> dict:
         "cwd": cwd,
         "timeout": timeout,
         "language": language,
+        "write_dirs": validate_write_dirs(input_data),
     }
 
 
 def _run(input_data: dict, context) -> ToolResult:
     """Run command with debug output parsing."""
     command = input_data["command"]
-    work_dir = Path(context.cwd) / input_data["cwd"]
+    work_dir = resolve_tool_path(context, input_data["cwd"], "command_cwd")
     timeout = input_data["timeout"]
     language = input_data["language"]
     
@@ -202,11 +205,16 @@ def _run(input_data: dict, context) -> ToolResult:
         shell_cmd = ["/bin/sh", "-c", command]
     
     try:
-        result = subprocess.run(
+        result = run_tool_process(
             shell_cmd,
+            workspace=context.cwd,
+            write_dirs=input_data.get("write_dirs", ()),
+            permissions=context.permissions,
             cwd=str(work_dir),
             capture_output=True,
             text=True,
+            encoding="utf-8" if sys.platform == "win32" else None,
+            errors="replace",
             timeout=timeout,
         )
         
@@ -295,7 +303,7 @@ def _run(input_data: dict, context) -> ToolResult:
     
     return ToolResult(
         ok=success,
-        output="\n".join(lines),
+        output="\n".join(lines) + (sandbox_write_hint(stdout + stderr) if not success else ""),
     )
 
 
@@ -305,6 +313,7 @@ run_with_debug_tool = ToolDefinition(
     input_schema={
         "type": "object",
         "properties": {
+            **SANDBOX_PROPERTIES,
             "command": {"type": "string", "description": "Command to execute"},
             "cwd": {"type": "string", "description": "Working directory (default: current directory)"},
             "timeout": {"type": "number", "description": "Timeout in seconds (default: 30, max: 300)"},

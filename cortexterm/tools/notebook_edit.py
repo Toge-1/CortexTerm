@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from cortexterm.file_review import FileSnapshot, apply_reviewed_file_change
 from cortexterm.tooling import ToolDefinition, ToolResult
 from cortexterm.workspace import resolve_tool_path
 
@@ -30,9 +31,10 @@ def _run(input_data: dict, context) -> ToolResult:
 
     # Load existing notebook if exists
     existing_cells = []
-    if target.exists():
+    base = FileSnapshot.read(target)
+    if base.raw is not None:
         try:
-            existing_nb = json.loads(target.read_text(encoding="utf-8"))
+            existing_nb = json.loads(base.text)
             existing_cells = existing_nb.get("cells", [])
         except (json.JSONDecodeError, KeyError):
             pass
@@ -111,11 +113,10 @@ def _run(input_data: dict, context) -> ToolResult:
                 notebook["cells"].append(existing_cell)
 
     # Write notebook
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(
-        json.dumps(notebook, indent=1, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    result = apply_reviewed_file_change(context, input_data["path"], target,
+                                        json.dumps(notebook, indent=1, ensure_ascii=False) + "\n", base=base)
+    if not result.ok:
+        return result
 
     # Format output
     code_cells = sum(1 for c in notebook["cells"] if c["cell_type"] == "code")

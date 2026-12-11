@@ -7,25 +7,38 @@ import re
 from collections import Counter
 from datetime import datetime
 
+_WORDS = re.compile(r"[a-zA-Z0-9_./:-]+|[\u3400-\u9fff]+")
+_SEPARATOR = re.compile(r"[_./:-]")
+_PARTS = re.compile(r"[^_./:-]+")
+
 
 def tokenize(text: str) -> list[str]:
-    return [term for term, _, _ in token_spans(text)]
+    """Tokenize for ranking without allocating a position tuple per word."""
+    tokens = []
+    for word in _WORDS.findall(text.lower()):
+        if word[0] >= "\u3400":
+            tokens.extend(word[i:i + 2] for i in range(max(1, len(word) - 1)))
+        else:
+            tokens.append(word)
+            if _SEPARATOR.search(word):
+                tokens.extend(part for part in _PARTS.findall(word) if len(part) > 1)
+    return tokens
 
 
 def token_spans(text: str) -> list[tuple[str, int, int]]:
     # Preserve exact symbols AND identifier components; CJK bigrams do not require
     # a language package, unlike whitespace-only tokenization.
     tokens = []
-    for match in re.finditer(r"[a-zA-Z0-9_./:-]+|[\u3400-\u9fff]+", text.lower()):
+    for match in _WORDS.finditer(text.lower()):
         word, start = match.group(), match.start()
-        if re.fullmatch(r"[\u3400-\u9fff]+", word):
+        if word[0] >= "\u3400":
             tokens.extend((word[i:i + 2], start + i, start + min(i + 2, len(word)))
                           for i in range(max(1, len(word) - 1)))
         else:
             tokens.append((word, start, match.end()))
-            tokens.extend((part.group(), start + part.start(), start + part.end())
-                          for part in re.finditer(r"[^_./:-]+", word)
-                          if len(part.group()) > 1 and part.group() != word)
+            if _SEPARATOR.search(word):
+                tokens.extend((part.group(), start + part.start(), start + part.end())
+                              for part in _PARTS.finditer(word) if len(part.group()) > 1)
     return tokens
 
 
@@ -34,17 +47,18 @@ def bm25(query: str, documents: list[str]) -> list[tuple[int, float]]:
     if not bags:
         return []
     terms = set(tokenize(query))
-    avg = sum(sum(b.values()) for b in bags) / len(bags) or 1
+    lengths = [b.total() for b in bags]
+    avg = sum(lengths) / len(bags) or 1
     frequencies = {t: sum(t in b for b in bags) for t in terms}
+    weights = {t: math.log(1 + (len(bags) - df + .5) / (df + .5))
+               for t, df in frequencies.items()}
     scores = []
-    for i, bag in enumerate(bags):
-        length = sum(bag.values())
+    for i, (bag, length) in enumerate(zip(bags, lengths)):
         score = 0.0
         for term in terms:
             tf = bag[term]
             if tf:
-                idf = math.log(1 + (len(bags) - frequencies[term] + .5) / (frequencies[term] + .5))
-                score += idf * tf * 2.2 / (tf + 1.2 * (.25 + .75 * length / avg))
+                score += weights[term] * tf * 2.2 / (tf + 1.2 * (.25 + .75 * length / avg))
         if score > 0:
             scores.append((i, score))
     return sorted(scores, key=lambda v: (-v[1], v[0]))

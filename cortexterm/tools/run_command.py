@@ -7,6 +7,7 @@ import sys
 from typing import Sequence
 
 from cortexterm.background_tasks import register_background_shell_task
+from cortexterm.tool_process import SANDBOX_PROPERTIES, run_tool_process, sandbox_write_hint, start_tool_process, validate_write_dirs
 from cortexterm.tooling import ToolDefinition, ToolResult
 from cortexterm.workspace import resolve_tool_path
 
@@ -172,7 +173,7 @@ def _validate(input_data: dict) -> dict:
     cwd = input_data.get("cwd")
     if cwd is not None and not isinstance(cwd, str):
         raise ValueError("cwd must be a string")
-    return {"command": command, "args": [str(arg) for arg in args], "cwd": cwd}
+    return {"command": command, "args": [str(arg) for arg in args], "cwd": cwd, "write_dirs": validate_write_dirs(input_data)}
 
 
 def _run(input_data: dict, context) -> ToolResult:
@@ -211,10 +212,12 @@ def _run(input_data: dict, context) -> ToolResult:
             # it is not killed when the parent terminal closes.
             popen_kwargs["start_new_session"] = True
 
-        child = subprocess.Popen(  # noqa: S603
+        child = start_tool_process(
             [command, *args],
+            workspace=context.cwd,
+            write_dirs=input_data.get("write_dirs", ()),
+            permissions=context.permissions,
             cwd=effective_cwd,
-            env=os.environ.copy(),
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             stdin=subprocess.DEVNULL,
@@ -231,6 +234,7 @@ def _run(input_data: dict, context) -> ToolResult:
             command=_strip_trailing_background_operator(input_data["command"]),
             pid=child.pid,
             cwd=effective_cwd,
+            process=child,
         )
         return ToolResult(
             ok=True,
@@ -239,10 +243,12 @@ def _run(input_data: dict, context) -> ToolResult:
         )
 
     try:
-        completed = subprocess.run(  # noqa: S603
+        completed = run_tool_process(
             [command, *args],
+            workspace=context.cwd,
+            write_dirs=input_data.get("write_dirs", ()),
+            permissions=context.permissions,
             cwd=effective_cwd,
-            env=os.environ.copy(),
             capture_output=True,
             text=True,
             encoding="utf-8",  # 显式指定 UTF-8
@@ -251,6 +257,8 @@ def _run(input_data: dict, context) -> ToolResult:
             timeout=COMMAND_TIMEOUT,
         )
         output = "\n".join(part for part in [completed.stdout.strip(), completed.stderr.strip()] if part).strip()
+        if completed.returncode:
+            output += sandbox_write_hint(output)
         return ToolResult(ok=completed.returncode == 0, output=output)
     except subprocess.TimeoutExpired as e:
         return ToolResult(
@@ -267,7 +275,7 @@ run_command_tool = ToolDefinition(
         "put the complete command in `command`, leave `args` empty, and append a "
         "single `&` to the end, for example `python server.py &`."
     ),
-    input_schema={"type": "object", "properties": {"command": {"type": "string"}, "args": {"type": "array"}, "cwd": {"type": "string"}}, "required": ["command"]},
+    input_schema={"type": "object", "properties": {"command": {"type": "string"}, "args": {"type": "array"}, "cwd": {"type": "string"}, **SANDBOX_PROPERTIES}, "required": ["command"]},
     validator=_validate,
     run=_run,
 )

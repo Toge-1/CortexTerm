@@ -6,6 +6,7 @@ import pytest
 
 from cortexterm.memory_v2.embeddings import unit_vector
 from cortexterm.memory_v2.retrieval import reciprocal_rank_fusion
+from cortexterm.memory_v2.retrieval import tokenize, token_spans
 from cortexterm.memory_v2.service import MemoryService, TurnRecorder
 from cortexterm.memory_v2.store import make_record, MemoryStore
 
@@ -65,6 +66,47 @@ def test_cache_reuses_and_invalidates_text_and_model(memory):
     memory.embedder.model_key = "fixture-v2"
     memory.search("query")
     assert len(memory.embedder.texts) == 3
+
+
+def test_hot_vectors_skip_database_and_reload_json_or_binary(memory, monkeypatch):
+    from unittest.mock import Mock
+
+    fact(memory, "approval in terminal", "binary")
+    fact(memory, "approval in editor", "legacy")
+    memory.search("approval")
+    with memory.store.connect() as db:
+        assert db.execute("SELECT DISTINCT typeof(vector) FROM vectors").fetchall()[0][0] == "blob"
+        db.execute("UPDATE vectors SET vector='[1, 0]' WHERE id='legacy'")
+    restarted = MemoryService(memory.root, memory.store.path, embedder=Encoder())
+    fetch = Mock(wraps=restarted.store.cached_vectors)
+    monkeypatch.setattr(restarted.store, "cached_vectors", fetch)
+    assert len(restarted.search("approval")["results"]) == 2
+    assert set(fetch.call_args.args[1]) == {"binary", "legacy"}
+    fetch.reset_mock()
+    assert len(restarted.search("Event")["results"]) == 2
+    fetch.assert_not_called()
+    assert not restarted.embedder.texts
+    with memory.store.connect() as db:  # A different connection supersedes a hot record.
+        db.execute("UPDATE memories SET status='superseded' WHERE id='legacy'")
+    assert [r["id"] for r in restarted.search("Event")["results"]] == ["binary"]
+
+
+def test_bm25_and_overlap_detection_use_the_same_tokens():
+    text = "中 中文标点。pkg.module::call_a ../src/File.py / - İ 42 Café 甲abc乙"
+    assert tokenize(text) == [word for word, _, _ in token_spans(text)]
+
+
+def test_evicted_vectors_reload_without_inference(memory, monkeypatch):
+    from cortexterm.memory_v2 import service
+
+    monkeypatch.setattr(service, "_HOT_VECTOR_LIMIT", 1)
+    fact(memory, "approval A", "a")
+    fact(memory, "approval B", "b")
+    first = memory.search("approval")["results"]
+    second = memory.search("approval")["results"]
+    assert [r["id"] for r in first] == [r["id"] for r in second]
+    assert len(memory._hot_vectors) == 1
+    assert len(memory.embedder.texts) == 2
 
 
 def test_filter_before_either_channel_and_before_encoding(memory):

@@ -1,31 +1,72 @@
-<div align="center">
-
 # CortexTerm
 
-### 面向本地代码项目的桌面 AI 编程助手
+CortexTerm 是一款在本地代码仓库里工作的桌面 AI 编程助手。你可以交给它一个待实现的功能、一条失败的测试，或一个关于现有代码的问题。它能直接读取源码、修改文件并运行测试。你在同一个窗口里审阅改动，决定是否允许写入或执行命令。
 
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge)](LICENSE)
-[![Electron](https://img.shields.io/badge/desktop-Electron-47848F?style=for-the-badge&logo=electron&logoColor=white)](desktop/README.md)
-[![Tests](https://github.com/Toge-1/CortexTerm/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Toge-1/CortexTerm/actions/workflows/tests.yml)
+[快速开始](#快速开始) · [技术实现](#技术实现) · [评测结果](#评测结果) · [桌面演示](#桌面演示) · [English](README.en.md)
 
-**🇨🇳 中文 | 🇺🇸 [English](README.en.md)**
+## 工作区功能
 
-</div>
+- **查代码、改代码、跑测试。** 浏览目录、跨文件搜索文本，用 Python 的抽象语法树（AST）定位函数和类，再按行读取源码、提交局部补丁。测试失这个an败时，Agent 能读到命令输出，继续排查。
+- **审阅每项需要授权的操作。** 文件写入前可以看具体增删的行，运行受控命令前可以看命令和工作目录。你可以批准、拒绝并说明原因，也可以在 Git 差异面板选中某一行，让 Agent 针对这行继续改。
+- **同时跟进多个任务。** 会话按项目目录组织。一个会话在运行或等审批时，你可以切到另一个会话，也可以给进行中的任务补充要求。退出后能恢复已保存的对话、工具调用和执行结果。
+- **找回以前做过的工作。** 连续调试时，Agent 可以找回本次会话早先的报错原文。另开会话后，也能按问题检索过去的项目决定和经验，回到当时的消息核对依据。
+- **接入自己的工作流程。** 把团队的操作步骤写成 Skill，Agent 需要时加载。已有的 MCP 服务可以把外部工具注册到同一套执行流程里。[工具与配置](docs/reference.md)
 
----
+![CortexTerm 桌面工作区，左侧为项目和会话，中间为当前任务，右侧为 Git 差异](docs/media/desktop-workspace.webp)
+
+## 技术实现
+
+**桌面与执行。** Electron 管理项目、聊天和审批界面，通过标准输入输出上的逐行 JSON 与 Python 子进程通信。Python 通过 Anthropic Messages 兼容接口请求模型。模型提出工具调用后，注册表校验参数并执行，结果回到下一次模型请求。等待审批时只暂停相应会话的 Agent 线程，窗口仍能处理输入。[桌面架构](desktop/README.md) · [Agent 循环源码](cortexterm/agent_loop.py)
+
+**长会话与恢复。** 每次请求模型前，程序先估算上下文大小。接近上限时，保留最近的消息，把较早的内容压成摘要，切分时保持工具调用和结果配对。原文随会话存盘，Agent 可以用 `history_search` 找到归档，再用 `history_read` 读回完整错误。桌面端在模型步骤之间定期保存检查点，重新打开会话即可从最近一次保存继续。[上下文压缩](docs/context-compaction.md) · [会话保护](docs/session-ownership.md)
+
+**跨会话记忆。** 每轮结束后，原始消息写入 SQLite。后台从本轮对话提取可复用的经验，记录适用范围和来源。Agent 在需要时调用 `memory_search`。关键词检索用 BM25 匹配函数名、报错等原词，启用本地多语言 E5 后还能召回换了措辞的记录，两路排名通过 RRF 合并。经验和历史片段均可追溯到原始消息。[记忆设计](docs/memory-v2.md) · [语义检索](docs/memory-semantic-retrieval.md)
+
+## 评测结果
+
+| 评测 | 测了什么 | 结果 |
+| --- | --- | --- |
+| 仓库修复 · SWE-bench | 选取 50 道真实仓库任务。Agent 根据 issue 生成补丁，由官方 Docker 评测器检查指定的失败测试是否修好、原先通过的测试是否仍通过。 | **44/50 道解决（88%）** |
+| 历史问答 · LongMemEval_S | 同一组 378 道可回答题，每题最多给模型 5 段历史原文。对比单用 BM25 和加入 E5 后的融合检索。 | 消息召回率 **66.52% → 75.00%**，回答正确率 **63.76% → 71.43%**，净多答对 **29 道**。 |
+| 源码读取 | 在 12 个文件中读取 82 个已知起止行的函数，逐行核对内容，对比默认字符分页和按行读取。 | 调用从 **185 次降至 82 次**，返回字符数减少 **93.4%**。 |
+
+[仓库补丁生成脚本](evals/run_swebench_harness.py) · [问答评分方法与 Top-K 对照](docs/recall-topk-evaluation-20261101.md) · [逐函数测量](artifacts/optimization_20261017/measurements.json)
+
+回归测试还覆盖了写入前审批，以及连续压缩两次、重新打开会话后读回最早的归档原文。[审批用例](tests/test_desktop.py#L54) · [归档用例](tests/test_history_tools.py)
+
+<details>
+<summary>查看 378 道历史问答的逐题对比</summary>
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/retrieval-outcomes-zh.png">
+  <img src="docs/media/retrieval-outcomes-zh.gif" width="820" alt="同一组 378 道历史问答，每格一道。BM25 与融合检索都答对 229 道，都答错 96 道。融合后 41 道由错转对，12 道由对转错。">
+</picture>
+
+两种检索方法各答对 241 道和 270 道。其中 41 道由错转对，12 道由对转错。两组均由 DeepSeek V4.1 Flash 作答和评分。[逐题记录](docs/evidence/recall-topk-20261101/metrics.jsonl)
+
+</details>
 
 ## 桌面演示
 
-用一分钟看 CortexTerm 给待办网页加上搜索框。你可以看到用户提出需求、审阅代码差异并批准写入，最后在网页里输入关键词、清空搜索，验证修改生效。
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 640px)" srcset="docs/media/search-review-zh-compact.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/search-review-zh-wide.png">
+  <source media="(max-width: 640px)" srcset="docs/media/search-review-zh-compact.gif">
+  <img src="docs/media/search-review-zh-wide.gif" width="1080" alt="在桌面窗口审阅补丁并批准。网页上随即可以按名称搜索待办。">
+</picture>
+
+<details>
+<summary>播放完整录屏（1 分钟）</summary>
 
 https://github.com/user-attachments/assets/b823922f-4fe6-4764-bb3f-acf219aaf07f
 
-[下载 MP4](https://github.com/Toge-1/CortexTerm/raw/refs/heads/main/docs/media/cortexterm-desktop-demo.mp4) · [启动桌面版](desktop/README.md#启动)
+[下载 MP4](https://github.com/Toge-1/CortexTerm/raw/refs/heads/main/docs/media/cortexterm-desktop-demo.mp4) · [静态画面](docs/media/search-review-zh-wide.png)
 
-## 🚀 快速开始
+</details>
 
-桌面版从源码运行，需要 Python 3.11+ 和 Node.js 22.12+。首次使用时安装依赖并配置模型。
+## 快速开始
+
+从源码启动桌面版，需要 Python 3.11+、Node.js 22.12+ 和模型服务的 API 凭据。
 
 ```bash
 git clone https://github.com/Toge-1/CortexTerm.git
@@ -33,234 +74,13 @@ cd CortexTerm
 python -m pip install -e .
 npm ci --prefix desktop
 cortexterm --install
-```
-
-配置向导会保存模型和 API 设置。之后用下面的命令打开桌面窗口，在侧栏选择项目目录并新建对话。
-
-```bash
 cortexterm-desktop
 ```
 
-启用本地语义检索，在仓库目录执行一次：
+配置向导会保存模型设置。打开窗口后，在侧栏选择项目目录，新建聊天即可。[可选语义检索、命令行入口与环境配置](docs/reference.md)
 
-```bash
-python -m pip install -e ".[semantic]"
-python -m cortexterm.memory_v2 setup-semantic
-```
+在支持原生进程隔离的 Windows 11 上，CortexTerm 通过微软 MXC 启动命令、测试和调试进程。首次运行会下载适合本机架构的执行器并校验 SHA-256。项目目录和进程私有临时目录可写。想把测试报告写到项目之外，直接说“把报告导出到 `D:\reports`”。Agent 可以在工具参数 `write_dirs` 中申请该目录，你在桌面或终端确认后，授权仅对这次命令及其子进程生效。一次失败的命令不会被自动重放。
 
-它使用 `intfloat/multilingual-e5-small` 在 CPU 上生成向量，与 BM25 双路召回后按 RRF 排序；数据和向量仍存 SQLite，不需另开数据库服务。模型下载后查询离线运行，不消耗聊天 API token。**基础包零第三方运行依赖；语义检索额外依赖 sentence-transformers / PyTorch。** 未安装模型时明确回退 BM25。缓存、耗时及检索边界见 [语义检索说明](docs/memory-semantic-retrieval.md)。
+这个策略限制本机进程的文件写入，保留开发工具的网络访问。Git 和 Docker 客户端也走相同入口，Docker 服务端和独立配置的 MCP 服务有各自的权限。Windows 无法启动 MXC 时工具会返回错误。[微软的 Windows 版本要求](https://github.com/microsoft/mxc/blob/v1.2.0/docs/backends/process-container/os-version-support.md)
 
-如果系统找不到启动命令，可以用安装时的 Python 打开桌面版。
-
-```bash
-python -m cortexterm.desktop.launcher
-```
-
-### 可选的命令行入口
-
-`cortexterm` 打开交互式终端。需要手动配置该入口时，展开对应系统的说明。
-
-<details>
-<summary><strong>Windows</strong></summary>
-
-1. 按 `Win+R`，输入 `sysdm.cpl`。
-2. 打开“高级”→“环境变量”。
-3. 编辑用户变量中的 `Path`。
-4. 添加 `%USERPROFILE%\.cortexterm\bin`。
-5. 重启终端，执行 `cortexterm.bat`。
-
-</details>
-
-<details>
-<summary><strong>macOS（zsh）</strong></summary>
-
-```bash
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
-source ~/.zshrc
-cortexterm
-```
-
-</details>
-
-<details>
-<summary><strong>Linux（bash）</strong></summary>
-
-```bash
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
-source ~/.bashrc
-cortexterm
-```
-
-</details>
-
----
-
-## 🎯 核心功能
-
-- **桌面工作区**支持在侧栏切换项目和会话。提问时可以引用文件，写入前可以审阅逐行差异并决定是否放行。
-- **Agent 工具循环**：模型可以连续调用工具、读取结果并继续推理，直到给出最终回复。
-- **上下文管理**：默认采用 Pi 式结构化摘要，保留最近 token、完整工具调用关系和旧消息归档；支持压缩失败重试、超预算暂停，以及按需搜索和读取压缩前的原文。也可切回原删除式策略。详见 [压缩机制](docs/context-compaction.md)。
-- **长期记忆**：跨会话历史留档、后台提取带出处的经验、按需搜索和时间分页浏览。话题检索支持 BM25 + 本地语义双路召回、按记录 ID 融合排名；旧经验更新保留来源与替代关系。后台整理共用有上限的模型调用预算。无需选择记忆模式。详见 [功能说明](docs/memory-v2.md) 与 [实验边界](docs/memory-v2-evaluation.md)。
-- **会话持久化**：保存与恢复对话，支持自动保存；通过跨进程占用锁防止多个实例同时恢复、覆盖同一会话。详见 [会话占用保护](docs/session-ownership.md)。
-- **权限控制**：工具执行前进行允许、拒绝或询问判断。
-- **MCP 集成**：通过配置接入外部 MCP Server，将其能力注册为可调用工具。
-- **33 个内置工具**：覆盖文件、命令、代码分析、测试、Git、Web、历史归档和开发辅助。
-
----
-
-## 🛠️ 内置工具
-
-以下 33 个工具来自默认工具注册表；通过 MCP 接入的外部工具不计入其中。
-
-| 类别 | 工具 | 功能 |
-|------|------|------|
-| 用户交互与记忆 | `ask_user` | 在执行过程中向用户提问 |
-| 用户交互与记忆 | 后台自动记忆 | 每轮结束后提取经验、选择范围、去重及更新；不再提供 `remember` 工具 |
-| 用户交互与记忆 | `memory_search` | 在 Memory V2 中按任务、时间与作用域搜索历史经验 |
-| 用户交互与记忆 | `memory_read` | 按 ID 读取记忆、原始事件与过时记录，支持分页 |
-| 历史归档 | `history_search` | 搜索当前会话被压缩的原始消息，返回编号和片段 |
-| 历史归档 | `history_read` | 按编号分段读取归档原文和工具调用关联 |
-| 文件操作 | `list_files` | 列出目录内容 |
-| 文件操作 | `grep_files` | 跨文件正则搜索 |
-| 文件操作 | `read_file` | 按行读取文件 |
-| 文件操作 | `write_file` | 创建或覆盖文件 |
-| 文件操作 | `modify_file` | 修改文件内容 |
-| 文件操作 | `edit_file` | 执行结构化文本编辑 |
-| 文件操作 | `patch_file` | 应用补丁 |
-| 命令执行 | `run_command` | 执行 Shell 命令 |
-| 命令执行 | `run_with_debug` | 执行命令并辅助分析错误 |
-| Web 与 API | `web_fetch` | 获取网页内容 |
-| Web 与 API | `web_search` | 调用搜索接口 |
-| Web 与 API | `api_tester` | 测试 HTTP API |
-| 任务管理 | `todo_write` | 管理任务列表 |
-| Git | `git` | 执行 Git 工作流操作 |
-| Notebook | `notebook_edit` | 编辑 Jupyter Notebook |
-| 代码分析 | `find_symbols` | 基于 AST 查找符号 |
-| 代码分析 | `find_references` | 查找符号引用 |
-| 代码分析 | `get_ast_info` | 获取 AST 结构信息 |
-| 代码分析 | `multi_edit` | 批量执行多处编辑 |
-| 代码分析 | `code_review` | 分析代码质量问题 |
-| 可视化 | `file_tree` | 生成目录树 |
-| 可视化 | `diff_viewer` | 展示代码差异 |
-| 测试 | `test_runner` | 发现并运行测试 |
-| 开发辅助 | `db_explorer` | 查询 SQLite 数据库 |
-| 开发辅助 | `docker_helper` | 执行 Docker 与 Compose 操作 |
-| 治理 | `governance_audit` | 检查工具和配置治理问题 |
-| Skills | `load_skill` | 加载领域技能说明 |
-
----
-
-## ⚙️ 配置
-
-用户级配置保存在 `~/.cortexterm/settings.json`：
-
-```json
-{
-  "model": "claude-sonnet-4-20250514",
-  "compaction": {
-    "enabled": true,
-    "strategy": "pi",
-    "reserveTokens": 16384,
-    "keepRecentTokens": 20000
-  },
-  "env": {
-    "ANTHROPIC_BASE_URL": "https://api.anthropic.com",
-    "ANTHROPIC_AUTH_TOKEN": "your-token-here"
-  }
-}
-```
-
-常用环境变量：
-
-| 变量 | 作用 | 默认值 |
-|------|------|--------|
-| `ANTHROPIC_API_KEY` | Anthropic API Key | 无 |
-| `ANTHROPIC_AUTH_TOKEN` | 备用认证令牌 | 无 |
-| `ANTHROPIC_BASE_URL` | API 地址 | `https://api.anthropic.com` |
-| `ANTHROPIC_MODEL` | Anthropic 模型名 | 无 |
-| `CORTEXTERM_MODEL` | 覆盖配置文件中的模型 | 无 |
-| `CORTEXTERM_MAX_OUTPUT_TOKENS` | 最大输出 token 数 | 服务商默认值 |
-| `CORTEXTERM_MAX_RETRIES` | 可重试 API 错误的重试次数 | `4` |
-| `CORTEXTERM_REQUEST_TIMEOUT_SECONDS` | 单次请求超时秒数 | `60` |
-| `CORTEXTERM_MODEL_MODE` | 设为 `mock` 可无 API 运行 | 无 |
-| `CORTEXTERM_RUN_LIVE_API_TESTS` | 设为 `1` 才运行真实 API 测试 | 无 |
-
----
-
-## 📖 使用
-
-在桌面窗口选择项目，点击 **新聊天** 输入任务。需要代码上下文时点击 **引用文件**，要检查工作区差异时点击右上角的 **变更**。
-
-### 终端模式的斜杠命令
-
-| 命令 | 功能 |
-|------|------|
-| `/help` | 显示帮助 |
-| `/tools` | 列出工具 |
-| `/cost` | 显示当前会话费用 |
-| `/config` | 显示配置诊断信息 |
-| `/context` | 显示上下文窗口使用情况 |
-| `/memory` | 显示记忆系统状态 |
-| `/exit` | 退出 CortexTerm |
-
-### 终端模式的快捷键
-
-| 按键 | 功能 |
-|------|------|
-| `Enter` | 提交输入 |
-| `Up` / `Down` | 切换输入历史 |
-| `PageUp` / `PageDown` | 滚动对话记录 |
-| `Ctrl+C` | 取消当前操作 |
-| `Ctrl+U` | 清空输入行 |
-
----
-
-## 🧪 开发与测试
-
-```bash
-git clone https://github.com/Toge-1/CortexTerm.git
-cd CortexTerm
-
-# 安装项目和测试依赖，源码修改立即生效
-python -m pip install -e ".[dev]"
-
-# 运行本地测试
-python -m pytest
-
-# 无需 API 密钥启动
-CORTEXTERM_MODEL_MODE=mock cortexterm
-
-# 可选：显式启用真实 API 测试（会发起外部请求）
-CORTEXTERM_RUN_LIVE_API_TESTS=1 python -m pytest tests/test_integration.py -k LiveAPI
-```
-
-PowerShell 设置临时环境变量时使用：
-
-```powershell
-$env:CORTEXTERM_MODEL_MODE = "mock"
-cortexterm
-```
-
----
-
-## 📊 项目统计
-
-| 指标 | 值 |
-|------|----|
-| Python 包文件数 | 89 |
-| 包代码行数 | 约 17,000 |
-| 固定内置工具 | 31 |
-| 运行时第三方依赖 | 基础包：0；可选语义检索：sentence-transformers / PyTorch |
-| 本地测试结果 | 217 通过，3 跳过 |
-
----
-
-## 📄 许可证
-
-本项目使用 MIT 许可证，详见 [LICENSE](LICENSE)。
-
-<div align="center">
-
-**[English documentation](README.en.md)**
-
-</div>
+[工具与配置](docs/reference.md) · [记忆与来源](docs/memory-v2.md) · [会话占用保护](docs/session-ownership.md) · [自动化测试](https://github.com/Toge-1/CortexTerm/actions/workflows/tests.yml) · [MIT 许可证](LICENSE)

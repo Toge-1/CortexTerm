@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from cortexterm.file_review import apply_reviewed_file_change, load_existing_file
+from cortexterm.file_review import FileSnapshot, apply_reviewed_file_change
 from cortexterm.tooling import ToolDefinition
 from cortexterm.workspace import resolve_tool_path
 
@@ -25,14 +25,15 @@ def _validate(input_data: dict) -> dict:
 
 def _run(input_data: dict, context):
     target = resolve_tool_path(context, input_data["path"], "write")
-    content = load_existing_file(target)
+    base = FileSnapshot.read(target)
+    content = base.text
     if input_data["search"] not in content:
         raise ValueError(f"Text not found in {input_data['path']}")
     if input_data["replace_all"]:
         next_content = input_data["replace"].join(content.split(input_data["search"]))
     else:
         next_content = content.replace(input_data["search"], input_data["replace"], 1)
-    return apply_reviewed_file_change(context, input_data["path"], target, next_content)
+    return apply_reviewed_file_change(context, input_data["path"], target, next_content, base=base)
 
 
 edit_file_tool = ToolDefinition(

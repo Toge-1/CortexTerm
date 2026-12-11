@@ -3,33 +3,11 @@ from __future__ import annotations
 import subprocess
 import sys
 import re
-import os
+from importlib.util import find_spec
 from pathlib import Path
 from typing import Any
 from cortexterm.tooling import ToolDefinition, ToolResult
-
-
-# ---------------------------------------------------------------------------
-# Test Discovery
-# ---------------------------------------------------------------------------
-
-def _discover_test_files(path: Path, pattern: str = "test_*.py") -> list[Path]:
-    """Discover test files matching pattern."""
-    test_files = []
-    
-    if path.is_file():
-        if path.name.startswith("test_") or path.name.endswith("_test.py"):
-            test_files.append(path)
-    elif path.is_dir():
-        for root, dirs, files in os.walk(path):
-            # Skip common non-test dirs
-            dirs[:] = [d for d in dirs if d not in (".git", "__pycache__", "venv", "env", ".tox", "node_modules")]
-            
-            for f in files:
-                if f.startswith("test_") and f.endswith(".py"):
-                    test_files.append(Path(root) / f)
-    
-    return sorted(test_files)
+from cortexterm.tool_process import SANDBOX_PROPERTIES, run_tool_process, sandbox_write_hint, validate_write_dirs
 
 
 # ---------------------------------------------------------------------------
@@ -156,12 +134,13 @@ def _validate(input_data: dict) -> dict:
         "coverage": coverage,
         "pattern": pattern,
         "timeout": timeout,
+        "write_dirs": validate_write_dirs(input_data),
     }
 
 
 def _run(input_data: dict, context) -> ToolResult:
     """Run tests with smart discovery and parsing."""
-    target = Path(context.cwd) / input_data["path"]
+    target = (Path(context.cwd) / input_data["path"]).resolve()
     framework = input_data["framework"]
     verbose = input_data["verbose"]
     coverage = input_data["coverage"]
@@ -171,44 +150,15 @@ def _run(input_data: dict, context) -> ToolResult:
     if not target.exists():
         return ToolResult(ok=False, output=f"Path not found: {target}")
     
-    # Discover test files
-    test_files = _discover_test_files(target)
-    
-    if not test_files:
-        return ToolResult(
-            ok=False,
-            output=f"No test files found in {input_data['path']}\n\n"
-                   f"Expected files matching: test_*.py or *_test.py",
-        )
-    
-    # Apply pattern filter if provided
-    if pattern:
-        test_files = [f for f in test_files if pattern in f.name]
-        if not test_files:
-            return ToolResult(
-                ok=False,
-                output=f"No test files match pattern: {pattern}",
-            )
-    
-    # Determine framework
     if framework == "auto":
-        # Check if pytest is available
-        try:
-            subprocess.run(
-                [sys.executable, "-m", "pytest", "--version"],
-                capture_output=True,
-                timeout=5,
-            )
-            framework = "pytest"
-        except Exception:
-            framework = "unittest"
+        framework = "pytest" if find_spec("pytest") is not None else "unittest"
     
     # Build command
     if framework == "pytest":
         cmd = [sys.executable, "-m", "pytest"]
         
-        # Add test files
-        cmd.extend([str(f) for f in test_files[:10]])  # Limit to 10 files
+        if input_data["path"] != ".":
+            cmd.append(str(target))
         
         if verbose:
             cmd.append("-v")
@@ -222,12 +172,10 @@ def _run(input_data: dict, context) -> ToolResult:
         
     else:  # unittest
         cmd = [sys.executable, "-m", "unittest", "discover"]
-        cmd.extend(["-s", str(target)])
-        
+        cmd.extend(["-s", str(target.parent if target.is_file() else target)])
+        cmd.extend(["-p", target.name if target.is_file() else "test*.py"])
         if pattern:
-            cmd.extend(["-p", f"*{pattern}*"])
-        else:
-            cmd.extend(["-p", "test_*.py"])
+            cmd.extend(["-k", pattern])
         
         if verbose:
             cmd.append("-v")
@@ -238,7 +186,7 @@ def _run(input_data: dict, context) -> ToolResult:
         "=" * 60,
         "",
         f"Framework: {framework}",
-        f"Test files: {len(test_files)}",
+        f"Test target: {target}",
         f"Pattern: {pattern or 'all'}",
         f"Coverage: {'enabled' if coverage else 'disabled'}",
         "",
@@ -247,11 +195,16 @@ def _run(input_data: dict, context) -> ToolResult:
     ]
     
     try:
-        result = subprocess.run(
+        result = run_tool_process(
             cmd,
+            workspace=context.cwd,
+            write_dirs=input_data.get("write_dirs", ()),
+            permissions=context.permissions,
             cwd=str(context.cwd),
             capture_output=True,
             text=True,
+            encoding="utf-8" if sys.platform == "win32" else None,
+            errors="replace",
             timeout=timeout,
         )
         
@@ -263,6 +216,9 @@ def _run(input_data: dict, context) -> ToolResult:
             parsed = _parse_pytest_output(output)
         else:
             parsed = _parse_unittest_output(output)
+            if re.search(r"Ran 0 tests?\b", output):
+                success = False
+                lines.append("No tests collected.")
         
         # Format results
         lines.append("📊 Results:")
@@ -275,6 +231,8 @@ def _run(input_data: dict, context) -> ToolResult:
             lines.append(f"  📈 Coverage: {parsed['coverage']}%")
         
         lines.append("")
+        if not success and not parsed["failed"] and not parsed["errors"]:
+            lines.append(output.strip()[-2000:])
         
         # Show failures
         if parsed.get("failed", 0) > 0 or parsed.get("errors", 0) > 0:
@@ -315,6 +273,8 @@ def _run(input_data: dict, context) -> ToolResult:
             if len(output) > 5000:
                 lines.append(f"\n... (output truncated)")
         
+        if not success and (hint := sandbox_write_hint(output)):
+            lines.append(hint)
     except subprocess.TimeoutExpired:
         lines.append(f"❌ Tests timed out after {timeout} seconds")
         success = False
@@ -334,6 +294,7 @@ test_runner_tool = ToolDefinition(
     input_schema={
         "type": "object",
         "properties": {
+            **SANDBOX_PROPERTIES,
             "path": {"type": "string", "description": "Directory or file path to test (default: current directory)"},
             "framework": {"type": "string", "enum": ["auto", "pytest", "unittest"], "description": "Test framework to use (default: auto)"},
             "verbose": {"type": "boolean", "description": "Show detailed output (default: false)"},

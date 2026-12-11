@@ -7,19 +7,23 @@ import sys
 import re
 from typing import Any
 from cortexterm.tooling import ToolDefinition, ToolResult
+from cortexterm.tool_process import run_tool_process
+from cortexterm.workspace import resolve_tool_path
 
 
 # ---------------------------------------------------------------------------
 # Docker Helpers
 # ---------------------------------------------------------------------------
 
-def _run_docker_command(args: list[str], timeout: int = 30) -> tuple[bool, str, str]:
+def _run_docker_command(args: list[str], timeout: int, workspace: str, cwd: str | None = None) -> tuple[bool, str, str]:
     """Run a docker command and return result."""
     cmd = ["docker"] + args
     
     try:
-        result = subprocess.run(
+        result = run_tool_process(
             cmd,
+            workspace=workspace,
+            cwd=cwd or workspace,
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -32,30 +36,6 @@ def _run_docker_command(args: list[str], timeout: int = 30) -> tuple[bool, str, 
         return False, "", f"Command timed out after {timeout} seconds"
     except FileNotFoundError:
         return False, "", "Docker is not installed or not in PATH"
-    except Exception as e:
-        return False, "", str(e)
-
-
-def _run_compose_command(args: list[str], timeout: int = 30, project_dir: str = ".") -> tuple[bool, str, str]:
-    """Run a docker compose command."""
-    cmd = ["docker", "compose"] + args
-    
-    try:
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            cwd=project_dir,
-        )
-        
-        success = result.returncode == 0
-        return success, result.stdout.strip(), result.stderr.strip()
-    
-    except subprocess.TimeoutExpired:
-        return False, "", f"Command timed out after {timeout} seconds"
-    except FileNotFoundError:
-        return False, "", "Docker Compose is not available"
     except Exception as e:
         return False, "", str(e)
 
@@ -177,11 +157,14 @@ def _run(input_data: dict, context) -> ToolResult:
     lines = ["🐳 Docker Helper", "=" * 60, ""]
     
     try:
+        if action.startswith("compose_"):
+            project_dir = str(resolve_tool_path(context, project_dir, "command_cwd"))
         if action == "ps":
             # List containers
             success, stdout, stderr = _run_docker_command(
                 ["ps", "--format", "{{.ID}}\t{{.Image}}\t{{.Command}}\t{{.CreatedAt}}\t{{.Status}}\t{{.Ports}}\t{{.Names}}"],
                 timeout,
+                context.cwd,
             )
             
             if not success:
@@ -198,6 +181,7 @@ def _run(input_data: dict, context) -> ToolResult:
             success, stdout, stderr = _run_docker_command(
                 ["logs", "--tail", str(tail), container],
                 timeout,
+                context.cwd,
             )
             
             if not success:
@@ -218,6 +202,7 @@ def _run(input_data: dict, context) -> ToolResult:
             success, stdout, stderr = _run_docker_command(
                 ["exec", container] + cmd_parts,
                 timeout,
+                context.cwd,
             )
             
             if not success:
@@ -232,9 +217,10 @@ def _run(input_data: dict, context) -> ToolResult:
         
         elif action == "compose_ps":
             # List compose services
-            success, stdout, stderr = _run_compose_command(
-                ["ps", "--format", "json"],
+            success, stdout, stderr = _run_docker_command(
+                ["compose", "ps", "--format", "json"],
                 timeout,
+                context.cwd,
                 project_dir,
             )
             
@@ -247,9 +233,10 @@ def _run(input_data: dict, context) -> ToolResult:
         
         elif action == "compose_logs":
             # View compose service logs
-            success, stdout, stderr = _run_compose_command(
-                ["logs", "--tail", str(tail), service],
+            success, stdout, stderr = _run_docker_command(
+                ["compose", "logs", "--tail", str(tail), service],
                 timeout,
+                context.cwd,
                 project_dir,
             )
             
@@ -264,9 +251,10 @@ def _run(input_data: dict, context) -> ToolResult:
         
         elif action == "compose_up":
             # Start compose services
-            success, stdout, stderr = _run_compose_command(
-                ["up", "-d", service],
+            success, stdout, stderr = _run_docker_command(
+                ["compose", "up", "-d", service],
                 timeout,
+                context.cwd,
                 project_dir,
             )
             
@@ -280,9 +268,10 @@ def _run(input_data: dict, context) -> ToolResult:
         
         elif action == "compose_down":
             # Stop compose services
-            success, stdout, stderr = _run_compose_command(
-                ["down", service],
+            success, stdout, stderr = _run_docker_command(
+                ["compose", "down", service],
                 timeout,
+                context.cwd,
                 project_dir,
             )
             
@@ -299,6 +288,7 @@ def _run(input_data: dict, context) -> ToolResult:
             success, stdout, stderr = _run_docker_command(
                 ["info", "--format", "{{.ServerVersion}}\t{{.OperatingSystem}}\t{{.NCPU}} CPUs\t{{.MemTotal}}"],
                 timeout,
+                context.cwd,
             )
             
             if not success:
