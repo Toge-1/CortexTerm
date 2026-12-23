@@ -20,7 +20,7 @@ from pathlib import Path
 
 from cortexterm.context_manager import estimate_tokens
 from .retrieval import bm25, excerpt, parse_time_range, search_text, tokenize, token_spans, reciprocal_rank_fusion
-from .embeddings import unit_vector
+from .embeddings import HistoryWindow, unit_vector
 from .store import MemoryStore, make_record, stable_id
 
 LOG = logging.getLogger(__name__)
@@ -50,6 +50,29 @@ def redact_value(value):
 def event_text(event: dict) -> str:
     value = event.get("input", {}) if event.get("role") == "assistant_tool_call" else event.get("content", "")
     return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+
+
+def _history_text(event):
+    content = event.get("content", event.get("input", ""))
+    if not isinstance(content, str):
+        content = json.dumps(content, ensure_ascii=False)
+    return f"{event['role']} {event.get('toolName', '')}: ", content
+
+
+def _history_chunk(project, workspace, turn, event, prefix, content, start, end, *, legacy=False):
+    """Keep evidence and match offsets relative to the unmodified event body."""
+    identity = f"{turn['id']}#chunk:{event['id'].rsplit(':', 1)[-1]}:{start}"
+    if not legacy:
+        identity += f":{end}"
+        if start:
+            prefix = ""
+    quote = content[start:end]
+    return {**make_record(
+        project=project, workspace=workspace, statement=prefix + quote,
+        kind="episode", evidence=[{"event_id": event["id"], "quote": quote}],
+        source_ids=[event["id"]], recorded_at=turn["recorded_at"], origin="raw", record_id=identity,
+    ), "event_id": event["id"], "source_turn_ids": [turn["id"]],
+        "chunk_start": start, "chunk_end": end, "content_prefix_length": len(prefix)}
 
 
 def source_fragments(event: dict) -> list[dict]:
@@ -489,12 +512,17 @@ class MemoryService:
             # Time is eligibility only, never a ranking bonus.
             turns = [t for t in turns if window[0] <= t["recorded_at"] < window[1]]
             records = [r for r in records if window[0] <= r["recorded_at"] < window[1]]
-        raw = [r for t in turns for r in self._turn_chunks(t)]
+        split_error = None
+        try:
+            raw = self._history_candidates(turns)
+        except Exception as error:
+            # A missing or broken tokenizer must not disable lexical history search.
+            split_error = error
+            raw = [r for t in turns for r in self._turn_chunks(t)]
         if mode == "raw":
             records = [r for r in records if r["origin"] in {"explicit", "legacy"}]
         candidates = sorted(records + raw, key=lambda r: r["id"])
-        documents = [search_text(r) for r in candidates]
-        ranked, ranking_trace = self._rank(query, candidates, limit=limit)
+        ranked, ranking_trace = self._rank(query, candidates, limit=limit, split_error=split_error)
         terms = set(tokenize(query))
         hits = []
         for index, score in ranked:
@@ -503,8 +531,9 @@ class MemoryService:
                    "excerpt": excerpt(row["statement"], query),
                    "source_turn_ids": row.get("source_turn_ids", list(dict.fromkeys(
                        i.rsplit(":", 1)[0] for i in row["source_ids"]))),
-                   "matched_terms": sorted(terms.intersection(tokenize(documents[index])))}
+                   "matched_terms": sorted(terms.intersection(tokenize(search_text(row))))}
             if row["origin"] == "raw":
+                hit.pop("_window", None)
                 # Absolute match locations distinguish shared overlap from two distinct facts in one event.
                 prefix = row["content_prefix_length"]
                 hit["_matches"] = {(row["chunk_start"] + a - prefix, row["chunk_start"] + b - prefix)
@@ -523,9 +552,11 @@ class MemoryService:
     def _vectors(self, candidates):
         """Index only the already-authorized candidate set, outside SQLite transactions."""
         key = self.embedder.model_key
-        documents = [search_text(row) for row in candidates]
-        hashes = {r["id"]: hashlib.sha256(t.encode("utf-8")).hexdigest()
-                  for r, t in zip(candidates, documents)}
+        documents = [row.get("_window") or search_text(row) for row in candidates]
+        hashes = {}
+        for row, document in zip(candidates, documents):
+            text = document.passage if isinstance(document, HistoryWindow) else document
+            hashes[row["id"]] = hashlib.sha256(text.encode("utf-8")).hexdigest()
         with self._vector_lock:
             cache = {}
             cold = {}
@@ -560,11 +591,13 @@ class MemoryService:
                     self._hot_vectors.popitem(last=False)
         return [cache[r["id"]] for r in candidates], len(missing), key
 
-    def _rank(self, query, candidates, *, limit):
+    def _rank(self, query, candidates, *, limit, split_error=None):
         lexical = bm25(query, [search_text(r) for r in candidates])
         trace = {"strategy": "bm25", "channels": {"bm25": [candidates[i]["id"] for i, _ in lexical]}}
         if self.embedder is None or not candidates:
             return lexical, trace
+        if split_error is not None:
+            return lexical, self._semantic_unavailable(trace, split_error)
         try:
             vectors, indexed, key = self._vectors(candidates)
             query_vector = unit_vector(self.embedder.embed_query(query))
@@ -583,12 +616,14 @@ class MemoryService:
                           "min_similarity": self.semantic_min_similarity}, rrf_k=60, candidate_limit=pool)
             return reciprocal_rank_fusion(lexical, semantic), trace
         except Exception as error:
-            # Failed model setup/inference must not disable lexical recall or time browsing.
-            trace["semantic"] = {"status": "unavailable", "reason": str(error)}
-            if not self._semantic_warning:
-                LOG.warning("Semantic memory unavailable (%s); using BM25", type(error).__name__)
-                self._semantic_warning = True
-            return lexical, trace
+            return lexical, self._semantic_unavailable(trace, error)
+
+    def _semantic_unavailable(self, trace, error):
+        trace["semantic"] = {"status": "unavailable", "reason": str(error)}
+        if not self._semantic_warning:
+            LOG.warning("Semantic memory unavailable (%s); using BM25", type(error).__name__)
+            self._semantic_warning = True
+        return trace
 
     def index_vectors(self):
         """Optional explicit warmup; ordinary topic searches also fill missing vectors."""
@@ -597,8 +632,8 @@ class MemoryService:
         now = time.time()
         candidates = [r for r in self.store.records(self.project, self.workspace)
                       if r["recorded_at"] <= now and self._fresh(r)]
-        candidates += [r for t in self.store.turns(self.project, self.workspace)
-                       if t["recorded_at"] <= now for r in self._turn_chunks(t)]
+        turns = [t for t in self.store.turns(self.project, self.workspace) if t["recorded_at"] <= now]
+        candidates += self._history_candidates(turns)
         if not candidates:
             return {"candidates": 0, "new_vectors": 0}
         _, count, key = self._vectors(candidates)
@@ -677,25 +712,28 @@ class MemoryService:
             recorded_at=turn["recorded_at"], origin="raw", record_id=turn["id"],
         )
 
-    def _turn_chunks(self, turn: dict) -> list[dict]:
-        """Search bounded overlapping evidence chunks, not just the prefix of a log."""
+    def _history_candidates(self, turns):
+        factory = getattr(self.embedder, "history_splitter", None)
+        split = factory() if turns and factory else None
+        return [row for turn in turns for row in self._turn_chunks(turn, split=split)]
+
+    def _turn_chunks(self, turn: dict, *, split=None) -> list[dict]:
+        """BM25 and E5 rank the same windows of each complete history event."""
         chunks = []
         for event in turn["events"]:
-            content = event.get("content", event.get("input", ""))
-            if not isinstance(content, str):
-                content = json.dumps(content, ensure_ascii=False)
-            for start in range(0, max(1, len(content)), 1600):
-                excerpt = content[start:start + 1800]
-                prefix = f"{event['role']} {event.get('toolName', '')}: "
-                chunks.append({**make_record(
-                    project=self.project, workspace=self.workspace,
-                    statement=prefix + excerpt,
-                    kind="episode", evidence=[{"event_id": event["id"], "quote": excerpt}],
-                    source_ids=[event["id"]], recorded_at=turn["recorded_at"], origin="raw",
-                    record_id=f"{turn['id']}#chunk:{event['id'].rsplit(':', 1)[-1]}:{start}",
-                ), "event_id": event["id"], "source_turn_ids": [turn["id"]],
-                    "chunk_start": start, "chunk_end": start + len(excerpt),
-                    "content_prefix_length": len(prefix)})
+            prefix, content = _history_text(event)
+            if split is None:
+                # Dependency-free BM25 and previously issued character-based IDs.
+                for start in range(0, max(1, len(content)), 1600):
+                    chunks.append(_history_chunk(self.project, self.workspace, turn, event, prefix,
+                                                 content, start, min(start + 1800, len(content)), legacy=True))
+                continue
+            for window in split(prefix + content):
+                start = max(0, window.start - len(prefix))
+                end = max(0, window.end - len(prefix))
+                row = _history_chunk(self.project, self.workspace, turn, event, prefix, content, start, end)
+                row["_window"] = window
+                chunks.append(row)
         return chunks
 
     def context(self, query: str, *, now: datetime | None = None, max_tokens: int | None = None,
@@ -741,6 +779,18 @@ class MemoryService:
         turn = next((t for t in turns if t["id"] == turn_id), None)
         if turn:
             if "#chunk:" in identity:
+                # Both bounds are in the ID so reading a token window needs no model.
+                bounds = re.fullmatch(r"(\d+):(\d+):(\d+)", identity.split("#chunk:", 1)[1])
+                if bounds:
+                    number, start, end = bounds.groups()
+                    event = next((e for e in turn["events"] if e["id"] == f"{turn_id}:{number}"), None)
+                    if not event:
+                        return None
+                    prefix, content = _history_text(event)
+                    start, end = int(start), int(end)
+                    if not 0 <= start <= end <= len(content):
+                        return None
+                    return _history_chunk(self.project, self.workspace, turn, event, prefix, content, start, end)
                 return next((r for r in self._turn_chunks(turn) if r["id"] == identity), None)
             return self._turn_record(turn)
         # Source IDs printed by memory_search/read can themselves be opened.
