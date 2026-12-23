@@ -59,7 +59,6 @@ class LocalEmbedder:
         self._model = None
         self._loaded_key = None
         self._lock = threading.RLock()
-        self._cached_windows = lru_cache(maxsize=1024)(_history_windows)
 
     @property
     def model_key(self):
@@ -86,15 +85,13 @@ class LocalEmbedder:
         return self._model
 
     def history_splitter(self):
-        """Resolve the tokenizer once per search, after scope and time filtering."""
+        """Resolve the tokenizer only for history missing a layout or vector."""
         with self._lock:
             tokenizer = self._load().tokenizer
 
         def split(text):
-            # Avoid retaining arbitrarily large tool outputs between queries.
-            windows = self._cached_windows if len(text) <= 8192 else _history_windows
             with self._lock:
-                return windows(tokenizer, text)
+                return _history_windows(tokenizer, text)
 
         return split
 

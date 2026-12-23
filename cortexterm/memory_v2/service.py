@@ -15,8 +15,11 @@ import time
 import uuid
 from array import array
 from collections import OrderedDict
+from collections.abc import Callable
 from datetime import datetime
+from functools import cache
 from pathlib import Path
+from typing import NamedTuple
 
 from cortexterm.context_manager import estimate_tokens
 from .retrieval import bm25, excerpt, parse_time_range, search_text, tokenize, token_spans, reciprocal_rank_fusion
@@ -57,6 +60,17 @@ def _history_text(event):
     if not isinstance(content, str):
         content = json.dumps(content, ensure_ascii=False)
     return f"{event['role']} {event.get('toolName', '')}: ", content
+
+
+class _WindowRef(NamedTuple):
+    """A cache lookup needs only the digest. Recover the E5 input only on a miss."""
+    digest: str
+    source: str
+    index: int
+    split: Callable[[str], tuple[HistoryWindow, ...]]
+
+    def resolve(self) -> HistoryWindow:
+        return self.split(self.source)[self.index]
 
 
 def _history_chunk(project, workspace, turn, event, prefix, content, start, end, *, legacy=False):
@@ -505,12 +519,11 @@ class MemoryService:
             raise ValueError("cursor is only supported for time-only history browsing")
         if not query:
             return self._browse_history(window, now.timestamp(), limit, cursor, mode, started)
-        turns = [t for t in self.store.turns(self.project, self.workspace) if t["recorded_at"] <= now.timestamp()]
+        turns = self.store.turns(self.project, self.workspace, as_of=now.timestamp(), window=window)
         records = [r for r in self.store.records(self.project, self.workspace, active_only=not include_superseded)
                    if r["recorded_at"] <= now.timestamp() and self._fresh(r)]
         if window:
             # Time is eligibility only, never a ranking bonus.
-            turns = [t for t in turns if window[0] <= t["recorded_at"] < window[1]]
             records = [r for r in records if window[0] <= r["recorded_at"] < window[1]]
         split_error = None
         try:
@@ -552,11 +565,8 @@ class MemoryService:
     def _vectors(self, candidates):
         """Index only the already-authorized candidate set, outside SQLite transactions."""
         key = self.embedder.model_key
-        documents = [row.get("_window") or search_text(row) for row in candidates]
-        hashes = {}
-        for row, document in zip(candidates, documents):
-            text = document.passage if isinstance(document, HistoryWindow) else document
-            hashes[row["id"]] = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        hashes = {r["id"]: r["_window"].digest if "_window" in r
+                  else hashlib.sha256(search_text(r).encode("utf-8")).hexdigest() for r in candidates}
         with self._vector_lock:
             cache = {}
             cold = {}
@@ -572,13 +582,14 @@ class MemoryService:
                     cache[identity] = array("d", unit_vector(values))
                 except (ValueError, TypeError, OverflowError):
                     continue  # Invalid derived data is re-encoded below.
-            missing = [(r, t) for r, t in zip(candidates, documents) if r["id"] not in cache]
+            missing = [r for r in candidates if r["id"] not in cache]
             for offset in range(0, len(missing), 32):
                 batch = missing[offset:offset + 32]
-                vectors = self.embedder.embed_documents([t for _, t in batch])
+                documents = [r["_window"].resolve() if "_window" in r else search_text(r) for r in batch]
+                vectors = self.embedder.embed_documents(documents)
                 if len(vectors) != len(batch):
                     raise ValueError("Embedding batch length mismatch")
-                rows = [(r["id"], hashes[r["id"]], unit_vector(v)) for (r, _), v in zip(batch, vectors)]
+                rows = [(r["id"], hashes[r["id"]], unit_vector(v)) for r, v in zip(batch, vectors)]
                 if len({len(v) for _, _, v in rows}) > 1:
                     raise ValueError("Embedding dimensions differ")
                 self.store.cache_vectors(key, rows)
@@ -632,7 +643,7 @@ class MemoryService:
         now = time.time()
         candidates = [r for r in self.store.records(self.project, self.workspace)
                       if r["recorded_at"] <= now and self._fresh(r)]
-        turns = [t for t in self.store.turns(self.project, self.workspace) if t["recorded_at"] <= now]
+        turns = self.store.turns(self.project, self.workspace, as_of=now)
         candidates += self._history_candidates(turns)
         if not candidates:
             return {"candidates": 0, "new_vectors": 0}
@@ -714,26 +725,51 @@ class MemoryService:
 
     def _history_candidates(self, turns):
         factory = getattr(self.embedder, "history_splitter", None)
-        split = factory() if turns and factory else None
-        return [row for turn in turns for row in self._turn_chunks(turn, split=split)]
+        if not turns or factory is None:
+            return [row for turn in turns for row in self._turn_chunks(turn)]
 
-    def _turn_chunks(self, turn: dict, *, split=None) -> list[dict]:
-        """BM25 and E5 rank the same windows of each complete history event."""
+        # Keep decoded passages only for the duration of this search/index call.
+        # A fully cached history never needs to initialize the history tokenizer.
+        @cache
+        def splitter():
+            return factory()
+
+        @cache
+        def split(text):
+            return splitter()(text)
+
+        key = self.embedder.model_key
+        events = [(turn, event, *_history_text(event)) for turn in turns for event in turn["events"]]
+        sources = {event["id"]: prefix + content for _, event, prefix, content in events}
+        layouts = self.store.cached_history_layouts(key, sources)
+        updates = {}
+        chunks = []
+        for turn, event, prefix, content in events:
+            identity = event["id"]
+            source = sources[identity]
+            layout = layouts.get(identity)
+            if layout is None:
+                # Keep exact body offsets for BM25 and the hash of the decoded
+                # token slice for E5. The two texts can differ after normalization.
+                layout = [(max(0, w.start - len(prefix)), max(0, w.end - len(prefix)),
+                           hashlib.sha256(w.passage.encode("utf-8")).hexdigest()) for w in split(source)]
+                updates[identity] = layout
+            for i, (start, end, digest) in enumerate(layout):
+                row = _history_chunk(self.project, self.workspace, turn, event, prefix, content, start, end)
+                row["_window"] = _WindowRef(digest, source, i, split)
+                chunks.append(row)
+        if updates:
+            self.store.cache_history_layouts(key, sources, updates)
+        return chunks
+
+    def _turn_chunks(self, turn: dict) -> list[dict]:
+        """Dependency-free BM25 and previously issued character-based IDs."""
         chunks = []
         for event in turn["events"]:
             prefix, content = _history_text(event)
-            if split is None:
-                # Dependency-free BM25 and previously issued character-based IDs.
-                for start in range(0, max(1, len(content)), 1600):
-                    chunks.append(_history_chunk(self.project, self.workspace, turn, event, prefix,
-                                                 content, start, min(start + 1800, len(content)), legacy=True))
-                continue
-            for window in split(prefix + content):
-                start = max(0, window.start - len(prefix))
-                end = max(0, window.end - len(prefix))
-                row = _history_chunk(self.project, self.workspace, turn, event, prefix, content, start, end)
-                row["_window"] = window
-                chunks.append(row)
+            for start in range(0, max(1, len(content)), 1600):
+                chunks.append(_history_chunk(self.project, self.workspace, turn, event, prefix,
+                                             content, start, min(start + 1800, len(content)), legacy=True))
         return chunks
 
     def context(self, query: str, *, now: datetime | None = None, max_tokens: int | None = None,

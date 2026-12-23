@@ -49,6 +49,11 @@ class MemoryStore:
                     id TEXT NOT NULL, model TEXT NOT NULL, vector TEXT NOT NULL,
                     PRIMARY KEY(id, model)
                 );
+                CREATE TABLE IF NOT EXISTS history_layouts (
+                    event_id TEXT NOT NULL, model TEXT NOT NULL,
+                    windows TEXT NOT NULL, checksum TEXT NOT NULL,
+                    PRIMARY KEY(event_id, model)
+                );
                 CREATE TABLE IF NOT EXISTS turn_candidates (
                     turn_id TEXT PRIMARY KEY, proposal TEXT NOT NULL
                 );
@@ -88,6 +93,32 @@ class MemoryStore:
             db.executemany("INSERT OR REPLACE INTO vectors(id,model,vector,content_hash) VALUES(?,?,?,?)",
                 [(identity, model, struct.pack(f"<{len(vector)}d", *vector), digest)
                  for identity, digest, vector in rows])
+
+    def cached_history_layouts(self, model: str, sources: dict[str, str]) -> dict[str, list]:
+        """Check the complete window list against the current authorized event text."""
+        layouts = {}
+        ids = list(sources)
+        with self.connect() as db:
+            for offset in range(0, len(ids), 400):
+                batch = ids[offset:offset + 400]
+                for event_id, windows, checksum in db.execute(
+                    "SELECT event_id,windows,checksum FROM history_layouts WHERE model=? "
+                    f"AND event_id IN ({','.join('?' for _ in batch)})", [model, *batch],
+                ):
+                    if isinstance(windows, str) and checksum == stable_id(model, event_id, sources[event_id], windows):
+                        layouts[event_id] = json.loads(windows)
+        return layouts
+
+    def cache_history_layouts(self, model: str, sources: dict[str, str], layouts: dict[str, list]) -> None:
+        # One atomic row per event. A partially populated vector cache cannot
+        # tell us how many windows an event was supposed to have.
+        rows = []
+        for event_id, layout in layouts.items():
+            windows = json.dumps(layout, separators=(",", ":"))
+            rows.append((event_id, model, windows, stable_id(model, event_id, sources[event_id], windows)))
+        with self.connect() as db:
+            db.executemany("INSERT OR REPLACE INTO history_layouts(event_id,model,windows,checksum) "
+                           "VALUES(?,?,?,?)", rows)
 
     @contextmanager
     def connect(self):
@@ -191,14 +222,20 @@ class MemoryStore:
                 query += " AND status='active'"
             return [self.decode(row) for row in db.execute(query, (project, project, workspace))]
 
-    def turns(self, project: str, workspace: str) -> list[dict]:
+    def turns(self, project: str, workspace: str, *, as_of: float | None = None,
+              window: tuple[float, float] | None = None) -> list[dict]:
+        query = "SELECT * FROM turns WHERE project=? AND workspace=?"
+        values: list = [project, workspace]
+        if as_of is not None:
+            query += " AND recorded_at<=?"
+            values.append(as_of)
+        if window:
+            query += " AND recorded_at>=? AND recorded_at<?"
+            values.extend(window)
         with self.connect() as db:
             # Session conversations are machine/workspace-local; never spill into
             # another checkout merely because it shares the same git repository.
-            rows = db.execute(
-                "SELECT * FROM turns WHERE project=? AND workspace=? ORDER BY recorded_at",
-                (project, workspace),
-            )
+            rows = db.execute(query + " ORDER BY recorded_at", values)
             return [{**dict(r), "events": json.loads(r["events"])} for r in rows]
 
     def history_page(self, project: str, workspace: str, *, start: float, end: float,

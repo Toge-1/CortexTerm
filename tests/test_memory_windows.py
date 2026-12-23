@@ -1,6 +1,9 @@
 """Exercise the product windowing and cache paths without downloading a model."""
+import json
 import re
+from datetime import datetime, timezone
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -9,8 +12,12 @@ from cortexterm.memory_v2.service import MemoryService, TurnRecorder
 
 
 class WordTokenizer:
+    def __init__(self):
+        self.history = []
+
     def __call__(self, text, **kwargs):
         assert not kwargs["add_special_tokens"] and not kwargs["truncation"]
+        self.history.append(text)
         words = list(re.finditer(r"\S+", text))
         return {"input_ids": [m.group() for m in words], "offset_mapping": [m.span() for m in words]}
 
@@ -34,13 +41,17 @@ class Model:
         return SimpleNamespace(tolist=lambda: rows)
 
 
-@pytest.fixture
-def memory(tmp_path, monkeypatch):
+def open_memory(tmp_path, monkeypatch):
     encoder = LocalEmbedder(tmp_path)
     model = Model()
     monkeypatch.setattr(encoder, "_load", lambda: model)
-    monkeypatch.setattr(LocalEmbedder, "model_key", "test-windows")
     return MemoryService(tmp_path, tmp_path / "memory.sqlite", embedder=encoder)
+
+
+@pytest.fixture
+def memory(tmp_path, monkeypatch):
+    monkeypatch.setattr(LocalEmbedder, "model_key", "test-windows")
+    return open_memory(tmp_path, monkeypatch)
 
 
 @pytest.mark.parametrize("count,sizes", [
@@ -125,3 +136,96 @@ def test_unavailable_tokenizer_keeps_lexical_recall_without_caching_pooled_vecto
     assert result["trace"]["semantic"]["status"] == "unavailable"
     assert "needle" in result["results"][0]["statement"]
     assert not memory.embedder._load().inputs
+
+
+def test_restart_reuses_layout_for_large_logs_without_initializing_splitter(memory, monkeypatch):
+    body = "noise \t " * 1300 + "needle  末尾\n"
+    memory.capture(TurnRecorder(body, turn_id="log"))
+    first = memory.search("needle")
+    assert memory.embedder._load().tokenizer.history == ["user : " + body]
+    assert first["trace"]["semantic"]["new_vectors"] == 4
+    with memory.store.connect() as db:
+        layout = db.execute("SELECT windows FROM history_layouts").fetchone()[0]
+        assert len(json.loads(layout)) == 4 and "noise" not in layout
+
+    restarted = open_memory(memory.root, monkeypatch)
+    factory = Mock(side_effect=AssertionError("cached windows must bypass the tokenizer"))
+    monkeypatch.setattr(restarted.embedder, "history_splitter", factory)
+    assert restarted.index_vectors()["new_vectors"] == 0
+    again = restarted.search("needle")
+    assert again["results"] == first["results"]
+    assert again["trace"]["channels"] == first["trace"]["channels"]
+    assert again["trace"]["semantic"]["new_vectors"] == 0
+    assert restarted.embedder._load().inputs == ["query: needle"]
+    factory.assert_not_called()
+
+
+def test_only_new_or_changed_messages_need_splitting(memory, monkeypatch):
+    memory.capture(TurnRecorder("unchanged", turn_id="one"))
+    memory.index_vectors()
+    memory.capture(TurnRecorder("needle", turn_id="two"))
+    tracker = memory.embedder._load().tokenizer.history
+    tracker.clear()
+    assert memory.search("needle")["trace"]["semantic"]["new_vectors"] == 1
+    assert tracker == ["user : needle"]
+
+    # A same-length edit leaves the window ID unchanged but changes its digest.
+    with memory.store.connect() as db:
+        db.execute("UPDATE turns SET events=replace(events,'needle','thread') WHERE id='two'")
+    tracker.clear()
+    assert memory.index_vectors()["new_vectors"] == 1
+    assert tracker == ["user : thread"]
+    assert not memory.search("needle")["results"]
+
+    tracker.clear()
+    monkeypatch.setattr(LocalEmbedder, "model_key", "changed-tokenizer")
+    assert memory.index_vectors()["new_vectors"] == 2
+    assert sorted(tracker) == ["user : thread", "user : unchanged"]
+
+
+def test_incomplete_vector_cache_repairs_only_the_affected_event(memory, monkeypatch):
+    body = "noise " * 900 + "needle"
+    memory.capture(TurnRecorder(body, turn_id="log"))
+    memory.capture(TurnRecorder("unaffected", turn_id="other"))
+    first = memory.search("needle")
+    with memory.store.connect() as db:
+        db.execute("DELETE FROM vectors WHERE id LIKE 'log#chunk:%' AND id NOT LIKE 'log#chunk:0:0:%'")
+    restarted = open_memory(memory.root, monkeypatch)
+    again = restarted.search("needle")
+    assert again["results"] == first["results"]
+    assert again["trace"]["semantic"]["new_vectors"] == 2
+    assert restarted.embedder._load().tokenizer.history == ["user : " + body]
+    assert restarted.index_vectors()["new_vectors"] == 0
+
+
+def test_existing_vector_database_and_damaged_layout_reuse_embeddings(memory, monkeypatch):
+    memory.capture(TurnRecorder("needle", turn_id="log"))
+    memory.index_vectors()
+    with memory.store.connect() as db:
+        db.execute("DROP TABLE history_layouts")  # Simulate the pre-layout database.
+    upgraded = open_memory(memory.root, monkeypatch)
+    assert upgraded.index_vectors()["new_vectors"] == 0
+    assert upgraded.embedder._load().tokenizer.history == ["user : needle"]
+    with upgraded.store.connect() as db:
+        db.execute("UPDATE history_layouts SET windows='[]'")
+    recovered = open_memory(memory.root, monkeypatch)
+    result = recovered.search("needle")
+    assert result["trace"]["semantic"]["new_vectors"] == 0
+    assert result["trace"]["candidate_count"] == 1
+    assert recovered.index_vectors()["new_vectors"] == 0
+    assert recovered.embedder._load().tokenizer.history == ["user : needle"]
+
+
+def test_layout_is_built_only_for_visible_messages_in_requested_range(memory):
+    for identity, stamp in [("visible", 1780000000), ("old", 1), ("future", 1790000000),
+                            ("foreign", 1780000000)]:
+        turn = TurnRecorder(identity, turn_id=identity)
+        turn.recorded_at = stamp
+        memory.capture(turn)
+    with memory.store.connect() as db:
+        db.execute("UPDATE turns SET workspace='another-checkout' WHERE id='foreign'")
+    memory.search("visible", now=datetime(2026, 7, 1, tzinfo=timezone.utc),
+                  start_time="2026-01-01T00:00:00Z", end_time="2027-01-01T00:00:00Z")
+    assert memory.embedder._load().tokenizer.history == ["user : visible"]
+    with memory.store.connect() as db:
+        assert [row[0] for row in db.execute("SELECT event_id FROM history_layouts")] == ["visible:0"]
