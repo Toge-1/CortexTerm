@@ -136,7 +136,7 @@ def build_system_prompt(
         "- Memory is saved only by a background worker after a turn ends. There is no remember tool.",
         "- The worker selects user/project/local scope, compares old experiences and saves supported durable facts.",
         "- Use memory_search to recall past facts and memory_read with source_ids to inspect original messages.",
-        "- Background memory status reports actual committed changes, skipped duplicates, pending work or failure. Do not claim something is already saved unless a completed status or a read confirms it.",
+        "- Use memory_status only when the user asks whether a previous memory change was saved. Confirm the matching outcome or saved experience before claiming success. A history hit alone is insufficient.",
         "- If the user asks to remember or correct a fact, acknowledge the request in the conversation for the worker; do not bypass it by writing memory files or the database with other tools.",
     ]
 

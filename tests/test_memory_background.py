@@ -1,15 +1,18 @@
 from __future__ import annotations
 
 import json
+from unittest.mock import Mock
 
 import pytest
 
 from cortexterm.agent_loop import run_agent_turn
+from cortexterm.anthropic_adapter import AnthropicModelAdapter
 from cortexterm.memory_v2.model import MemoryModel
 from cortexterm.memory_v2.service import MemoryService, TurnRecorder
 from cortexterm.memory_v2.store import make_record
-from cortexterm.tooling import ToolDefinition, ToolRegistry, ToolResult
-from cortexterm.types import AgentStep
+from cortexterm.tooling import ToolContext, ToolRegistry
+from cortexterm.tools import create_default_tool_registry
+from cortexterm.tools.memory_tools import memory_search_tool, memory_status_tool
 
 
 @pytest.fixture
@@ -134,31 +137,89 @@ def test_old_checkpoint_quotation_is_ignored_and_original_is_read(memory):
     assert memory.read(record["id"])["evidence"][0]["quote"] == "actual original text"
 
 
-def test_agent_receives_committed_feedback_without_recording_it_as_conversation(memory):
+def test_background_completion_leaves_search_and_next_turn_prefix_intact(memory):
     capture(memory, session="chat")
-    snapshots = []
+    memory.store.recent_outcomes = Mock(wraps=memory.store.recent_outcomes)
+    tools = ToolRegistry([memory_search_tool, memory_status_tool])
+    model = AnthropicModelAdapter({"model": "test"}, tools)
+    final = {"content": [{"type": "text", "text": "<final>done</final>"}]}
+    model._request = Mock(side_effect=[
+        {"content": [{"type": "tool_use", "id": "A", "name": "memory_search", "input": {"query": "pytest"}}]},
+        final, final,
+    ])
 
-    class Model:
-        def next(self, messages):
-            status = next(m["content"] for m in messages if m.get("isRuntimeMemoryContext"))
-            snapshots.append(status)
-            if len(snapshots) == 1:
-                assert '"state": "pending"' in status
-                memory.model = Extractor()
-                memory.process_one()
-                memory.model = None
-                return AgentStep(type="tool_calls", calls=[{"id": "A", "toolName": "echo", "input": {}}])
-            assert '"state": "done"' in status and '"action": "ADD"' in status
-            return AgentStep(type="assistant", kind="final", content="done")
+    def finish_extraction(*args):
+        memory.model = Extractor()
+        assert memory.process_one()
+        memory.model = None
 
-    tools = ToolRegistry([ToolDefinition(name="echo", description="", input_schema={}, validator=lambda i: i,
-                                       run=lambda i, c: ToolResult(ok=True, output="ok"))])
-    result = run_agent_turn(model=Model(), tools=tools, messages=[{"role": "user", "content": "next task"}],
-                            cwd=str(memory.root), memory_service=memory, memory_session="chat")
-    assert len(snapshots) == 2
+    params = dict(model=model, tools=tools, cwd=str(memory.root), memory_service=memory, memory_session="chat")
+    result = run_agent_turn(**params, messages=[
+        {"role": "system", "content": "stale", "isRuntimeMemoryContext": True},
+        {"role": "system", "content": "fixed policy"},
+        {"role": "user", "content": "Which interpreter for pytest?"},
+    ], on_tool_result=finish_extraction)
+    run_agent_turn(**params, messages=result + [{"role": "user", "content": "next task"}])
+
+    memory.store.recent_outcomes.assert_not_called()
+    one, two, three = [call.args[0] for call in model._request.call_args_list]
+    assert one["system"] == two["system"] == three["system"] == "fixed policy"
+    assert one["tools"] == two["tools"] == three["tools"]
+    assert two["messages"][:len(one["messages"])] == one["messages"]
+    assert three["messages"][:len(two["messages"])] == two["messages"]
+    hit = two["messages"][-1]["content"][0]
+    assert hit["tool_use_id"] == "A"
+    assert json.loads(hit["content"])["results"][0]["source_turn_ids"] == ["turn"]
     assert not any(m.get("isRuntimeMemoryContext") for m in result)
-    assert all(e["role"] != "system" for t in memory.store.turns(memory.project, memory.workspace) for e in t["events"])
-    assert memory.feedback("another-chat") == ""
+    assert '"action": "ADD"' in memory.feedback("chat")
+
+
+def test_status_is_one_scoped_tool_result_and_not_new_extraction_evidence(memory):
+    capture(memory, session="chat")
+    memory.model = Extractor()
+    assert memory.process_one()
+    memory.model = None
+    capture(memory, identity="unrelated", session="other")
+    memory.store.recent_outcomes = Mock(wraps=memory.store.recent_outcomes)
+    tools = create_default_tool_registry(str(memory.root))
+    model = AnthropicModelAdapter({"model": "test"}, tools)
+    model._request = Mock(side_effect=[
+        {"content": [{"type": "tool_use", "id": "S", "name": "memory_status", "input": {}}]},
+        {"content": [{"type": "text", "text": "<final>saved</final>"}]},
+    ])
+    try:
+        run_agent_turn(model=model, tools=tools, cwd=str(memory.root), memory_service=memory, memory_session="chat",
+                       messages=[{"role": "user", "content": "Was my last preference saved?"}])
+    finally:
+        tools.dispose()
+    memory.store.recent_outcomes.assert_called_once_with(memory.project, memory.workspace, "chat")
+    before, after = [call.args[0] for call in model._request.call_args_list]
+    assert before["system"] == after["system"] == ""
+    assert after["messages"][:-2] == before["messages"]
+    report = after["messages"][-1]["content"][0]
+    assert report["type"] == "tool_result" and report["tool_use_id"] == "S"
+    assert '"action": "ADD"' in report["content"] and "unrelated" not in report["content"]
+    turns = memory.store.turns(memory.project, memory.workspace)
+    assert any(e.get("toolName") == "memory_status" for t in turns for e in t["events"])
+    memory.model = Mock(spec=Extractor)
+    memory.model.extract.return_value = {"memories": []}
+    assert memory.process_one()
+    assert memory.process_one()
+    events = next(call.args[0]["events"] for call in memory.model.extract.call_args_list
+                  if call.args[0]["session"] == "chat")
+    assert [e["role"] for e in events] == ["user", "assistant"]
+
+
+def test_memory_status_rejects_session_override_and_handles_empty_history(memory):
+    tools = ToolRegistry([memory_status_tool])
+    ctx = ToolContext(cwd=str(memory.root), memory_service=memory, memory_session="chat")
+    assert not tools.execute("memory_status", {"session": "other"}, ctx).ok
+    result = tools.execute("memory_status", {}, ctx)
+    assert result.ok and "No previous turns" in result.output
+    ctx.memory_session = ""
+    assert not tools.execute("memory_status", {}, ctx).ok
+    ctx.memory_service = None
+    assert not tools.execute("memory_status", {}, ctx).ok
 
 
 def test_duplicate_and_failure_feedback_do_not_claim_new_memory_was_saved(memory):

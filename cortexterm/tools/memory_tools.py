@@ -67,6 +67,21 @@ def read(data, context):
     }, ensure_ascii=False))
 
 
+def validate_status(data):
+    if data != {}:
+        raise ValueError("memory_status takes no arguments")
+    return data
+
+
+def status(data, context):
+    if context.memory_service is None:
+        return ToolResult(ok=False, output="Memory is unavailable. Check /memory and the database initialization logs.")
+    if not context.memory_session:
+        return ToolResult(ok=False, output="No active session for checking memory status.")
+    report = context.memory_service.feedback(context.memory_session)
+    return ToolResult(ok=True, output=report or "No previous turns recorded in this session.")
+
+
 memory_search_tool = ToolDefinition(
     name="memory_search",
     description="Search previous coding experiences and saved facts in this project's memory. "
@@ -103,4 +118,11 @@ memory_read_tool = ToolDefinition(
     input_schema={"type": "object", "properties": {
         "id": {"type": "string"}, "offset": {"type": "integer", "minimum": 0},
     }, "required": ["id"]}, validator=validate_read, run=read,
+)
+memory_status_tool = ToolDefinition(
+    name="memory_status",
+    description="Only when asked about a prior memory save, check extraction outcomes for the last three "
+                "ended turns in this session. The current turn is excluded. Do not poll.",
+    input_schema={"type": "object", "properties": {}, "additionalProperties": False},
+    validator=validate_status, run=status,
 )

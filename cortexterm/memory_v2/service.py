@@ -234,6 +234,9 @@ class MemoryService:
             # Keep the initial request, then prefer recent results over early logs.
             ordered = turn["events"][:1] + list(reversed(turn["events"][1:]))
             for event in ordered:
+                # Keep status calls in history without re-extracting prior outcomes as new evidence.
+                if event.get("toolName") == "memory_status":
+                    continue
                 item = dict(event)
                 if isinstance(item.get("content"), str):
                     item["content"] = item["content"][:6000]

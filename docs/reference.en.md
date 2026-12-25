@@ -65,6 +65,7 @@ The default registry covers the tools below. Configured MCP servers can register
 | Interaction and memory | `ask_user` | Ask the user a question during execution |
 | Interaction and memory | Background extraction | Extract scoped experiences after a turn, deduplicate and supersede older records |
 | Interaction and memory | `memory_search` / `memory_read` | Retrieve experiences and history, or read source evidence by ID |
+| Interaction and memory | `memory_status` | Check memory saves for the last three completed turns in the current session on request |
 | Conversation archive | `history_search` | Search compacted original messages in the current session and return IDs/snippets |
 | Conversation archive | `history_read` | Read archived text in bounded chunks with links to associated tool calls/results |
 | Files | `list_files` | List directory contents |

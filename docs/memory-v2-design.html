@@ -128,7 +128,7 @@ details{border:1px solid var(--line);border-radius:9px;padding:13px 17px;margin:
 <li><strong>新会话里你说：“按之前约定跑一下测试。”</strong><p>主模型可以调用 <code>memory_search({"query":"Windows pytest 测试"})</code>。工具找到经验，返回内容和 ID；模型需要核实再调用 <code>memory_read</code>，然后决定调用 <code>run_command</code>。<strong>没有任何规则保证主模型每次都主动查记忆。</strong></p></li>
 <li><strong>你纠正：“同一个 Windows 项目现在改用 uv run pytest。”</strong><p>后台拿本轮历史与检索出的旧经验比较。如果旧记录被提供给模型，且新证据明确修正同一条件下的结论，模型可以返回旧 ID 的 <code>supersedes</code> 关系。程序校验后写新记录、使旧记录失效。<strong>如果旧记录没检索出来，就可能同时留下两条冲突经验。</strong></p></li>
 </ol>
-<div class="callout"><strong>只有后台这一条正常写入路径。</strong><p>主 Agent 不再拥有 remember 工具。你说“记住这个”会作为本轮内容交给后台模型，和其他经验统一提取、去重及更新。</p><p>主 Agent 每次请求模型前都会收到本会话最近三轮的后台状态。ADD/SUPERSEDE 表示已提交，NOOP 指向已有记录；pending/running 尚未保存，failed 表示失败。不会把“想记住”冒充“已经记住”。</p></div>
+<div class="callout"><strong>只有后台这一条正常写入路径。</strong><p>主 Agent 不再拥有 remember 工具。你说“记住这个”会作为本轮内容交给后台模型，和其他经验统一提取、去重及更新。</p><p>用户询问之前的约定是否已保存时，主模型可调用 <code>memory_status</code>。ADD 和 SUPERSEDE 表示已提交，NOOP 表示复用已有经验。pending 和 running 表示尚未完成，failed 表示提炼失败。即使提炼尚未完成，已入库的原始轨迹也可直接检索。</p></div>
 <p>可复用性、范围和修正关系由后台模型判断；程序检查来源编号、作用域和版本。结构校验不能证明结论正确。</p>
 </section>
 
@@ -162,9 +162,9 @@ finally:
 <div class="card"><h4>结束或 Python 异常退出时</h4><p><code>finally</code> 把整轮内容写入 <code>turns</code>，默认状态 <code>pending</code>。原文和待处理状态是同一条数据库记录。</p></div>
 </div>
 <div class="callout warn"><strong>边界：</strong>不是每条消息立即落盘。强制杀进程、断电等让 finally 没执行时，尚未入库的这一轮会丢失。数据库写入失败时，记录警告，主 Agent 的正常结果不因此被替换成记忆错误。当前也没有原文自动淘汰。</div>
-<h3>三条写入入口与审批</h3>
-<p>原文留档和后台提取不逐条弹审批。读工具通过 ToolContext.memory_service 访问同一个服务。后台处理结果在主模型请求前临时注入，计入预算，但不写入原始对话或再次提取。</p>
-<p class="source">源码：<code>agent_loop.py::run_agent_turn / _refresh_runtime_memory_context</code>；<code>memory_v2/service.py::capture / feedback</code>。</p>
+<h3>原始轨迹与提炼状态</h3>
+<p>保存原始轨迹和后台提炼无需逐条审批。系统提示不随提炼进度变化。查询状态时，Agent 将结果追加到对话末尾。状态查询及其结果保留在原始轨迹中，后台提炼时跳过这两条消息。</p>
+<p class="source">相关代码见 <code>agent_loop.py::run_agent_turn</code>、<code>tools/memory_tools.py::status</code> 和 <code>memory_v2/service.py::process_one</code>。</p>
 </section>
 
 <section id="extraction">
@@ -306,7 +306,7 @@ run_command → run_command / run / command
 <div class="table-wrap"><table><thead><tr><th>工具</th><th>输入</th><th>实际输出与限制</th></tr></thead><tbody>
 <tr><td>memory_search</td><td>query：最多 1,000 字符；可同时传 start_time / end_time（带时区，左闭右开）。只查时间时 query 可省；后续页传 cursor 和相同时间范围。limit 默认 5，最大 10。</td><td>话题返回类型、范围、时间、BM25 分、命中词、出处和约 1,200 字符的命中摘录。纯时间返回用户问题预览、整轮 ID、next_cursor，分数为 null。</td></tr>
 <tr><td>memory_read</td><td>id 来自搜索 / 出处；offset 默认 0。</td><td>读取可见经验及引文，或原始 turn / 事件；把序列化文本每 6,000 字符分页，next_offset 指出下一页。</td></tr>
-<tr><td>后台状态（非工具）</td><td>本会话最近三轮的状态与提交结果。</td><td>主模型请求前刷新，显示新增、重复跳过或替代；未完成时显示 pending/running，失败显示 failed。</td></tr>
+<tr><td>memory_status</td><td>无参数。程序限定为当前会话。</td><td>按需返回最近三轮已结束对话的提炼状态和提交结果，不包含当前轮。</td></tr>
 </tbody></table></div>
 <p>拿搜索片段或依据片段 ID 调用 read，读取<strong>该片段</strong>；读取经验时程序会补出其依据的 quote。拿 source_ids 的事件 ID 读取完整原消息；拿 source_turn_ids 读取当前工作目录的整轮历史。共享经验可以读取其明确引用的消息，不能据此展开其他目录的整轮对话。</p>
 <h3>固定采用按需工具检索</h3>
@@ -501,7 +501,7 @@ python -m cortexterm.memory_v2 --project D:\MiniCode\CortexTerm status</code></p
 <tr><td>BM25、中文拆词、摘录</td><td><a href="../cortexterm/memory_v2/retrieval.py">memory_v2/retrieval.py</a> · tokenize / bm25 / excerpt</td><td>service.py · _turn_chunks / search</td></tr>
 <tr><td>日期查询如何处理</td><td>tools/memory_tools.py · start_time / end_time；retrieval.py · parse_time_range</td><td>service.py · _browse_history；store.py · history_page</td></tr>
 <tr><td>自动注入怎么发生</td><td>tui/agent_turn.py · _refresh_system_prompt</td><td><a href="../cortexterm/memory.py">memory.py</a> · get_relevant_context → service.py · context</td></tr>
-<tr><td>主模型如何知道记忆处理结果</td><td>agent_loop.py · _refresh_runtime_memory_context</td><td>service.py · feedback → store.py · recent_outcomes</td></tr>
+<tr><td>主模型如何查询记忆处理结果</td><td>tools/memory_tools.py · memory_status_tool</td><td>service.py · feedback → store.py · recent_outcomes</td></tr>
 <tr><td>失败、重试、进程退出</td><td>service.py · process_one / close</td><td>store.py · claim / fail / retry_failed</td></tr>
 <tr><td>怎么在终端诊断</td><td><a href="../cortexterm/memory_v2/__main__.py">memory_v2/__main__.py</a></td><td><a href="../tests/test_memory_v2.py">tests/test_memory_v2.py</a> 查看确定性行为样例</td></tr>
 </tbody></table></div>

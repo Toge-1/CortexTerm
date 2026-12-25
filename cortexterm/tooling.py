@@ -108,6 +108,7 @@ class ToolContext:
     # Current conversation only. History tools read this without mutating it.
     archived_messages: list[dict[str, Any]] | None = None
     memory_service: Any | None = None
+    memory_session: str = ""
 
 
 Validator = Callable[[Any], Any]

@@ -4,6 +4,7 @@ import argparse
 import sys
 import os
 from pathlib import Path
+from uuid import uuid4
 
 from cortexterm.agent_loop import run_agent_turn
 from cortexterm.anthropic_adapter import AnthropicModelAdapter
@@ -292,6 +293,7 @@ def main() -> None:
 
     try:
         if not sys.stdin.isatty():
+            memory_session = uuid4().hex
             for raw_input in sys.stdin:
                 user_input = raw_input.strip()
                 if not user_input:
@@ -385,6 +387,7 @@ def main() -> None:
                     context_manager=context_mgr,
                     on_context_event=on_context_event,
                     memory_service=getattr(memory_mgr, "v2", None),
+                    memory_session=memory_session,
                 )
                 permissions.end_turn()
                 

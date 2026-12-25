@@ -13,7 +13,6 @@ from cortexterm.types import AgentStep, ChatMessage, ModelAdapter
 logger = get_logger("agent_loop")
 
 MAX_COMPACTION_ATTEMPTS = 3
-_RUNTIME_MEMORY_CONTEXT = "isRuntimeMemoryContext"
 
 # 常量：避免重复的提示文本
 NUDGE_CONTINUE = (
@@ -85,22 +84,9 @@ def _should_treat_assistant_as_progress(*, kind: str | None, content: str, saw_t
 
 
 def _without_runtime_context(messages: list[ChatMessage]) -> list[ChatMessage]:
+    # Older sessions may still contain transient system messages.
     return [message for message in messages
-            if not message.get(_RUNTIME_MEMORY_CONTEXT) and not message.get("isRuntimeTimeContext")]
-
-
-def _refresh_runtime_memory_context(messages: list[ChatMessage], service, recorder) -> None:
-    messages[:] = [m for m in messages if not m.get(_RUNTIME_MEMORY_CONTEXT)]
-    feedback = getattr(service, "feedback", None)
-    if feedback is None:
-        return
-    try:
-        content = feedback(recorder.session if recorder else "")
-    except Exception as error:
-        logger.warning("Unable to read memory status (%s)", type(error).__name__)
-        return
-    if content:
-        messages.insert(0, {"role": "system", "content": content, _RUNTIME_MEMORY_CONTEXT: True})
+            if not message.get("isRuntimeMemoryContext") and not message.get("isRuntimeTimeContext")]
 
 
 def run_agent_turn(*, memory_service=None, memory_session: str = "", **kwargs) -> list[ChatMessage]:
@@ -269,9 +255,6 @@ def _run_agent_turn_impl(
                 current_messages.append(message)
                 if memory_recorder:
                     memory_recorder.append(message)
-        # Observe committed background work without blocking for extraction.
-        # Refresh before compaction so this bounded status is included in the budget.
-        _refresh_runtime_memory_context(current_messages, memory_service, memory_recorder)
         # This also runs after tool results are appended, before the next model call.
         pause_reason = _compact_if_needed()
         if pause_reason is not None:
@@ -458,6 +441,7 @@ def _run_agent_turn_impl(
                     permissions=permissions,
                     archived_messages=get_archived_messages(current_messages),
                     memory_service=memory_service,
+                    memory_session=memory_recorder.session if memory_recorder else "",
                 ),
             )
             if on_tool_result:
